@@ -2,261 +2,255 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
 <style>
-/* Layout: barra de navegação cor de chocolate + área de trabalho clara em cartões; formulários abrem em painéis (dialog). */
+/* Layout: caderno de contas. Uma coluna só, linhas pautadas, tinta azul de caneta para ações,
+   verde para lucro e vermelho para prejuízo. Menu embaixo no celular, em cima no computador. */
 :root {
-  --bg: #fbf6f2;
-  --surface: #ffffff;
-  --surface-2: #fdf8f5;
-  --ink: #3a2721;
-  --muted: #86716a;
-  --line: #eee0d6;
-  --field: #e2d1c5;
-  --accent: #c2577a;
-  --accent-strong: #a23f62;
-  --accent-ink: #ffffff;
-  --accent-soft: #fbe8ee;
-  --head: #5a3a2e;
-  --head-ink: #f6e6dd;
-  --pos: #20805a;
-  --pos-soft: #e3f4ea;
-  --neg: #bf3a2c;
-  --neg-soft: #fdeceb;
-  --warn: #9c650f;
-  --warn-soft: #fff4dc;
-  --bar: #c2577a;
-  --bar-2: #d98c5f;
-  --shadow: 0 1px 2px rgba(90, 58, 46, .06), 0 6px 18px rgba(90, 58, 46, .07);
-  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --r: 14px;
+  --bg: #f4f2ee;
+  --paper: #ffffff;
+  --ink: #1f1d1a;
+  --soft: #5d5850;
+  --rule: #e2ddd4;
+  --line-strong: #cfc8bc;
+  --pen: #1f4fa3;
+  --pen-dark: #163c7e;
+  --pen-soft: #e7edf8;
+  --on-pen: #ffffff;
+  --good: #1b7343;
+  --good-soft: #e4f2e9;
+  --bad: #b3261e;
+  --bad-soft: #fbe8e6;
+  --warn: #855600;
+  --warn-soft: #fcf0d4;
+  --font: "Lexend", Verdana, "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1b1411; --surface: #261c18; --surface-2: #2c211c; --ink: #f2e6df; --muted: #b29e95;
-    --line: #3a2c26; --field: #4a3830; --accent: #e27ea0; --accent-strong: #f09ab7; --accent-ink: #2a1118;
-    --accent-soft: #3d2230; --head: #120c0a; --head-ink: #f2e1d8; --pos: #5cc996; --pos-soft: #183027;
-    --neg: #f2897c; --neg-soft: #3a1f1c; --warn: #e9b55f; --warn-soft: #33281a; --bar: #e27ea0; --bar-2: #e0a074;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+    --bg: #151412; --paper: #1f1d1a; --ink: #f1ede7; --soft: #b3aca2; --rule: #34312c; --line-strong: #4a463f;
+    --pen: #8db0f2; --pen-dark: #a9c4f6; --pen-soft: #1f2c45; --on-pen: #0d1a33;
+    --good: #72cf98; --good-soft: #182c21; --bad: #f2928a; --bad-soft: #3a1e1b; --warn: #e9b860; --warn-soft: #33281a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1b1411; --surface: #261c18; --surface-2: #2c211c; --ink: #f2e6df; --muted: #b29e95;
-  --line: #3a2c26; --field: #4a3830; --accent: #e27ea0; --accent-strong: #f09ab7; --accent-ink: #2a1118;
-  --accent-soft: #3d2230; --head: #120c0a; --head-ink: #f2e1d8; --pos: #5cc996; --pos-soft: #183027;
-  --neg: #f2897c; --neg-soft: #3a1f1c; --warn: #e9b55f; --warn-soft: #33281a; --bar: #e27ea0; --bar-2: #e0a074;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  --bg: #151412; --paper: #1f1d1a; --ink: #f1ede7; --soft: #b3aca2; --rule: #34312c; --line-strong: #4a463f;
+  --pen: #8db0f2; --pen-dark: #a9c4f6; --pen-soft: #1f2c45; --on-pen: #0d1a33;
+  --good: #72cf98; --good-soft: #182c21; --bad: #f2928a; --bad-soft: #3a1e1b; --warn: #e9b860; --warn-soft: #33281a;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--head); }
-a { color: var(--accent-strong); }
-h1, h2, h3 { font-family: var(--f-display); color: var(--ink); line-height: 1.2; text-wrap: balance; margin: 0; }
-h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; }
-h2 { font-size: 1.1rem; font-weight: 600; }
-.muted { color: var(--muted); }
-.small { font-size: .85rem; }
-.r { text-align: right; }
-.pos { color: var(--pos); }
-.neg { color: var(--neg); }
+body { background: var(--bg); color: var(--ink); font: 16.5px/1.55 var(--font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); }
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--pen); }
+.soft { color: var(--soft); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
 .warn { color: var(--warn); }
-.num, .table td.r { font-variant-numeric: tabular-nums; }
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* ---- topo ---- */
+/* ---- topo e menu ---- */
 .top {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-  background: var(--head); color: var(--head-ink);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.top-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 18px; min-height: 56px; }
-.brand { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-.brand svg { flex: none; }
-.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
-.nav::-webkit-scrollbar { display: none; }
-.nav a {
-  color: var(--head-ink); text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: .92rem;
-  white-space: nowrap; opacity: .85;
+.top-in { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 24px; min-height: 60px; }
+.name { font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; margin-left: auto; }
+.tabs a {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; color: var(--soft);
+  text-decoration: none; font-weight: 700; font-size: .98rem; white-space: nowrap;
 }
-.nav a:hover { background: rgba(255, 255, 255, .08); opacity: 1; }
-.nav a.on { background: var(--accent); color: var(--accent-ink); opacity: 1; font-weight: 600; }
-.nav a:focus-visible { outline: 2px solid var(--head-ink); outline-offset: 1px; }
+.tabs a svg { width: 22px; height: 22px; flex: none; }
+.tabs a:hover { color: var(--ink); background: var(--bg); }
+.tabs a.on { color: var(--pen); background: var(--pen-soft); }
+.tabs a:focus-visible { outline: 3px solid var(--pen); outline-offset: 1px; }
 
-/* ---- layout ---- */
-.wrap {
-  max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+/* ---- página ---- */
+.page {
+  max-width: 820px; margin: 0 auto; padding-block: 28px 72px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
 }
-.stack { display: flex; flex-direction: column; gap: 20px; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; }
-.head p { margin: 4px 0 0; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.cols > * { min-width: 0; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); min-width: 0; }
-.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
-.scroll-x { overflow-x: auto; }
-.empty { text-align: center; padding: 36px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.empty p { margin: 0; max-width: 46ch; }
+.block { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.block-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; min-width: 0; }
+.lead { font-size: 1.12rem; }
+.lead + .lead { margin-top: 8px; }
 
-/* ---- indicadores ---- */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.stat .lbl { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
-.stat strong { font-family: var(--f-display); font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.stat small { color: var(--muted); }
-.stat.hl { background: var(--accent-soft); border-color: transparent; }
-.stat.good { background: var(--pos-soft); border-color: transparent; }
-.stat.good strong { color: var(--pos); }
-.stat.bad { background: var(--neg-soft); border-color: transparent; }
-.stat.bad strong { color: var(--neg); }
+/* ---- botões grandes da tela inicial ---- */
+.do { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.do button {
+  display: flex; align-items: center; gap: 14px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; padding: 16px; min-height: 84px;
+}
+.do button:hover { border-color: var(--pen); }
+.do button:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.do button svg { width: 34px; height: 34px; flex: none; color: var(--pen); }
+.do button b { display: block; font-size: 1.08rem; }
+.do button span span { display: block; color: var(--soft); font-size: .92rem; line-height: 1.35; }
+.do button.main { background: var(--pen); border-color: var(--pen); color: var(--on-pen); }
+.do button.main svg, .do button.main span span { color: var(--on-pen); }
 
-/* ---- tabelas ---- */
-.table { width: 100%; border-collapse: collapse; }
-.table th, .table td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
-.table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; white-space: nowrap; }
-.table th.r, .table td.r { text-align: right; white-space: nowrap; }
-.table tfoot td { font-weight: 700; border-bottom: 0; }
-.table tr.click { cursor: pointer; }
-.pick { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
-.pick:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(90, 58, 46, .14); }
-.pick:focus-visible, .table tr.click:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.table tr.click:hover td { background: var(--surface-2); }
-.row-warn td { background: var(--warn-soft); }
-.row-loss td { background: var(--neg-soft); }
-.sub { display: block; font-size: .82rem; color: var(--muted); }
+/* ---- linhas pautadas ---- */
+.rows { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 18px; border-top: 1px solid var(--rule); min-width: 0; }
+.row:first-child { border-top: 0; }
+.row > div { min-width: 0; }
+.row .sub { display: block; color: var(--soft); font-size: .92rem; }
+.row .end { text-align: right; flex: none; }
+.row.go { cursor: pointer; }
+.row.go:hover { background: var(--bg); }
+.row.go:focus-visible { outline: 3px solid var(--pen); outline-offset: -3px; }
+.row.loss { background: var(--bad-soft); }
+.row.low { background: var(--warn-soft); }
+.row .meter { display: block; height: 6px; background: var(--rule); border-radius: 3px; margin-top: 6px; max-width: 260px; }
+.row .meter i { display: block; height: 100%; background: var(--pen); border-radius: 3px; }
+.more { padding: 12px 18px; border-top: 1px solid var(--rule); }
 
-/* ---- barras ---- */
-.bar { display: inline-block; width: 100%; height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; vertical-align: middle; }
-.bar > i { display: block; height: 100%; border-radius: 99px; background: var(--bar); }
-.bar.alt > i { background: var(--bar-2); }
-.bar-row { display: grid; grid-template-columns: minmax(110px, 1.1fr) 2fr auto; gap: 12px; align-items: center; padding: 5px 0; }
-.bar-row > span:last-child { min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+/* ---- números do mês ---- */
+.ledger { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
+.ledger > div { padding: 16px 18px; border-left: 1px solid var(--rule); min-width: 0; }
+.ledger > div:first-child { border-left: 0; }
+.ledger span { display: block; color: var(--soft); }
+.ledger strong { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
 
-/* ---- listas ---- */
-.list { list-style: none; margin: 0; padding: 0; }
-.list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; }
-.kv dt { color: var(--muted); }
-.kv dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.kv .total { border-top: 1px solid var(--line); padding-top: 8px; font-size: 1.1rem; }
-.tag { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .74rem; font-weight: 600; background: var(--accent-soft); color: var(--accent-strong); white-space: nowrap; }
-.tag.in { background: var(--pos-soft); color: var(--pos); }
-.tag.out { background: var(--neg-soft); color: var(--neg); }
-.tag.ex { background: var(--warn-soft); color: var(--warn); }
-.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
-.steps .done { color: var(--muted); text-decoration: line-through; }
+/* ---- mês ---- */
+.month { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.month b { font-size: 1.15rem; min-width: 11ch; text-align: center; }
+.month .arrow { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.month .arrow:hover { border-color: var(--pen); color: var(--pen); }
+.linkbtn { border: 0; background: none; color: var(--pen); font: inherit; text-decoration: underline; cursor: pointer; padding: 6px 4px; }
 
 /* ---- botões e campos ---- */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 600; font-size: .92rem;
-  padding: 9px 16px; min-height: 40px; border-radius: 10px; border: 1px solid var(--field); background: var(--surface); color: var(--ink);
-  cursor: pointer; white-space: nowrap; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700;
+  min-height: 48px; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper);
+  color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap;
 }
-.btn:hover { border-color: var(--accent); color: var(--accent-strong); }
-.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
-.btn.sm { padding: 4px 10px; min-height: 30px; font-size: .82rem; }
-.btn.ghost-danger { border-color: transparent; background: transparent; color: var(--neg); }
-.btn.ghost-danger:hover { border-color: var(--neg); background: var(--neg-soft); color: var(--neg); }
-.btn.block { width: 100%; }
-.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn:hover { border-color: var(--pen); color: var(--pen); }
+.btn.blue { background: var(--pen); border-color: var(--pen); color: var(--on-pen); }
+.btn.blue:hover { background: var(--pen-dark); border-color: var(--pen-dark); color: var(--on-pen); }
+.btn.small { min-height: 40px; padding: 6px 14px; font-size: .95rem; }
+.btn.red { color: var(--bad); border-color: transparent; background: transparent; }
+.btn.red:hover { border-color: var(--bad); background: var(--bad-soft); }
+.btn.full { width: 100%; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .linkbtn:focus-visible, summary:focus-visible, .month .arrow:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
 input, select, textarea {
-  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: 10px;
-  padding: 8px 11px; min-height: 40px; width: 100%; min-width: 0;
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px;
+  padding: 10px 12px; min-height: 48px; width: 100%; min-width: 0;
 }
-input[type=checkbox], input[type=radio] { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); flex: none; }
+input[type=checkbox], input[type=radio] { width: 22px; height: 22px; min-height: 0; accent-color: var(--pen); flex: none; }
 textarea { resize: vertical; }
-.form { display: flex; flex-direction: column; gap: 14px; }
-.field { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: .88rem; min-width: 0; }
-.field small { font-weight: 400; color: var(--muted); }
-.field.big input { font-size: 1.3rem; font-weight: 700; font-family: var(--f-display); }
-.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.inline { display: flex; gap: 8px; align-items: flex-end; }
-.inline > .field { flex: 1; }
-.inline > .field.unit { flex: 0 0 86px; }
-.hint { color: var(--muted); font-size: .84rem; margin: -6px 0 0; }
-.check { display: flex; align-items: center; gap: 9px; font-weight: 500; cursor: pointer; }
-fieldset { border: 1px dashed var(--field); border-radius: 12px; padding: 10px 14px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-legend { font-weight: 600; font-size: .88rem; padding: 0 6px; }
-.seg { display: flex; gap: 8px; }
-.seg label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px; border: 1px solid var(--field); border-radius: 10px; cursor: pointer; font-weight: 600; }
-.seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.period { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; }
-.period label { display: flex; align-items: center; gap: 6px; }
-.period input { width: auto; min-height: 36px; padding: 4px 8px; }
-.chip { font: inherit; font-size: .82rem; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.chip:hover { border-color: var(--accent); color: var(--accent-strong); }
-.items td { padding: 6px 4px; }
-.items td:nth-child(2) { width: 110px; }
-.items td:nth-child(3) { width: 82px; }
-.items td:nth-child(4) { width: 92px; }
-.items td:last-child { width: 40px; }
+.form { display: flex; flex-direction: column; gap: 20px; }
+.q { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.q > label, .q > .label { font-weight: 700; font-size: 1.05rem; }
+.q .help { color: var(--soft); font-size: .93rem; }
+.q.money-in input { font-size: 1.5rem; font-weight: 700; }
+.pair { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: center; }
+.pair.num-first { grid-template-columns: 110px 1fr; }
+.pair3 { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 8px; align-items: center; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choice label { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px; cursor: pointer; font-weight: 700; }
+.choice label:has(input:checked) { border-color: var(--pen); background: var(--pen-soft); }
+.choice.two-up { grid-template-columns: 1fr 1fr; }
+.tick { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+details.extra { border-top: 1px solid var(--rule); padding-top: 14px; }
+details.extra summary { cursor: pointer; color: var(--pen); font-weight: 700; padding: 4px 0; }
+details.extra[open] summary { margin-bottom: 14px; }
+details.extra > div { display: flex; flex-direction: column; gap: 20px; }
+.ing-list { display: flex; flex-direction: column; gap: 12px; }
+.ing-line { display: grid; grid-template-columns: 1fr 96px 110px 44px; gap: 8px; align-items: center; padding-bottom: 12px; border-bottom: 1px dashed var(--rule); }
+.ing-line .cost { grid-column: 1 / -1; margin-top: -4px; color: var(--soft); font-size: .9rem; }
+.ing-line .cost:empty { display: none; }
+.plan-line { display: grid; grid-template-columns: 1fr 96px 170px 44px; gap: 8px; align-items: center; }
+.x { width: 44px; height: 44px; border: 1px solid transparent; background: none; color: var(--soft); border-radius: 8px; font: inherit; font-size: 1.3rem; cursor: pointer; }
+.x:hover { color: var(--bad); border-color: var(--bad); }
 
-/* ---- avisos ---- */
-.note { padding: 12px 16px; border-radius: 12px; border: 1px solid transparent; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.note.info { background: var(--warn-soft); color: var(--warn); }
-.note.err { background: var(--neg-soft); color: var(--neg); }
-.note.ok { background: var(--pos-soft); color: var(--pos); }
-.verdict { padding: 14px 18px; border-radius: 12px; font-size: 1.1rem; }
-.verdict.ok { background: var(--pos-soft); color: var(--pos); }
-.verdict.bad { background: var(--neg-soft); color: var(--neg); }
-.profit { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
-.profit .kv { font-size: .95rem; }
-.profit .res { font-size: 1.2rem; }
-.skel { height: 90px; border-radius: var(--r); background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); border: 1px solid var(--line); }
+/* ---- resultado e avisos ---- */
+.answer { border-radius: 10px; padding: 16px 18px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; }
+.answer.good { background: var(--good-soft); }
+.answer.bad { background: var(--bad-soft); }
+.answer .big { font-size: 1.4rem; font-weight: 700; }
+.notice { border-radius: 10px; padding: 14px 18px; display: flex; gap: 12px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.notice.info { background: var(--warn-soft); color: var(--warn); }
+.notice.err { background: var(--bad-soft); color: var(--bad); }
+.notice p { flex: 1 1 280px; }
+.steps { display: flex; flex-direction: column; gap: 14px; counter-reset: s; margin: 0; padding: 0; }
+.steps li { list-style: none; display: flex; gap: 14px; align-items: flex-start; }
+.steps li::before { counter-increment: s; content: counter(s); flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pen-soft); color: var(--pen); font-weight: 700; }
+.steps li.done::before { content: "✓"; background: var(--good-soft); color: var(--good); }
+.steps li.done { color: var(--soft); }
+.empty { text-align: center; padding: 28px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.empty p { max-width: 44ch; }
+.loading { color: var(--soft); padding: 40px 0; text-align: center; }
 
-/* ---- painel (dialog) ---- */
+/* ---- janelas ---- */
 dialog {
-  border: 0; padding: 0; border-radius: 18px; width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
-  background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  border: 0; padding: 0; border-radius: 12px; width: min(640px, calc(100vw - 20px)); max-height: calc(100dvh - 24px);
+  background: var(--paper); color: var(--ink); box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
 }
-dialog.wide { width: min(880px, calc(100vw - 24px)); }
-dialog::backdrop { background: rgba(30, 18, 14, .5); }
-.dlg-head { position: sticky; top: 0; background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); z-index: 2; }
-.dlg-body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 16px; }
-.x { border: 0; background: transparent; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
-.x:hover { color: var(--ink); background: var(--surface-2); }
+dialog::backdrop { background: rgba(20, 18, 15, .55); }
+.d-head { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; }
+.d-body { padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+.close { width: 44px; height: 44px; border: 0; background: none; color: var(--soft); font-size: 1.7rem; line-height: 1; border-radius: 8px; cursor: pointer; }
+.close:hover { background: var(--bg); color: var(--ink); }
 #toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 50;
-  padding: 11px 18px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow); max-width: calc(100vw - 32px);
-  background: var(--head); color: var(--head-ink);
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+  background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 10px; font-weight: 700; max-width: calc(100vw - 32px); text-align: center;
 }
-#toast.error { background: var(--neg); color: #fff; }
+#toast.error { background: var(--bad); color: #fff; }
 
-@media (max-width: 760px) {
-  .cols, .g2, .g3, .g4 { grid-template-columns: 1fr; }
-  .g4 { grid-template-columns: 1fr 1fr; }
+/* ---- celular ---- */
+@media (max-width: 819px) {
+  .top-in { min-height: 52px; }
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0; gap: 0; background: var(--paper); border-top: 1px solid var(--rule);
+    padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+  }
+  .tabs a { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: .8rem; border-radius: 8px; }
+  .tabs a svg { width: 26px; height: 26px; }
+  .page { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); padding-top: 20px; gap: 24px; }
+  #toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
   h1 { font-size: 1.4rem; }
-  .brand span { display: none; }
-  .bar-row { grid-template-columns: 1fr auto; }
-  .bar-row .bar { grid-column: 1 / -1; grid-row: 2; }
-  .stat strong { font-size: 1.3rem; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .skel { background-size: 200% 100%; animation: sh 1.4s linear infinite; }
-  @keyframes sh { to { background-position: -200% 0; } }
+@media (max-width: 560px) {
+  .do { grid-template-columns: 1fr; }
+  .do button { min-height: 72px; }
+  .ledger { grid-template-columns: 1fr; }
+  .ledger > div { border-left: 0; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; }
+  .ledger > div:first-child { border-top: 0; }
+  .ledger strong { font-size: 1.25rem; }
+  .two, .choice { grid-template-columns: 1fr; }
+  .choice.two-up { grid-template-columns: 1fr 1fr; }
+  .pair { grid-template-columns: 1fr 120px; }
+  .pair.num-first { grid-template-columns: 96px 1fr; }
+  .ing-line { grid-template-columns: 1fr 1fr 44px; }
+  .ing-line .ing-name { grid-column: 1 / -1; }
+  .plan-line { grid-template-columns: 1fr 1fr 44px; }
+  .plan-line .p-r { grid-column: 1 / -1; }
+  .row { padding: 12px 14px; }
+  .d-body { padding: 16px 16px 22px; }
 }
 </style>
 
 <header class="top">
-  <div class="top-inner">
-    <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15h20l-2.4 12.2a2 2 0 0 1-2 1.8H10.4a2 2 0 0 1-2-1.8z" fill="var(--accent)"/><path d="M11 15l1.2 14M16 15v14M21 15l-1.2 14" stroke="var(--head)" stroke-width="1.4" opacity=".35"/><path d="M5 15c0-4 3.6-7.5 8-7.5 1-2.6 4.6-3.6 6.8-1.4C24 6.3 27 10 27 15z" fill="var(--head-ink)"/><circle cx="18" cy="4.6" r="2.2" fill="var(--accent)"/></svg>
-      <span>Caixa da Doceria</span>
-    </div>
-    <nav class="nav" id="nav" aria-label="Seções"></nav>
+  <div class="top-in">
+    <div class="name">Caixa da Doceria</div>
+    <nav class="tabs" id="tabs" aria-label="Telas"></nav>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"></main>
-<dialog id="dlg"></dialog>
+<main class="page" id="app" aria-live="polite"><p class="loading">Abrindo o seu caderno…</p></main>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<dialog id="mini" aria-labelledby="mini-title"></dialog>
 <dialog id="ask"></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -264,15 +258,32 @@ dialog::backdrop { background: rgba(30, 18, 14, .5); }
 (function () {
 "use strict";
 
+/* ============================ ícones ============================ */
+var ICON = {
+  inicio: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  vendas: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  receitas: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/>',
+  estoque: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+  contas: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M15.5 15h2.5"/><path d="M6 6V4.5h12V6"/>',
+  vendi: '<path d="M4 12h16"/><path d="M5 12a7 7 0 0 1 14 0"/><path d="M12 5V3.5"/><path d="M6 12v5.5A1.5 1.5 0 0 0 7.5 19h9a1.5 1.5 0 0 0 1.5-1.5V12"/><path d="M10 15.5h4"/>',
+  comprei: '<path d="M4 5h2l2 10h10l2-7H7.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
+  conta: '<path d="M7 3h10v18H7z"/><path d="M10 7h4M10 11h4"/><path d="M12 14.5v3M10.5 16h3"/>',
+  cobrar: '<path d="M4 4h9l7 7-9 9-7-7z"/><circle cx="8.5" cy="8.5" r="1.5"/>'
+};
+function icon(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
+
 /* ============================ utilidades ============================ */
 var UNIT = { g: ["g", 1], kg: ["g", 1000], ml: ["ml", 1], L: ["ml", 1000], un: ["un", 1], dz: ["un", 12] };
-var UNITS_FOR = { g: ["g", "kg"], ml: ["ml", "L"], un: ["un", "dz"] };
-var BASE_LABEL = { g: "Gramas (farinha, açúcar, chocolate…)", ml: "Mililitros (leite, óleo, essência…)", un: "Unidades (ovos, caixas, forminhas…)" };
+var BUY_UNITS = { g: ["kg", "g"], ml: ["L", "ml"], un: ["un", "dz"] };
+var USE_UNITS = { g: ["g", "kg"], ml: ["ml", "L"], un: ["un", "dz"] };
+var UNIT_WORD = { g: "gramas", kg: "quilos", ml: "ml", L: "litros", un: "unidades", dz: "dúzias" };
+var MEASURE = { g: "Peso (g, kg)", ml: "Líquido (ml, litro)", un: "Unidade (ovo, caixa)" };
 var COLS = ["ingredientes", "compras", "receitas", "vendas", "caixa"];
-var CAT_OUT = ["Gás", "Energia", "Água", "Aluguel", "Embalagens", "Transporte/Entrega", "Equipamentos", "Taxas/Impostos", "Divulgação", "Outros"];
-var CAT_IN = ["Venda avulsa", "Sinal de encomenda", "Aporte", "Outros"];
-var VIEWS = [["painel", "Painel"], ["vendas", "Vendas"], ["receitas", "Receitas"], ["ingredientes", "Ingredientes"],
-  ["compras", "Compras"], ["caixa", "Caixa"], ["relatorios", "Relatórios"], ["planejar", "Planejar"]];
+var CAT_OUT = ["Gás", "Luz", "Água", "Aluguel", "Embalagens", "Entrega/Transporte", "Equipamentos", "Taxas", "Outros"];
+var CAT_IN = ["Sinal de encomenda", "Venda sem receita", "Outros"];
+var TABS = [["inicio", "Início"], ["vendas", "Vendas"], ["receitas", "Receitas"], ["estoque", "Estoque"], ["contas", "Contas"]];
+var OLD = { painel: "inicio", ingredientes: "estoque", compras: "estoque", caixa: "contas", relatorios: "contas", planejar: "estoque" };
+var MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 function parseNum(v) {
   if (v === null || v === undefined) return NaN;
@@ -288,46 +299,50 @@ function brl(v) { return BRL.format(v || 0); }
 function num(v, d) { return (v || 0).toLocaleString("pt-BR", { maximumFractionDigits: d === undefined ? 2 : d }); }
 function qty(v, u) {
   v = v || 0;
-  if (u !== "un" && Math.abs(v) >= 1000) return num(v / 1000, 3) + " " + (u === "g" ? "kg" : "L");
-  return num(v, 2) + " " + u;
+  if (u === "g" && Math.abs(v) >= 1000) return num(v / 1000, 2) + " kg";
+  if (u === "ml" && Math.abs(v) >= 1000) return num(v / 1000, 2) + " litro" + (Math.abs(v) >= 2000 ? "s" : "");
+  if (u === "un") return num(v, 1) + (Math.abs(v) === 1 ? " unidade" : " unidades");
+  return num(v, 1) + " " + u;
 }
-function unitPrice(c, u) { return u === "un" ? brl(c) + "/un" : brl((c || 0) * 1000) + "/" + (u === "g" ? "kg" : "L"); }
-function inum(v) { return (v === null || v === undefined || isNaN(v)) ? "" : String(+(+v).toFixed(4)).replace(".", ","); }
-function pct(v) { return (v === null || v === undefined || !isFinite(v)) ? "—" : num(v, 1) + "%"; }
+function pricePer(c, u) { return u === "un" ? brl(c) + " a unidade" : brl((c || 0) * 1000) + (u === "g" ? " o quilo" : " o litro"); }
+function inum(v) { return (v === null || v === undefined || isNaN(v)) ? "" : String(+(+v).toFixed(3)).replace(".", ","); }
 function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function iso(d) { var z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); }
 function today() { return iso(new Date()); }
-function dateBR(s) { return s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : ""; }
-function monthRange(off) { var n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth() + (off || 0), 1)), iso(new Date(n.getFullYear(), n.getMonth() + (off || 0) + 1, 0))]; }
+function dateBR(s) { return s ? s.slice(8, 10) + "/" + s.slice(5, 7) : ""; }
+function dateFull(s) { return s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : ""; }
 function newId(p) { return p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function toBase(q, inUnit, base) {
-  var u = UNIT[inUnit];
-  if (!u || u[0] !== base) return q;
-  return q * u[1];
-}
-function cls(v) { return v > 0.004 ? "pos" : (v < -0.004 ? "neg" : ""); }
+function toBase(q, inUnit, base) { var u = UNIT[inUnit]; return (!u || u[0] !== base) ? q : q * u[1]; }
+function fromBase(q, toUnit) { var u = UNIT[toUnit]; return u ? q / u[1] : q; }
+function bigUnit(base) { return base === "g" ? "kg" : base === "ml" ? "L" : "un"; }
 function sortDate(arr) { return arr.slice().sort(function (a, b) { return (b.data || "").localeCompare(a.data || "") || (b.criadoEm || 0) - (a.criadoEm || 0); }); }
 function byName(arr) { return arr.slice().sort(function (a, b) { return (a.nome || "").localeCompare(b.nome || "", "pt-BR"); }); }
 function vals(o) { return Object.keys(o).map(function (k) { return o[k]; }); }
+function sum(a, f) { return a.reduce(function (s, x) { return s + (f(x) || 0); }, 0); }
 function $(sel, root) { return (root || document).querySelector(sel); }
 function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 function Fail(msg) { var e = new Error(msg); e.biz = true; return e; }
+function plural(n, one, many) { return Math.abs(n) === 1 ? one : many; }
 
 /* ============================ estado ============================ */
+var now = new Date();
 var S = {
   db: null, status: "loading", slow: false, readOnly: false, downloads: null,
-  ingredientes: {}, compras: {}, receitas: {}, vendas: {}, caixa: {},
-  seen: {}, confirmed: {},
-  view: "painel", period: monthRange(0), onlyLoss: false, q: "",
-  plan: [{ r: "", q: "1" }, { r: "", q: "1" }], planRun: false
+  ingredientes: {}, compras: {}, receitas: {}, vendas: {}, caixa: {}, seen: {}, confirmed: {},
+  view: "inicio", y: now.getFullYear(), m: now.getMonth(), wholeYear: false, q: "", allMov: false
 };
 function ing(id) { return S.ingredientes[id]; }
+function range() {
+  if (S.wholeYear) return [S.y + "-01-01", S.y + "-12-31"];
+  return [iso(new Date(S.y, S.m, 1)), iso(new Date(S.y, S.m + 1, 0))];
+}
+function periodName() { return S.wholeYear ? S.y : MONTHS[S.m] + " de " + S.y; }
+function thisMonth() { var n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth(), 1)), iso(new Date(n.getFullYear(), n.getMonth() + 1, 0))]; }
 
 /* ============================ banco de dados ============================ */
 function boot() {
   route();
-  var use = window.claude && window.claude.use;
-  if (!use) { S.status = "nodb"; render(); return; }
+  if (!(window.claude && window.claude.use)) { S.status = "nodb"; render(); return; }
   window.claude.use("db").then(function (db) {
     if (!db) { S.status = "nodb"; render(); return; }
     S.db = db;
@@ -335,125 +350,105 @@ function boot() {
     COLS.forEach(function (col) {
       db.collection(col).onSnapshot(function (snap) {
         var m = {};
-        snap.docs.forEach(function (d) { var o = Object.assign({ id: d.id }, d.data()); m[d.id] = o; });
-        S[col] = m;
-        S.seen[col] = true;
+        snap.docs.forEach(function (d) { m[d.id] = Object.assign({ id: d.id }, d.data()); });
+        S[col] = m; S.seen[col] = true;
         if (!snap.metadata.fromCache) S.confirmed[col] = true;
         if (COLS.every(function (c) { return S.seen[c]; })) S.status = "ready";
         if (COLS.every(function (c) { return S.confirmed[c]; })) { clearTimeout(timer); S.slow = false; }
         schedule();
-      }, function (err) {
-        clearTimeout(timer);
-        S.status = err && err.code === "revoked" ? "nodb" : "error";
-        render();
-      });
+      }, function (err) { clearTimeout(timer); S.status = err && err.code === "revoked" ? "nodb" : "error"; render(); });
     });
   });
   window.claude.use("user").then(function (u) {
-    if (!u) return;
-    u.can("data.write").then(function (c) { if (c === false) { S.readOnly = true; render(); } });
+    if (u) u.can("data.write").then(function (c) { if (c === false) { S.readOnly = true; render(); } });
   });
   window.claude.use("downloads").then(function (d) { S.downloads = d; if (d) schedule(); });
 }
-
 function ref(col, id) { return S.db.collection(col).doc(id); }
 function errText(e) {
   if (e && e.biz) return e.message;
   var c = e && e.code;
-  if (c === "invalid_argument") return "Você não tem permissão para alterar os dados desta página.";
-  if (c === "quota_exceeded") return "O banco de dados desta página está cheio. Apague registros antigos para continuar.";
-  if (c === "resource_exhausted") return "Muitas alterações seguidas. Espere alguns segundos e tente de novo.";
-  return "Não foi possível salvar agora. Verifique a internet e tente de novo.";
+  if (c === "invalid_argument") return "Você não tem permissão para mudar os dados desta página.";
+  if (c === "quota_exceeded") return "O caderno está cheio. Apague registros antigos para continuar.";
+  if (c === "resource_exhausted") return "Muitas mudanças seguidas. Espere alguns segundos e tente de novo.";
+  return "Não deu para salvar agora. Confira a internet e tente de novo.";
 }
 function needWrite() {
-  if (!S.db || S.status === "nodb") throw Fail("O banco de dados não está disponível nesta visualização.");
-  if (S.readOnly) throw Fail("Você só tem permissão para ver esta página.");
+  if (!S.db || S.status === "nodb") throw Fail("Abra esta página no claude.ai, entrando na sua conta, para salvar.");
+  if (S.readOnly) throw Fail("Você só pode ver esta página. Peça acesso para anotar.");
 }
 
-/* ============================ regras de negócio ============================ */
+/* ============================ contas ============================ */
 function recipeCost(r, batches) {
   var b = batches || 1;
   var items = (r.itens || []).map(function (it) {
-    var g = ing(it.ingredienteId);
-    var q = it.quantidade * b, uc = g ? (g.custoMedio || 0) : 0;
-    return { id: it.ingredienteId, nome: g ? g.nome : "(ingrediente excluído)", unidade: g ? g.unidade : "un",
-      q: q, uc: uc, custo: q * uc, estoque: g ? (g.estoque || 0) : 0, ok: !!g };
+    var g = ing(it.ingredienteId), q = it.quantidade * b, uc = g ? (g.custoMedio || 0) : 0;
+    return { id: it.ingredienteId, nome: g ? g.nome : "(item apagado)", unidade: g ? g.unidade : "un", q: q, uc: uc, custo: q * uc, estoque: g ? (g.estoque || 0) : 0, ok: !!g };
   });
-  var material = items.reduce(function (s, i) { return s + i.custo; }, 0);
-  items.forEach(function (i) { i.share = material ? i.custo / material * 100 : 0; });
+  var material = sum(items, function (i) { return i.custo; });
   var outros = (r.outrosCustos || 0) * b, total = material + outros, rend = (r.rendimento || 1) * b;
   var margem = r.margem === undefined ? 100 : r.margem, sug = total * (1 + margem / 100);
-  return { items: items, material: material, outros: outros, total: total, rend: rend,
-    porUn: rend ? total / rend : 0, sug: sug, sugUn: rend ? sug / rend : 0, margem: margem,
+  return { items: items, material: material, outros: outros, total: total, rend: rend, porUn: rend ? total / rend : 0,
+    sug: sug, sugUn: rend ? sug / rend : 0, margem: margem,
     semPreco: items.filter(function (i) { return i.ok && !i.uc; }).map(function (i) { return i.nome; }) };
 }
 function profit(v) { return (v.valorCobrado || 0) - (v.custoMaterial || 0) - (v.outrosCustos || 0); }
 function inP(d, p) { return d >= p[0] && d <= p[1]; }
 function salesIn(p) { return sortDate(vals(S.vendas).filter(function (v) { return inP(v.data, p); })); }
-function purchasesIn(p) { return sortDate(vals(S.compras).filter(function (c) { return inP(c.data, p); })); }
+function buysIn(p) { return sortDate(vals(S.compras).filter(function (c) { return inP(c.data, p); })); }
 function cashIn(p) { return sortDate(vals(S.caixa).filter(function (c) { return inP(c.data, p); })); }
-function sum(a, f) { return a.reduce(function (s, x) { return s + (f(x) || 0); }, 0); }
-
 function summary(p) {
-  var v = salesIn(p), c = purchasesIn(p), m = cashIn(p);
-  var revenue = sum(v, function (x) { return x.valorCobrado; });
-  var material = sum(v, function (x) { return x.custoMaterial; });
-  var other = sum(v, function (x) { return x.outrosCustos; });
+  var v = salesIn(p), c = buysIn(p), m = cashIn(p);
+  var revenue = sum(v, function (x) { return x.valorCobrado; }), cost = sum(v, function (x) { return (x.custoMaterial || 0) + (x.outrosCustos || 0); });
   var bought = sum(c, function (x) { return x.valor; });
-  var mIn = sum(m, function (x) { return x.tipo === "entrada" ? x.valor : 0; });
-  var mOut = sum(m, function (x) { return x.tipo === "saida" ? x.valor : 0; });
-  var pr = revenue - material - other;
-  return { n: v.length, revenue: revenue, material: material, other: other, profit: pr,
-    margin: revenue ? pr / revenue * 100 : null, losses: v.filter(function (x) { return profit(x) < -0.004; }).length,
-    bought: bought, mIn: mIn, mOut: mOut, cashIn: revenue + mIn, cashOut: bought + mOut,
-    balance: revenue + mIn - bought - mOut, net: pr + mIn - mOut };
+  var mIn = sum(m, function (x) { return x.tipo === "entrada" ? x.valor : 0; }), mOut = sum(m, function (x) { return x.tipo === "saida" ? x.valor : 0; });
+  return { n: v.length, revenue: revenue, cost: cost, profit: revenue - cost, losses: v.filter(function (x) { return profit(x) < -0.004; }),
+    bought: bought, mIn: mIn, mOut: mOut, cashIn: revenue + mIn, cashOut: bought + mOut, balance: revenue + mIn - bought - mOut, net: revenue - cost + mIn - mOut };
 }
 function consumption(p) {
   var map = {};
   salesIn(p).forEach(function (v) {
     (v.itens || []).forEach(function (it) {
       var k = it.ingredienteId + "|" + it.unidade;
-      var r = map[k] || (map[k] = { nome: it.nome, unidade: it.unidade, id: it.ingredienteId, q: 0, custo: 0, rec: {} , bq: 0, bv: 0 });
-      r.q += it.quantidade; r.custo += it.custo; r.rec[v.receitaNome] = 1;
+      var r = map[k] || (map[k] = { nome: it.nome, unidade: it.unidade, id: it.ingredienteId, q: 0, custo: 0, bq: 0, bv: 0 });
+      r.q += it.quantidade; r.custo += it.custo;
     });
   });
-  purchasesIn(p).forEach(function (c) {
-    var r = map[c.ingredienteId + "|" + c.unidade];
-    if (r) { r.bq += c.quantidade; r.bv += c.valor; }
-  });
-  return vals(map).map(function (r) { r.nRec = Object.keys(r.rec).length; return r; })
-    .sort(function (a, b) { return b.custo - a.custo; });
+  buysIn(p).forEach(function (c) { var r = map[c.ingredienteId + "|" + c.unidade]; if (r) { r.bq += c.quantidade; r.bv += c.valor; } });
+  return vals(map).sort(function (a, b) { return b.custo - a.custo; });
 }
 function byRecipe(p) {
   var map = {};
   salesIn(p).forEach(function (v) {
-    var r = map[v.receitaNome] || (map[v.receitaNome] = { nome: v.receitaNome, n: 0, b: 0, rev: 0, pr: 0 });
-    r.n++; r.b += v.receitas || 0; r.rev += v.valorCobrado || 0; r.pr += profit(v);
+    var r = map[v.receitaNome] || (map[v.receitaNome] = { nome: v.receitaNome, n: 0, rev: 0, pr: 0 });
+    r.n++; r.rev += v.valorCobrado || 0; r.pr += profit(v);
   });
   return vals(map).sort(function (a, b) { return b.pr - a.pr; });
 }
-function buysByIng(p) {
-  var map = {};
-  purchasesIn(p).forEach(function (c) {
-    var k = c.ingredienteNome + "|" + c.unidade;
-    var r = map[k] || (map[k] = { nome: c.ingredienteNome, unidade: c.unidade, n: 0, q: 0, v: 0 });
-    r.n++; r.q += c.quantidade; r.v += c.valor;
-  });
-  return vals(map).sort(function (a, b) { return b.v - a.v; });
+function isLow(i) { var st = i.estoque || 0; return st < 0 || (i.estoqueMin > 0 && st <= i.estoqueMin); }
+function usedIn(id) { return vals(S.receitas).filter(function (r) { return (r.itens || []).some(function (it) { return it.ingredienteId === id; }); }); }
+function stockValue() { return sum(vals(S.ingredientes), function (i) { return Math.max(i.estoque || 0, 0) * (i.custoMedio || 0); }); }
+function saleText(v) {
+  if (v.qtdTexto) return v.qtdTexto;
+  var r = S.receitas[v.receitaId];
+  if (r && r.rendimento) return num(v.receitas * r.rendimento) + " " + r.unidadeRendimento;
+  return num(v.receitas) + " " + plural(v.receitas, "receita", "receitas");
 }
-function lowStock() {
-  return byName(vals(S.ingredientes).filter(function (i) { return (i.estoqueMin > 0 && (i.estoque || 0) <= i.estoqueMin) || (i.estoque || 0) < 0; }));
+/* quantidade vendida: em unidades do rendimento (100 brigadeiros) ou em receitas inteiras */
+function amountOptions(r, sel) {
+  var list = [["u", r.unidadeRendimento || "unidades"]];
+  if ((r.rendimento || 1) !== 1) list.push(["r", "receitas inteiras"]);
+  return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sel ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
 }
-function usedIn(ingId) { return vals(S.receitas).filter(function (r) { return (r.itens || []).some(function (it) { return it.ingredienteId === ingId; }); }); }
+function toBatches(r, q, mode) { return mode === "r" ? q : q / (r.rendimento || 1); }
+function amountText(r, q, mode) { return mode === "r" ? num(q) + " " + plural(q, "receita", "receitas") : num(q) + " " + (r.unidadeRendimento || "unidades"); }
 
-async function registerPurchase(d) {
+async function savePurchase(g, d) {
   needWrite();
-  var g = ing(d.ingredienteId);
-  if (!g) throw Fail("Escolha o ingrediente comprado.");
-  if (!(d.quantidade > 0)) throw Fail("Informe a quantidade comprada.");
-  if (!(d.valor >= 0)) throw Fail("Informe quanto você pagou.");
-  var st = Math.max(g.estoque || 0, 0);
-  var avg = (st * (g.custoMedio || 0) + d.valor) / (st + d.quantidade);
+  if (!g) throw Fail("Escolha o que você comprou.");
+  if (!(d.quantidade > 0)) throw Fail("Escreva a quantidade que você comprou.");
+  if (!(d.valor >= 0)) throw Fail("Escreva quanto você pagou.");
+  var st = Math.max(g.estoque || 0, 0), avg = (st * (g.custoMedio || 0) + d.valor) / (st + d.quantidade);
   await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) + d.quantidade, custoMedio: avg });
   await ref("compras", newId("c")).set({ ingredienteId: g.id, ingredienteNome: g.nome, unidade: g.unidade, data: d.data,
     quantidade: d.quantidade, valor: d.valor, fornecedor: d.fornecedor || "", criadoEm: Date.now() });
@@ -464,621 +459,617 @@ async function deletePurchase(c) {
   if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) - c.quantidade });
   await ref("compras", c.id).delete();
 }
-async function registerSale(d) {
+async function saveSale(d) {
   needWrite();
   var r = S.receitas[d.receitaId];
-  if (!r) throw Fail("Escolha o que foi vendido.");
-  if (!(d.receitas > 0)) throw Fail("A quantidade de receitas precisa ser maior que zero.");
-  if (!(d.valorCobrado >= 0)) throw Fail("Informe o valor que você cobrou.");
-  var c = recipeCost(r, d.receitas);
-  var id = newId("v");
-  var doc = { receitaId: r.id, receitaNome: r.nome, data: d.data, receitas: d.receitas, cliente: d.cliente || "",
+  if (!r) throw Fail("Escolha o que você vendeu.");
+  if (!(d.receitas > 0)) throw Fail("Escreva a quantidade que você vendeu.");
+  if (!(d.valorCobrado >= 0)) throw Fail("Escreva quanto você cobrou.");
+  var c = recipeCost(r, d.receitas), id = newId("v");
+  var doc = { receitaId: r.id, receitaNome: r.nome, data: d.data, receitas: d.receitas, qtdTexto: d.qtdTexto, cliente: d.cliente || "",
     valorCobrado: d.valorCobrado, custoMaterial: c.material, outrosCustos: isNaN(d.outrosCustos) ? c.outros : d.outrosCustos,
     baixouEstoque: !!d.baixar, obs: d.obs || "", criadoEm: Date.now(),
     itens: c.items.filter(function (i) { return i.ok; }).map(function (i) { return { ingredienteId: i.id, nome: i.nome, unidade: i.unidade, quantidade: i.q, custo: i.custo }; }) };
   await ref("vendas", id).set(doc);
-  if (d.baixar) {
-    for (var k = 0; k < doc.itens.length; k++) {
-      var it = doc.itens[k], g = ing(it.ingredienteId);
-      if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) - it.quantidade });
-    }
+  if (d.baixar) for (var k = 0; k < doc.itens.length; k++) {
+    var it = doc.itens[k], g = ing(it.ingredienteId);
+    if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) - it.quantidade });
   }
   return Object.assign({ id: id }, doc);
 }
 async function deleteSale(v) {
   needWrite();
-  if (v.baixouEstoque) {
-    for (var k = 0; k < (v.itens || []).length; k++) {
-      var it = v.itens[k], g = ing(it.ingredienteId);
-      if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) + it.quantidade });
-    }
+  if (v.baixouEstoque) for (var k = 0; k < (v.itens || []).length; k++) {
+    var it = v.itens[k], g = ing(it.ingredienteId);
+    if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) + it.quantidade });
   }
   await ref("vendas", v.id).delete();
 }
-function plan(rows) {
-  var needs = {}, recipes = [], total = 0;
-  rows.forEach(function (row) {
-    var r = S.receitas[row.r], b = parseNum(row.q);
-    if (!r || !(b > 0)) return;
-    var c = recipeCost(r, b);
-    recipes.push({ r: r, b: b, c: c }); total += c.total;
-    c.items.forEach(function (i) {
-      if (!i.ok) return;
-      var n = needs[i.id] || (needs[i.id] = { nome: i.nome, unidade: i.unidade, need: 0, estoque: i.estoque, uc: i.uc });
-      n.need += i.q;
-    });
-  });
-  var mats = vals(needs).map(function (n) { n.falta = Math.max(n.need - Math.max(n.estoque, 0), 0); n.custoFalta = n.falta * n.uc; return n; });
-  mats.sort(function (a, b) { return (a.falta <= 0) - (b.falta <= 0) || a.nome.localeCompare(b.nome, "pt-BR"); });
-  return { recipes: recipes, mats: mats, total: total, compras: sum(mats, function (m) { return m.custoFalta; }),
-    faltam: mats.filter(function (m) { return m.falta > 0; }).length };
+async function createIngredient(d) {
+  needWrite();
+  if (!d.nome) throw Fail("Escreva o nome do item.");
+  if (vals(S.ingredientes).some(function (x) { return x.nome.toLowerCase() === d.nome.toLowerCase(); })) throw Fail("Já existe um item com esse nome no estoque.");
+  var id = newId("i"), doc = { nome: d.nome, unidade: d.unidade, estoque: d.estoque || 0, custoMedio: d.custoMedio || 0, estoqueMin: d.estoqueMin || 0, criadoEm: Date.now() };
+  await ref("ingredientes", id).set(doc);
+  return Object.assign({ id: id }, doc);
 }
 
-/* ============================ navegação e render ============================ */
+/* ============================ telas ============================ */
 function route() {
   var h = (location.hash || "").replace("#", "");
-  S.view = VIEWS.some(function (v) { return v[0] === h; }) ? h : "painel";
-  $("#nav").innerHTML = VIEWS.map(function (v) {
-    return '<a href="#' + v[0] + '" class="' + (v[0] === S.view ? "on" : "") + '"' + (v[0] === S.view ? ' aria-current="page"' : "") + ">" + v[1] + "</a>";
+  if (OLD[h]) h = OLD[h];
+  S.view = TABS.some(function (t) { return t[0] === h; }) ? h : "inicio";
+  $("#tabs").innerHTML = TABS.map(function (t) {
+    var on = t[0] === S.view;
+    return '<a href="#' + t[0] + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + icon(t[0]) + "<span>" + t[1] + "</span></a>";
   }).join("");
-  var on = $("#nav .on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
   render();
 }
 window.addEventListener("hashchange", function () { route(); window.scrollTo(0, 0); });
-
 var pending = false;
 function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
-
 function render() {
-  var app = $("#app");
-  var html = banners();
-  if (S.status === "loading") html += '<div class="stack"><div class="skel"></div><div class="stats"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><p class="muted">Carregando seus dados…</p></div>';
-  else html += (VIEW_FN[S.view] || viewPainel)();
-  app.innerHTML = '<div class="stack">' + html + "</div>";
+  var html = notices();
+  if (S.status === "loading") html += '<p class="loading">Abrindo o seu caderno…</p>';
+  else html += VIEW[S.view]();
+  $("#app").innerHTML = html;
 }
-
-function banners() {
+function notices() {
   var out = "";
-  if (S.status === "nodb") out += '<div class="note err"><span>Os dados desta página só abrem no claude.ai, com a sua conta. Entre para registrar vendas, compras e receitas.</span></div>';
-  if (S.status === "error") out += '<div class="note err"><span>A conexão com o banco de dados caiu. Recarregue a página para continuar.</span></div>';
-  if (S.slow) out += '<div class="note info"><span>Os dados ainda não carregaram por completo. Pode ser a internet; o que aparece pode estar desatualizado.</span></div>';
-  if (S.readOnly) out += '<div class="note info"><span>Você está vendo esta página só para leitura. Peça acesso de Colaborador para registrar dados.</span></div>';
+  if (S.status === "nodb") out += '<div class="notice err"><p>Esta página guarda as contas na sua conta do claude.ai. Entre na sua conta para anotar vendas e compras.</p></div>';
+  if (S.status === "error") out += '<div class="notice err"><p>A conexão caiu. Recarregue a página para continuar.</p></div>';
+  if (S.slow) out += '<div class="notice info"><p>Ainda carregando. Se a internet estiver fraca, o que aparece pode estar desatualizado.</p></div>';
+  if (S.readOnly) out += '<div class="notice info"><p>Você pode ver, mas não anotar. Peça à dona da página para te dar acesso de Colaborador.</p></div>';
   var ex = COLS.some(function (c) { return vals(S[c]).some(function (d) { return d.exemplo; }); });
-  if (ex && !S.readOnly && S.db) out += '<div class="note info"><span><b>Dados de exemplo.</b> As receitas, compras e vendas marcadas como exemplo servem só para você conhecer o sistema.</span><button class="btn sm" data-act="clear-examples">Apagar exemplos e começar</button></div>';
+  if (ex && S.db && !S.readOnly) out += '<div class="notice info"><p><b>Estes números são de exemplo</b>, para você ver como funciona. Quando quiser começar com os seus, apague os exemplos.</p><button class="btn small" data-act="clear-examples">Apagar exemplos</button></div>';
   return out;
 }
-
-function periodBar(extra) {
-  return '<div class="period"><label>De <input type="date" id="p-ini" value="' + S.period[0] + '"></label>' +
-    '<label>até <input type="date" id="p-fim" value="' + S.period[1] + '"></label>' +
-    '<button class="chip" data-act="period" data-p="m0">Este mês</button><button class="chip" data-act="period" data-p="m-1">Mês passado</button>' +
-    '<button class="chip" data-act="period" data-p="d7">7 dias</button><button class="chip" data-act="period" data-p="y">Este ano</button>' + (extra || "") + "</div>";
+function monthBar() {
+  return '<div class="month"><button class="arrow" data-act="prev" aria-label="' + (S.wholeYear ? "Ano anterior" : "Mês anterior") + '">◀</button><b>' + (S.wholeYear ? S.y : MONTHS[S.m] + " " + S.y) +
+    '</b><button class="arrow" data-act="next" aria-label="' + (S.wholeYear ? "Próximo ano" : "Próximo mês") + '">▶</button><button class="linkbtn" data-act="year">' + (S.wholeYear ? "ver por mês" : "ver o ano todo") + "</button></div>";
 }
-function stat(label, value, small, kind) {
-  return '<div class="stat ' + (kind || "") + '"><span class="lbl">' + label + "</span><strong>" + value + "</strong>" + (small ? "<small>" + small + "</small>" : "") + "</div>";
+function row(main, sub, end, endSub, attrs, extraCls) {
+  return '<div class="row' + (attrs ? " go" : "") + (extraCls ? " " + extraCls : "") + '"' + (attrs ? ' role="button" tabindex="0" ' + attrs : "") + "><div>" + main + (sub ? '<span class="sub">' + sub + "</span>" : "") +
+    '</div><div class="end">' + (end || "") + (endSub ? '<span class="sub">' + endSub + "</span>" : "") + "</div></div>";
 }
-function profitKind(v) { return v > 0.004 ? "good" : (v < -0.004 ? "bad" : ""); }
-function emptyCard(text, btn) { return '<div class="card empty"><p>' + text + "</p>" + (btn || "") + "</div>"; }
+function profitLine(pr) { return pr < -0.004 ? '<span class="bad">prejuízo de ' + brl(-pr) + "</span>" : '<span class="good">lucro de ' + brl(pr) + "</span>"; }
+function saleRow(v) {
+  var pr = profit(v);
+  return row("<b>" + esc(v.receitaNome) + "</b>", dateBR(v.data) + " · " + esc(saleText(v)) + (v.cliente ? " · " + esc(v.cliente) : ""),
+    '<b class="money">' + brl(v.valorCobrado) + "</b>", profitLine(pr), 'data-act="sale-view" data-id="' + v.id + '"', pr < -0.004 ? "loss" : "");
+}
+function empty(text, btn) { return '<div class="rows"><div class="empty"><p>' + text + "</p>" + (btn || "") + "</div></div>"; }
 
-/* ---------- painel ---------- */
-function viewPainel() {
-  var p = monthRange(0), s = summary(p);
+/* ---------- início ---------- */
+function viewInicio() {
+  var p = thisMonth(), s = summary(p), mName = MONTHS[new Date().getMonth()];
   var nI = vals(S.ingredientes).length, nR = vals(S.receitas).length, nV = vals(S.vendas).length;
-  var html = '<div class="head"><div><h1>Resumo do mês</h1><p class="muted">' + dateBR(p[0]) + " a " + dateBR(p[1]) + "</p></div>" +
-    '<div class="actions"><button class="btn primary" data-act="sale-new">+ Registrar venda</button><button class="btn" data-act="buy-new">+ Registrar compra</button></div></div>';
-  if (!nI || !nR || !nV) {
-    html += '<div class="card"><h2>Primeiros passos</h2><ol class="steps" style="margin-top:10px">' +
-      '<li class="' + (nI ? "done" : "") + '"><a href="#ingredientes">Cadastre ingredientes e materiais</a> com o preço que você paga.</li>' +
-      '<li class="' + (nR ? "done" : "") + '"><a href="#receitas">Cadastre suas receitas</a>. O custo de cada uma é calculado sozinho.</li>' +
-      '<li class="' + (nV ? "done" : "") + '"><a href="#vendas">Registre cada venda</a> com o valor que você cobrou para ver se teve lucro.</li></ol></div>';
+  var html = '<h1>O que você quer anotar?</h1>' +
+    '<div class="do">' +
+    '<button class="main" data-act="sale-new">' + icon("vendi") + "<span><b>Vendi</b><span>Anote uma venda ou encomenda e veja se teve lucro</span></span></button>" +
+    '<button data-act="buy-new">' + icon("comprei") + "<span><b>Comprei material</b><span>Ingredientes, caixas, forminhas</span></span></button>" +
+    '<button data-act="cash-new">' + icon("conta") + "<span><b>Paguei uma conta</b><span>Gás, luz, aluguel, entrega</span></span></button>" +
+    '<button data-act="price">' + icon("cobrar") + "<span><b>Quanto cobrar?</b><span>Calcule o preço de uma encomenda</span></span></button></div>";
+
+  if (!nI || !nR) {
+    html += '<div class="block"><h2>Para começar</h2><div class="sheet"><ol class="steps">' +
+      '<li class="' + (nI ? "done" : "") + '"><div>Anote o que você compra para fazer os doces, com o preço que você paga.' + (nI ? "" : '<br><button class="linkbtn" data-act="ing-new">Cadastrar um ingrediente</button>') + "</div></li>" +
+      '<li class="' + (nR ? "done" : "") + '"><div>Cadastre suas receitas. O sistema calcula quanto custa fazer cada uma.' + (nR ? "" : '<br><button class="linkbtn" data-act="rec-new">Cadastrar uma receita</button>') + "</div></li>" +
+      '<li class="' + (nV ? "done" : "") + '"><div>Toda vez que vender, toque em <b>Vendi</b> e escreva quanto cobrou.</div></li></ol></div></div>';
   }
-  html += '<div class="stats">' +
-    stat("Faturamento", brl(s.revenue), s.n + " venda(s)") +
-    stat("Custo do que foi vendido", brl(s.material + s.other), "ingredientes " + brl(s.material) + " · outros " + brl(s.other)) +
-    stat("Lucro das vendas", brl(s.profit), "margem " + pct(s.margin) + (s.losses ? ' · <b class="neg">' + s.losses + " com prejuízo</b>" : ""), profitKind(s.profit)) +
-    stat("Saldo do caixa", '<span class="' + cls(s.balance) + '">' + brl(s.balance) + "</span>", "entrou " + brl(s.cashIn) + " · saiu " + brl(s.cashOut)) + "</div>";
 
-  var recent = sortDate(vals(S.vendas)).slice(0, 6);
-  var low = lowStock();
-  var stockValue = sum(vals(S.ingredientes), function (i) { return Math.max(i.estoque || 0, 0) * (i.custoMedio || 0); });
-  html += '<div class="cols"><section class="card"><div class="card-head"><h2>Últimas vendas</h2><a href="#vendas">ver todas</a></div>' +
-    (recent.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th class="r">Cobrado</th><th class="r">Lucro</th></tr></thead><tbody>' +
-      recent.map(function (v) { var pr = profit(v); return '<tr class="click" tabindex="0" data-act="sale-view" data-id="' + v.id + '"><td>' + dateBR(v.data) + "</td><td>" + esc(v.receitaNome) + (v.cliente ? '<span class="sub">' + esc(v.cliente) + "</span>" : "") + '</td><td class="r">' + brl(v.valorCobrado) + '</td><td class="r ' + cls(pr) + '">' + brl(pr) + "</td></tr>"; }).join("") +
-      "</tbody></table></div>" : '<p class="muted">Nenhuma venda registrada ainda.</p>') + "</section>" +
-    '<section class="card"><div class="card-head"><h2>Estoque baixo</h2><a href="#ingredientes">estoque</a></div>' +
-    (low.length ? '<ul class="list">' + low.map(function (i) { return "<li><span>" + esc(i.nome) + '</span><span class="' + ((i.estoque || 0) <= 0 ? "neg" : "warn") + '">' + qty(i.estoque, i.unidade) + ' <small class="muted">/ mín. ' + qty(i.estoqueMin, i.unidade) + "</small></span></li>"; }).join("") + "</ul>"
-      : '<p class="muted">' + (nI ? "Nada abaixo do mínimo." : "Cadastre ingredientes para acompanhar o estoque.") + "</p>") +
-    '<p class="muted small" style="margin-top:12px">Valor parado em estoque: <b>' + brl(stockValue) + "</b></p></section></div>";
+  html += '<div class="block"><h2>Como foi ' + mName + '</h2><div class="sheet">';
+  if (!s.n && !s.cashOut) html += '<p class="lead soft">Nenhuma venda ou gasto anotado neste mês ainda.</p>';
+  else {
+    html += '<p class="lead">Você vendeu <b class="money">' + brl(s.revenue) + "</b> em " + s.n + " " + plural(s.n, "venda", "vendas") + ".</p>";
+    if (s.n) html += '<p class="lead">Tirando o custo dos ingredientes, ' + (s.profit >= 0 ? 'o lucro foi de <b class="good money">' + brl(s.profit) + "</b>." : 'você teve <b class="bad money">prejuízo de ' + brl(-s.profit) + "</b>.") + "</p>";
+    if (s.losses.length) html += '<p class="lead bad">' + s.losses.length + " " + plural(s.losses.length, "venda deu prejuízo", "vendas deram prejuízo") + '. <a href="#vendas">Ver nas vendas</a></p>';
+    html += '<p class="lead soft">No caixa entrou ' + brl(s.cashIn) + " e saiu " + brl(s.cashOut) + '. <a href="#contas">Ver as contas</a></p>';
+  }
+  html += "</div></div>";
 
-  var mats = consumption(p).slice(0, 6);
-  html += '<section class="card"><div class="card-head"><h2>Materiais mais gastos no mês</h2><a href="#relatorios">relatório completo</a></div>' +
-    (mats.length ? mats.map(function (m) {
-      return '<div class="bar-row"><span>' + esc(m.nome) + ' <small class="muted">' + qty(m.q, m.unidade) + '</small></span><span class="bar"><i style="width:' + (m.custo / (mats[0].custo || 1) * 100).toFixed(1) + '%"></i></span><span>' + brl(m.custo) + "</span></div>";
-    }).join("") : '<p class="muted">Quando você registrar vendas, o consumo de cada material aparece aqui.</p>') + "</section>";
+  var low = byName(vals(S.ingredientes).filter(isLow));
+  if (low.length) {
+    html += '<div class="block"><h2>Está acabando</h2><div class="rows">' + low.map(function (i) {
+      return row("<b>" + esc(i.nome) + "</b>", "tem " + qty(i.estoque, i.unidade), '<button class="btn small" data-act="buy-new" data-id="' + i.id + '">Comprar</button>');
+    }).join("") + "</div></div>";
+  }
+  var recent = sortDate(vals(S.vendas)).slice(0, 5);
+  if (recent.length) html += '<div class="block"><div class="block-head"><h2>Últimas vendas</h2><a href="#vendas">ver todas</a></div><div class="rows">' + recent.map(saleRow).join("") + "</div></div>";
   return html;
 }
 
 /* ---------- vendas ---------- */
 function viewVendas() {
-  var p = S.period, s = summary(p);
-  var rows = salesIn(p).filter(function (v) { return !S.onlyLoss || profit(v) < -0.004; });
-  var html = '<div class="head"><div><h1>Vendas e encomendas</h1><p class="muted">Valor cobrado menos o custo do material: o lucro de cada venda.</p></div>' +
-    '<div class="actions"><button class="btn primary" data-act="sale-new">+ Registrar venda</button></div></div>' +
-    periodBar('<label class="check"><input type="checkbox" id="only-loss"' + (S.onlyLoss ? " checked" : "") + "> só prejuízo</label>") +
-    '<div class="stats">' + stat("Vendas", s.n) + stat("Faturamento", brl(s.revenue)) + stat("Custos", brl(s.material + s.other)) +
-    stat("Lucro", brl(s.profit), "margem " + pct(s.margin), profitKind(s.profit)) + "</div>";
-  if (!rows.length) return html + emptyCard(vals(S.vendas).length ? "Nenhuma venda neste período." : "Registre sua primeira venda para ver o lucro.", vals(S.receitas).length ? '<button class="btn primary" data-act="sale-new">Registrar venda</button>' : '<a class="btn primary" href="#receitas">Cadastrar receita primeiro</a>');
-  html += '<section class="card"><div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th class="r">Receitas</th><th class="r">Cobrado</th><th class="r">Custo</th><th class="r">Lucro</th><th class="r">Margem</th></tr></thead><tbody>' +
-    rows.map(function (v) {
-      var pr = profit(v);
-      return '<tr tabindex="0" class="click ' + (pr < -0.004 ? "row-loss" : "") + '" data-act="sale-view" data-id="' + v.id + '"><td>' + dateBR(v.data) + "</td><td>" + esc(v.receitaNome) + (v.exemplo ? ' <span class="tag ex">exemplo</span>' : "") + "</td><td>" + (esc(v.cliente) || '<span class="muted">—</span>') +
-        '</td><td class="r">' + num(v.receitas) + '</td><td class="r">' + brl(v.valorCobrado) + '</td><td class="r">' + brl(v.custoMaterial + v.outrosCustos) +
-        '</td><td class="r ' + cls(pr) + '"><b>' + brl(pr) + '</b></td><td class="r">' + pct(v.valorCobrado ? pr / v.valorCobrado * 100 : null) + "</td></tr>";
-    }).join("") + "</tbody></table></div>" +
-    (S.downloads ? '<p class="r" style="margin:12px 0 0"><button class="btn sm" data-act="csv-sales">Baixar planilha (CSV)</button></p>' : "") + "</section>";
+  var p = range(), s = summary(p), list = salesIn(p);
+  var html = '<div class="block-head"><h1>Vendas</h1><button class="btn blue" data-act="sale-new">Anotar venda</button></div>' + monthBar();
+  if (!list.length) return html + empty("Nenhuma venda anotada em " + periodName() + ".", vals(S.receitas).length ? '<button class="btn blue" data-act="sale-new">Anotar venda</button>' : '<a class="btn blue" href="#receitas">Cadastrar uma receita primeiro</a>');
+  html += '<div class="sheet"><p class="lead">' + s.n + " " + plural(s.n, "venda", "vendas") + ", " + brl(s.revenue) + " recebidos. " +
+    (s.profit >= 0 ? 'Lucro de <b class="good money">' + brl(s.profit) + "</b>." : 'Prejuízo de <b class="bad money">' + brl(-s.profit) + "</b>.") + "</p>" +
+    '<p class="soft" style="margin-top:6px">Toque numa venda para ver os detalhes ou corrigir.</p></div>';
+  html += '<div class="rows">' + list.map(saleRow).join("") + "</div>";
+  if (S.downloads) html += '<div><button class="btn small" data-act="csv-sales">Baixar planilha das vendas</button></div>';
   return html;
 }
 
 /* ---------- receitas ---------- */
 function viewReceitas() {
-  var list = vals(S.receitas).sort(function (a, b) { return (a.categoria || "").localeCompare(b.categoria || "", "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"); });
-  var html = '<div class="head"><div><h1>Receitas</h1><p class="muted">Custo calculado com o preço médio que você pagou em cada ingrediente.</p></div>' +
-    '<div class="actions"><button class="btn primary" data-act="rec-new">+ Nova receita</button><a class="btn" href="#planejar">Planejar produção</a></div></div>';
-  if (!list.length) return html + emptyCard(vals(S.ingredientes).length ? "Nenhuma receita cadastrada. Monte a primeira com os ingredientes que você já tem." : "Para montar uma receita, cadastre antes os ingredientes.",
-    vals(S.ingredientes).length ? '<button class="btn primary" data-act="rec-new">Cadastrar receita</button>' : '<a class="btn primary" href="#ingredientes">Cadastrar ingredientes</a>');
-  return html + '<div class="cards">' + list.map(function (r) {
+  var list = byName(vals(S.receitas));
+  var html = '<div class="block-head"><h1>Receitas</h1><button class="btn blue" data-act="rec-new">Nova receita</button></div>' +
+    '<p class="soft">Toque numa receita para ver quanto custa fazer e quanto cobrar.</p>';
+  if (!list.length) return html + empty(vals(S.ingredientes).length ? "Nenhuma receita ainda." : "Primeiro cadastre os ingredientes que você usa. Depois monte as receitas com eles.",
+    vals(S.ingredientes).length ? '<button class="btn blue" data-act="rec-new">Cadastrar receita</button>' : '<button class="btn blue" data-act="ing-new">Cadastrar ingrediente</button>');
+  return html + '<div class="rows">' + list.map(function (r) {
     var c = recipeCost(r, 1);
-    var sales = vals(S.vendas).filter(function (v) { return v.receitaId === r.id; });
-    var lu = sum(sales, profit), unitWord = (r.rendimento || 1) > 1 ? "unidade" : (r.unidadeRendimento || "unidade");
-    return '<div class="card pick" role="button" tabindex="0" data-act="rec-view" data-id="' + r.id + '">' +
-      '<div class="card-head" style="margin-bottom:4px"><h2>' + esc(r.nome) + "</h2>" + (r.categoria ? '<span class="tag">' + esc(r.categoria) + "</span>" : "") + "</div>" +
-      '<p class="muted small" style="margin:0 0 10px">Rende ' + num(r.rendimento) + " " + esc(r.unidadeRendimento) + " · " + c.items.length + " ingrediente(s)" + (r.exemplo ? ' · <span class="tag ex">exemplo</span>' : "") + "</p>" +
-      '<dl class="kv"><dt>Custo da receita</dt><dd>' + brl(c.total) + "</dd><dt>Custo por " + esc(unitWord) + "</dt><dd>" + brl(c.porUn) + "</dd>" +
-      "<dt>Preço sugerido (+" + num(c.margem) + '%)</dt><dd class="pos">' + brl(c.sug) + "</dd>" +
-      (sales.length ? "<dt>Lucro em " + sales.length + " venda(s)</dt><dd class=\"" + cls(lu) + '">' + brl(lu) + "</dd>" : "") + "</dl>" +
-      (c.semPreco.length ? '<p class="warn small" style="margin:10px 0 0">Sem preço: ' + esc(c.semPreco.join(", ")) + "</p>" : "") + "</div>";
+    return row("<b>" + esc(r.nome) + "</b>", "rende " + num(r.rendimento) + " " + esc(r.unidadeRendimento) + (c.semPreco.length ? ' · <span class="warn">falta preço de ' + c.semPreco.length + " " + plural(c.semPreco.length, "item", "itens") + "</span>" : ""),
+      'custa <b class="money">' + brl(c.total) + "</b>", "cobre " + brl(c.sug), 'data-act="rec-view" data-id="' + r.id + '"');
   }).join("") + "</div>";
 }
 
-/* ---------- ingredientes ---------- */
-function viewIngredientes() {
-  var q = S.q.trim().toLowerCase();
-  var list = byName(vals(S.ingredientes)).filter(function (i) { return !q || i.nome.toLowerCase().indexOf(q) >= 0; });
-  var total = sum(list, function (i) { return Math.max(i.estoque || 0, 0) * (i.custoMedio || 0); });
-  var html = '<div class="head"><div><h1>Ingredientes e materiais</h1><p class="muted">Tudo que entra nas receitas: ingredientes, embalagens, forminhas, velas.</p></div>' +
-    '<div class="actions"><button class="btn primary" data-act="ing-new">+ Novo ingrediente</button><button class="btn" data-act="buy-new">+ Registrar compra</button></div></div>' +
-    '<div style="max-width:380px"><input type="search" id="ing-q" placeholder="Buscar ingrediente…" value="' + esc(S.q) + '" aria-label="Buscar ingrediente"></div>';
-  if (!list.length) return html + emptyCard(q ? "Nenhum ingrediente encontrado." : "Nenhum ingrediente cadastrado. Comece pelo que você mais usa: farinha, açúcar, leite condensado…", q ? "" : '<button class="btn primary" data-act="ing-new">Cadastrar ingrediente</button>');
-  return html + '<section class="card"><div class="scroll-x"><table class="table"><thead><tr><th>Ingrediente</th><th class="r">Em estoque</th><th class="r">Mínimo</th><th class="r">Custo médio</th><th class="r">Valor em estoque</th><th class="r">Receitas</th><th></th></tr></thead><tbody>' +
-    list.map(function (i) {
-      var st = i.estoque || 0, low = (i.estoqueMin > 0 && st <= i.estoqueMin) || st < 0;
-      return '<tr class="' + (low ? "row-warn" : "") + '"><td><b>' + esc(i.nome) + "</b>" + (i.exemplo ? ' <span class="tag ex">exemplo</span>' : "") + '</td><td class="r ' + (st < 0 ? "neg" : low ? "warn" : "") + '">' + qty(st, i.unidade) +
-        '</td><td class="r muted">' + qty(i.estoqueMin, i.unidade) + '</td><td class="r">' + (i.custoMedio > 0 ? unitPrice(i.custoMedio, i.unidade) : '<span class="warn">sem preço</span>') +
-        '</td><td class="r">' + brl(Math.max(st, 0) * (i.custoMedio || 0)) + '</td><td class="r">' + usedIn(i.id).length +
-        '</td><td class="r"><button class="btn sm" data-act="buy-new" data-id="' + i.id + '">Comprar</button> <button class="btn sm" data-act="ing-edit" data-id="' + i.id + '">Editar</button></td></tr>';
-    }).join("") + '</tbody><tfoot><tr><td colspan="4">Total parado em estoque</td><td class="r">' + brl(total) + '</td><td colspan="2"></td></tr></tfoot></table></div></section>';
+/* ---------- estoque ---------- */
+function viewEstoque() {
+  var all = byName(vals(S.ingredientes)), q = S.q.trim().toLowerCase();
+  var list = all.filter(function (i) { return !q || i.nome.toLowerCase().indexOf(q) >= 0; });
+  var html = '<div class="block-head"><h1>Estoque</h1><div class="btns"><button class="btn blue" data-act="buy-new">Anotar compra</button><button class="btn" data-act="ing-new">Novo item</button></div></div>';
+  if (vals(S.receitas).length) html += '<div class="sheet"><p><b>Vai fazer encomendas?</b> Veja o que precisa comprar antes de começar.</p><div style="margin-top:12px"><button class="btn" data-act="plan">Montar lista de compras</button></div></div>';
+  if (!all.length) return html + empty("Nada no estoque ainda. Cadastre o que você usa: farinha, açúcar, leite condensado, caixas…", '<button class="btn blue" data-act="ing-new">Cadastrar item</button>');
+  if (all.length > 8) html += '<input type="search" id="find" placeholder="Procurar no estoque" value="' + esc(S.q) + '" aria-label="Procurar no estoque">';
+  html += '<div class="rows">' + (list.length ? list.map(function (i) {
+    var low = isLow(i);
+    return row("<b>" + esc(i.nome) + "</b>", i.custoMedio > 0 ? "você paga " + pricePer(i.custoMedio, i.unidade) : '<span class="warn">sem preço anotado</span>',
+      "tem <b>" + qty(i.estoque, i.unidade) + "</b>", low ? '<span class="warn">acabando</span>' : "", 'data-act="ing-edit" data-id="' + i.id + '"', low ? "low" : "");
+  }).join("") : '<div class="empty"><p>Nada encontrado.</p></div>') + "</div>";
+  var buys = sortDate(vals(S.compras)).slice(0, 8);
+  if (buys.length) html += '<div class="block"><h2>Últimas compras</h2><div class="rows">' + buys.map(function (c) {
+    return row("<b>" + esc(c.ingredienteNome) + "</b>", dateBR(c.data) + " · " + qty(c.quantidade, c.unidade) + (c.fornecedor ? " · " + esc(c.fornecedor) : ""),
+      '<b class="money">' + brl(c.valor) + "</b>", '<button class="linkbtn" data-act="buy-del" data-id="' + c.id + '">apagar</button>');
+  }).join("") + "</div></div>";
+  return html;
 }
 
-/* ---------- compras ---------- */
-function viewCompras() {
-  var rows = purchasesIn(S.period);
-  var html = '<div class="head"><div><h1>Compras de material</h1><p class="muted">Cada compra sai do caixa, entra no estoque e atualiza o custo médio do ingrediente.</p></div>' +
-    '<div class="actions"><button class="btn primary" data-act="buy-new">+ Registrar compra</button></div></div>' + periodBar();
-  if (!rows.length) return html + emptyCard(vals(S.ingredientes).length ? "Nenhuma compra neste período." : "Cadastre seus ingredientes antes de registrar compras.",
-    vals(S.ingredientes).length ? '<button class="btn primary" data-act="buy-new">Registrar compra</button>' : '<a class="btn primary" href="#ingredientes">Cadastrar ingredientes</a>');
-  return html + '<section class="card"><div class="card-head"><h2>Compras do período</h2><b class="num">' + brl(sum(rows, function (c) { return c.valor; })) + '</b></div><div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Item</th><th class="r">Quantidade</th><th class="r">Pago</th><th class="r">Preço</th><th></th></tr></thead><tbody>' +
-    rows.map(function (c) {
-      return "<tr><td>" + dateBR(c.data) + "</td><td>" + esc(c.ingredienteNome) + (c.fornecedor ? '<span class="sub">' + esc(c.fornecedor) + "</span>" : "") + '</td><td class="r">' + qty(c.quantidade, c.unidade) +
-        '</td><td class="r">' + brl(c.valor) + '</td><td class="r muted">' + unitPrice(c.quantidade ? c.valor / c.quantidade : 0, c.unidade) +
-        '</td><td class="r"><button class="btn sm ghost-danger" data-act="buy-del" data-id="' + c.id + '" aria-label="Excluir compra">Excluir</button></td></tr>';
-    }).join("") + "</tbody></table></div></section>";
-}
+/* ---------- contas ---------- */
+function viewContas() {
+  var p = range(), s = summary(p);
+  var html = '<div class="block-head"><h1>Contas</h1><button class="btn blue" data-act="cash-new">Anotar despesa</button></div>' + monthBar();
+  html += '<div class="ledger"><div><span>Entrou</span><strong class="good">' + brl(s.cashIn) + '</strong></div><div><span>Saiu</span><strong class="bad">' + brl(s.cashOut) +
+    '</strong></div><div><span>Sobrou</span><strong class="' + (s.balance < -0.004 ? "bad" : "") + '">' + brl(s.balance) + "</strong></div></div>";
+  var sv = stockValue();
+  html += '<div class="sheet">';
+  if (s.n) html += '<p class="lead">As vendas deram ' + (s.profit >= 0 ? 'lucro de <b class="good money">' + brl(s.profit) + "</b>" : 'prejuízo de <b class="bad money">' + brl(-s.profit) + "</b>") + ". É o que sobra do valor cobrado depois de tirar o custo de cada doce.</p>";
+  if (s.mOut) html += '<p class="lead">Contas da casa (gás, luz e outras): ' + brl(s.mOut) + '. Descontando, o resultado é <b class="' + (s.net >= 0 ? "good" : "bad") + ' money">' + brl(s.net) + "</b>.</p>";
+  if (s.balance < -0.004 && sv > 0) html += '<p class="lead soft">Saiu mais do que entrou, mas parte disso é material que ainda está guardado: ' + brl(sv) + " no estoque.</p>";
+  if (!s.n && !s.cashOut && !s.cashIn) html += '<p class="lead soft">Nada anotado em ' + periodName() + ".</p>";
+  html += "</div>";
 
-/* ---------- caixa ---------- */
-function viewCaixa() {
-  var p = S.period, s = summary(p);
+  var mats = consumption(p);
+  if (mats.length) {
+    var max = mats[0].custo || 1;
+    html += '<div class="block"><h2>Material usado em ' + periodName() + '</h2><p class="soft">Soma de tudo que foi usado nas receitas vendidas.</p><div class="rows">' + mats.map(function (m) {
+      return row("<b>" + esc(m.nome) + '</b><span class="meter"><i style="width:' + (m.custo / max * 100).toFixed(1) + '%"></i></span>', "usou " + qty(m.q, m.unidade) + (m.bq ? " · comprou " + qty(m.bq, m.unidade) : ""), '<b class="money">' + brl(m.custo) + "</b>");
+    }).join("") + '<div class="more"><b>Total: ' + brl(sum(mats, function (m) { return m.custo; })) + "</b></div></div></div>";
+  }
+  var rec = byRecipe(p);
+  if (rec.length) html += '<div class="block"><h2>O que mais deu lucro</h2><div class="rows">' + rec.map(function (r) {
+    return row("<b>" + esc(r.nome) + "</b>", r.n + " " + plural(r.n, "venda", "vendas") + ", " + brl(r.rev), profitLine(r.pr));
+  }).join("") + "</div></div>";
+
   var mov = [];
-  salesIn(p).forEach(function (v) { mov.push({ o: "venda", id: v.id, data: v.data, criadoEm: v.criadoEm, tipo: "entrada", cat: "Venda", desc: v.receitaNome + (v.cliente ? " · " + v.cliente : ""), valor: v.valorCobrado }); });
-  purchasesIn(p).forEach(function (c) { mov.push({ o: "compra", id: c.id, data: c.data, criadoEm: c.criadoEm, tipo: "saida", cat: "Compra de material", desc: c.ingredienteNome + (c.fornecedor ? " · " + c.fornecedor : ""), valor: c.valor }); });
-  cashIn(p).forEach(function (c) { mov.push({ o: "avulso", id: c.id, data: c.data, criadoEm: c.criadoEm, tipo: c.tipo, cat: c.categoria || "Outros", desc: c.descricao, valor: c.valor }); });
+  salesIn(p).forEach(function (v) { mov.push({ k: "venda", id: v.id, data: v.data, criadoEm: v.criadoEm, in: true, t: v.receitaNome + (v.cliente ? " · " + v.cliente : ""), c: "Venda", v: v.valorCobrado }); });
+  buysIn(p).forEach(function (c) { mov.push({ k: "compra", id: c.id, data: c.data, criadoEm: c.criadoEm, in: false, t: c.ingredienteNome, c: "Compra de material", v: c.valor }); });
+  cashIn(p).forEach(function (c) { mov.push({ k: "avulso", id: c.id, data: c.data, criadoEm: c.criadoEm, in: c.tipo === "entrada", t: c.descricao, c: c.categoria || "Outros", v: c.valor }); });
   mov = sortDate(mov);
-  var cats = {};
-  mov.forEach(function (m) { if (m.tipo === "saida") cats[m.cat] = (cats[m.cat] || 0) + m.valor; });
-  var catList = Object.keys(cats).map(function (k) { return [k, cats[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
-  var html = '<div class="head"><div><h1>Caixa</h1><p class="muted">Dinheiro que entrou (vendas) e saiu (compras de material e despesas).</p></div>' +
-    '<div class="actions"><button class="btn primary" data-act="cash-new">+ Despesa ou entrada</button></div></div>' + periodBar() +
-    '<div class="stats">' + stat("Entradas", '<span class="pos">' + brl(s.cashIn) + "</span>", "vendas " + brl(s.revenue) + " · avulsas " + brl(s.mIn)) +
-    stat("Saídas", '<span class="neg">' + brl(s.cashOut) + "</span>", "compras " + brl(s.bought) + " · despesas " + brl(s.mOut)) +
-    stat("Saldo do período", brl(s.balance), "", profitKind(s.balance)) +
-    stat("Resultado", '<span class="' + cls(s.net) + '">' + brl(s.net) + "</span>", "lucro das vendas menos despesas") + "</div>";
-  if (!mov.length) return html + emptyCard("Nenhuma movimentação neste período.", '<button class="btn primary" data-act="cash-new">Lançar despesa ou entrada</button>');
-  html += '<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><section class="card"><h2 style="margin-bottom:12px">Saídas por categoria</h2>' +
-    (catList.length ? catList.map(function (c) { return '<div class="bar-row" style="grid-template-columns:1fr auto"><span>' + esc(c[0]) + "</span><span>" + brl(c[1]) + '</span><span class="bar alt" style="grid-column:1/-1"><i style="width:' + (c[1] / catList[0][1] * 100).toFixed(1) + '%"></i></span></div>'; }).join("") : '<p class="muted">Sem saídas no período.</p>') +
-    '<p class="muted small" style="margin:14px 0 0">Compras de ingredientes entram aqui sozinhas, a partir da tela Compras. Vendas também.</p></section>' +
-    '<section class="card"><h2 style="margin-bottom:8px">Extrato</h2><div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead><tbody>' +
-    mov.map(function (m) {
-      return "<tr" + (m.o === "venda" ? ' class="click" tabindex="0" data-act="sale-view" data-id="' + m.id + '"' : "") + "><td>" + dateBR(m.data) + "</td><td>" + esc(m.desc) + '</td><td><span class="tag ' + (m.tipo === "entrada" ? "in" : "out") + '">' + esc(m.cat) +
-        '</span></td><td class="r ' + (m.tipo === "entrada" ? "pos" : "neg") + '">' + (m.tipo === "entrada" ? "+ " : "− ") + brl(m.valor) +
-        '</td><td class="r">' + (m.o === "avulso" ? '<button class="btn sm ghost-danger" data-act="cash-del" data-id="' + m.id + '">Excluir</button>' : "") + "</td></tr>";
-    }).join("") + "</tbody></table></div></section></div>";
+  var hidden = S.allMov ? 0 : Math.max(mov.length - 10, 0);
+  if (mov.length) html += '<div class="block"><h2>Tudo que entrou e saiu</h2><div class="rows">' + mov.slice(0, mov.length - hidden).map(function (m) {
+    return row(esc(m.t), dateBR(m.data) + " · " + esc(m.c) + (m.k === "avulso" ? ' · <button class="linkbtn" data-act="cash-del" data-id="' + m.id + '">apagar</button>' : ""),
+      '<b class="money ' + (m.in ? "good" : "bad") + '">' + (m.in ? "+ " : "− ") + brl(m.v) + "</b>", "", m.k === "venda" ? 'data-act="sale-view" data-id="' + m.id + '"' : "");
+  }).join("") + (hidden ? '<div class="more"><button class="linkbtn" data-act="all-mov">Mostrar mais ' + hidden + "</button></div>" : "") + "</div></div>";
+  if (S.downloads && (s.n || mov.length)) html += '<div class="btns"><button class="btn small" data-act="csv-sales">Baixar planilha das vendas</button><button class="btn small" data-act="csv-cons">Baixar planilha do material</button></div>';
   return html;
 }
+var VIEW = { inicio: viewInicio, vendas: viewVendas, receitas: viewReceitas, estoque: viewEstoque, contas: viewContas };
 
-/* ---------- relatórios ---------- */
-function viewRelatorios() {
-  var p = S.period, s = summary(p), mats = consumption(p), rec = byRecipe(p), buys = buysByIng(p);
-  var html = '<div class="head"><div><h1>Relatório do período</h1><p class="muted">' + dateBR(p[0]) + " a " + dateBR(p[1]) + "</p></div>" +
-    (S.downloads ? '<div class="actions"><button class="btn" data-act="csv-cons">Consumo (CSV)</button><button class="btn" data-act="csv-sales">Vendas (CSV)</button></div>' : "") + "</div>" + periodBar() +
-    '<div class="stats">' + stat("Faturamento", brl(s.revenue), s.n + " venda(s)") + stat("Material usado", brl(s.material), "outros custos " + brl(s.other)) +
-    stat("Lucro das vendas", brl(s.profit), "margem " + pct(s.margin), profitKind(s.profit)) + stat("Gasto em compras", brl(s.bought), "despesas avulsas " + brl(s.mOut)) +
-    stat("Saldo do caixa", '<span class="' + cls(s.balance) + '">' + brl(s.balance) + "</span>") + "</div>";
-  if (s.losses) html += '<div class="note err"><span>' + s.losses + ' venda(s) deram prejuízo neste período.</span><a class="btn sm" href="#vendas" data-act="show-losses">Ver quais</a></div>';
-  html += '<section class="card"><h2>Quantidade de material usada no período</h2><p class="muted small" style="margin:4px 0 12px">Soma de cada material em todas as receitas vendidas no período, ao lado do que foi comprado no mesmo período.</p>' +
-    (mats.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Material</th><th class="r">Usado</th><th class="r">Custo do usado</th><th style="min-width:90px"></th><th class="r">Comprado</th><th class="r">Gasto na compra</th></tr></thead><tbody>' +
-      mats.map(function (m) {
-        return "<tr><td>" + esc(m.nome) + '<span class="sub">' + m.nRec + " receita" + (m.nRec > 1 ? "s" : "") + '</span></td><td class="r"><b>' + qty(m.q, m.unidade) + '</b></td><td class="r">' + brl(m.custo) +
-          '</td><td><span class="bar"><i style="width:' + (m.custo / (mats[0].custo || 1) * 100).toFixed(1) + '%"></i></span></td><td class="r muted">' + (m.bq ? qty(m.bq, m.unidade) : "—") + '</td><td class="r muted">' + (m.bv ? brl(m.bv) : "—") + "</td></tr>";
-      }).join("") + '</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">' + brl(sum(mats, function (m) { return m.custo; })) + '</td><td colspan="3"></td></tr></tfoot></table></div>'
-      : '<p class="muted">Nenhum material usado neste período. O consumo aparece quando você registra vendas.</p>') + "</section>";
-  html += '<div class="cols"><section class="card"><h2 style="margin-bottom:8px">Resultado por receita</h2>' +
-    (rec.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Receita</th><th class="r">Vendas</th><th class="r">Feitas</th><th class="r">Faturou</th><th class="r">Lucro</th></tr></thead><tbody>' +
-      rec.map(function (r) { return "<tr><td>" + esc(r.nome) + '</td><td class="r">' + r.n + '</td><td class="r">' + num(r.b) + '</td><td class="r">' + brl(r.rev) + '</td><td class="r ' + cls(r.pr) + '">' + brl(r.pr) + "</td></tr>"; }).join("") + "</tbody></table></div>"
-      : '<p class="muted">Sem vendas no período.</p>') + "</section>" +
-    '<section class="card"><h2 style="margin-bottom:8px">Compras por material</h2>' +
-    (buys.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Material</th><th class="r">Compras</th><th class="r">Quantidade</th><th class="r">Gasto</th></tr></thead><tbody>' +
-      buys.map(function (b) { return "<tr><td>" + esc(b.nome) + '</td><td class="r">' + b.n + '</td><td class="r">' + qty(b.q, b.unidade) + '</td><td class="r">' + brl(b.v) + "</td></tr>"; }).join("") + "</tbody></table></div>"
-      : '<p class="muted">Sem compras no período.</p>') + "</section></div>";
-  return html;
+/* ============================ janelas ============================ */
+var dlg = $("#dlg"), mini = $("#mini");
+function openIn(d, title, body) {
+  d.innerHTML = '<div class="d-head"><h2 id="' + d.id + '-title">' + title + '</h2><button class="close" data-close aria-label="Fechar">×</button></div><div class="d-body">' + body + "</div>";
+  $("[data-close]", d).addEventListener("click", function () { d.close(); });
+  if (!d.open) d.showModal();
+  var f = $("select, input:not([type=date]):not([type=radio]):not([type=checkbox])", d); if (f) f.focus();
 }
-
-/* ---------- planejar ---------- */
-function viewPlanejar() {
-  var recs = byName(vals(S.receitas));
-  var html = '<div class="head"><div><h1>Planejar produção</h1><p class="muted">Escolha o que vai produzir (por exemplo, as encomendas da semana) e veja o material necessário, o que falta e quanto vai gastar.</p></div></div>';
-  if (!recs.length) return html + emptyCard("Cadastre receitas para planejar a produção.", '<a class="btn primary" href="#receitas">Ir para receitas</a>');
-  html += '<section class="card"><div class="scroll-x"><table class="table items"><thead><tr><th>Receita</th><th>Quantas receitas</th><th></th></tr></thead><tbody>' +
-    S.plan.map(function (row, i) {
-      return '<tr><td><select data-plan-r="' + i + '" aria-label="Receita"><option value="">Escolha…</option>' + recs.map(function (r) { return '<option value="' + r.id + '"' + (row.r === r.id ? " selected" : "") + ">" + esc(r.nome) + " (rende " + num(r.rendimento) + " " + esc(r.unidadeRendimento) + ")</option>"; }).join("") +
-        '</select></td><td><input inputmode="decimal" data-plan-q="' + i + '" value="' + esc(row.q) + '" aria-label="Quantidade de receitas"></td><td><button class="btn sm ghost-danger" data-act="plan-del" data-i="' + i + '" aria-label="Remover">✕</button></td></tr>';
-    }).join("") + '</tbody></table></div><div class="actions" style="margin-top:12px"><button class="btn sm" data-act="plan-add">+ Adicionar receita</button><button class="btn primary" data-act="plan-run">Calcular material</button></div></section>';
-  if (!S.planRun) return html;
-  var r = plan(S.plan);
-  if (!r.recipes.length) return html + '<p class="muted">Escolha pelo menos uma receita e a quantidade.</p>';
-  html += '<div class="stats">' + stat("Custo total da produção", brl(r.total)) + stat("Itens faltando", '<span class="' + (r.faltam ? "neg" : "pos") + '">' + r.faltam + "</span>") +
-    stat("Estimativa da lista de compras", brl(r.compras), "pelo preço médio que você pagou", "hl") + "</div>";
-  html += '<section class="card"><h2 style="margin-bottom:8px">Material necessário</h2><div class="scroll-x"><table class="table"><thead><tr><th>Material</th><th class="r">Precisa</th><th class="r">Tem no estoque</th><th class="r">Falta comprar</th><th class="r">Custo da falta</th></tr></thead><tbody>' +
-    r.mats.map(function (m) {
-      return '<tr class="' + (m.falta > 0 ? "row-warn" : "") + '"><td>' + esc(m.nome) + '</td><td class="r"><b>' + qty(m.need, m.unidade) + '</b></td><td class="r">' + qty(m.estoque, m.unidade) +
-        '</td><td class="r ' + (m.falta > 0 ? "neg" : "pos") + '">' + (m.falta > 0 ? qty(m.falta, m.unidade) : "tem tudo") + '</td><td class="r">' + (m.falta > 0 ? brl(m.custoFalta) : "—") + "</td></tr>";
-    }).join("") + "</tbody></table></div></section>";
-  html += '<section class="card"><h2 style="margin-bottom:8px">Custo por receita do plano</h2><div class="scroll-x"><table class="table"><thead><tr><th>Receita</th><th class="r">Receitas</th><th class="r">Rendimento</th><th class="r">Custo</th><th class="r">Preço sugerido</th></tr></thead><tbody>' +
-    r.recipes.map(function (x) { return "<tr><td>" + esc(x.r.nome) + '</td><td class="r">' + num(x.b) + '</td><td class="r">' + num(x.c.rend) + " " + esc(x.r.unidadeRendimento) + '</td><td class="r">' + brl(x.c.total) + '</td><td class="r pos">' + brl(x.c.sug) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
-  return html;
-}
-
-var VIEW_FN = { painel: viewPainel, vendas: viewVendas, receitas: viewReceitas, ingredientes: viewIngredientes, compras: viewCompras, caixa: viewCaixa, relatorios: viewRelatorios, planejar: viewPlanejar };
-
-/* ============================ painéis (dialog) ============================ */
-var dlg = $("#dlg");
-function openDlg(title, body, wide) {
-  dlg.className = wide ? "wide" : "";
-  dlg.innerHTML = '<div class="dlg-head"><h2>' + title + '</h2><button class="x" data-act="close" aria-label="Fechar">×</button></div><div class="dlg-body">' + body + "</div>";
-  if (!dlg.open) dlg.showModal();
-  var f = $("input:not([type=hidden]):not([type=date]), select", dlg); if (f) f.focus();
-}
+function open(title, body) { openIn(dlg, title, body); }
 function closeDlg() { if (dlg.open) dlg.close(); }
-dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(); });
-
-function ask(msg, okLabel) {
+[dlg, mini].forEach(function (d) { d.addEventListener("click", function (e) { if (e.target === d) d.close(); }); });
+function ask(msg, ok) {
   var a = $("#ask");
-  a.innerHTML = '<div class="dlg-body"><p style="margin:0;font-size:1.02rem">' + msg + '</p><div class="actions" style="justify-content:flex-end"><button class="btn" value="no">Cancelar</button><button class="btn primary" value="yes">' + (okLabel || "Confirmar") + "</button></div></div>";
-  a.style.width = "min(440px, calc(100vw - 24px))";
+  a.innerHTML = '<div class="d-body"><p class="lead">' + msg + '</p><div class="btns" style="justify-content:flex-end"><button class="btn" value="no">Não</button><button class="btn blue" value="yes">' + (ok || "Sim") + "</button></div></div>";
+  a.style.width = "min(440px, calc(100vw - 20px))";
   return new Promise(function (res) {
     $$("button", a).forEach(function (b) { b.addEventListener("click", function () { a.close(); res(b.value === "yes"); }); });
     a.addEventListener("cancel", function () { res(false); }, { once: true });
     a.showModal();
   });
 }
-
-var toastTimer;
+var toastT;
 function toast(msg, kind) {
-  var t = $("#toast");
-  t.textContent = msg; t.className = kind || ""; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, kind === "error" ? 6000 : 3500);
+  var t = $("#toast"); t.textContent = msg; t.className = kind || ""; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, kind === "error" ? 6000 : 3500);
 }
-async function run(fn) {
-  try { return await fn(); } catch (e) { toast(errText(e), "error"); throw e; }
-}
-function unitOptions(base, sel) { return (UNITS_FOR[base] || []).map(function (u) { return '<option' + (u === sel ? " selected" : "") + ">" + u + "</option>"; }).join(""); }
-function ingOptions(sel, withCost) {
+async function run(fn) { try { return await fn(); } catch (e) { toast(errText(e), "error"); throw e; } }
+function nothing() {}
+function opts(list, sel) { return list.map(function (u) { return '<option value="' + u + '"' + (u === sel ? " selected" : "") + ">" + UNIT_WORD[u] + "</option>"; }).join(""); }
+function itemOptions(sel, withNew) {
   return '<option value="">Escolha…</option>' + byName(vals(S.ingredientes)).map(function (i) {
-    return '<option value="' + i.id + '" data-unit="' + i.unidade + '"' + (withCost ? ' data-cost="' + (i.custoMedio || 0) + '"' : "") + (i.id === sel ? " selected" : "") + ">" + esc(i.nome) + "</option>";
+    return '<option value="' + i.id + '"' + (i.id === sel ? " selected" : "") + ">" + esc(i.nome) + "</option>";
+  }).join("") + (withNew ? '<option value="__new">+ Item novo, que ainda não está no estoque</option>' : "");
+}
+function recipeOptions(sel) {
+  return '<option value="">Escolha…</option>' + byName(vals(S.receitas)).map(function (r) {
+    return '<option value="' + r.id + '"' + (r.id === sel ? " selected" : "") + ">" + esc(r.nome) + "</option>";
   }).join("");
+}
+function measureChoice(name) {
+  return '<div class="choice">' + Object.keys(MEASURE).map(function (k, i) { return '<label><input type="radio" name="' + name + '" value="' + k + '"' + (i === 0 ? " checked" : "") + "> " + MEASURE[k] + "</label>"; }).join("") + "</div>";
+}
+
+/* ---------- item novo rápido (usado na compra e na receita) ---------- */
+function quickItem() {
+  return new Promise(function (resolve) {
+    openIn(mini, "Item novo",
+      '<form class="form" id="f-mini"><div class="q"><label for="m-nome">Nome</label><input id="m-nome" required placeholder="Ex.: Leite condensado"></div>' +
+      '<div class="q"><span class="label">Como você mede?</span>' + measureChoice("m-u") + "</div>" +
+      '<div class="q"><span class="label">Quanto custa? <span class="soft">(pode deixar para depois)</span></span><div class="pair3"><span>R$</span><input id="m-p" inputmode="decimal" placeholder="7,50" aria-label="Preço"><span>por</span><input id="m-q" inputmode="decimal" placeholder="1" aria-label="Quantidade"></div>' +
+      '<select id="m-pu" aria-label="Unidade do preço" style="max-width:220px"></select><span class="help">Ex.: R$ 7,50 por 395 gramas, ou R$ 6,50 por 1 quilo.</span></div>' +
+      '<button class="btn blue full">Salvar item</button></form>');
+    var pu = $("#m-pu", mini);
+    function syncU() { var b = $("input[name=m-u]:checked", mini).value; pu.innerHTML = opts(BUY_UNITS[b], bigUnit(b)); }
+    $$("input[name=m-u]", mini).forEach(function (r) { r.addEventListener("change", syncU); }); syncU();
+    var done = false;
+    mini.addEventListener("close", function () { if (!done) resolve(null); }, { once: true });
+    $("#f-mini", mini).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var b = $("input[name=m-u]:checked", mini).value, p = parseNum($("#m-p", mini).value), q = parseNum($("#m-q", mini).value);
+      if (isNaN(q) || q <= 0) q = 1;
+      run(function () { return createIngredient({ nome: $("#m-nome", mini).value.trim(), unidade: b, custoMedio: isNaN(p) ? 0 : p / toBase(q, pu.value, b) }); })
+        .then(function (g) { done = true; S.ingredientes = Object.assign({}, S.ingredientes); S.ingredientes[g.id] = g; mini.close(); toast("“" + g.nome + "” cadastrado."); resolve(g); }, nothing);
+    });
+  });
 }
 
 /* ---------- ingrediente ---------- */
 function ingForm(id) {
-  var g = id ? ing(id) : null, base = g ? g.unidade : "g";
+  var g = id ? ing(id) : null;
   var used = g ? usedIn(g.id) : [];
-  var hist = g ? sortDate(vals(S.compras).filter(function (c) { return c.ingredienteId === g.id; })).slice(0, 6) : [];
-  openDlg(g ? esc(g.nome) : "Novo ingrediente",
-    '<form class="form" id="f-ing">' +
-    '<label class="field">Nome<input id="i-nome" required value="' + esc(g ? g.nome : "") + '" placeholder="Ex.: Leite condensado"></label>' +
-    (g ? '<p class="muted" style="margin:0">Medido em <b>' + base + "</b> · custo médio <b>" + unitPrice(g.custoMedio, base) + "</b> · estoque <b>" + qty(g.estoque, base) + "</b></p>"
-      : '<label class="field">Como você mede este item?<select id="i-base">' + Object.keys(BASE_LABEL).map(function (k) { return '<option value="' + k + '">' + BASE_LABEL[k] + "</option>"; }).join("") + "</select></label>") +
-    "<fieldset><legend>Preço de referência" + (g ? " (só se quiser corrigir o custo)" : "") + "</legend>" +
-    '<div class="inline"><label class="field">Paguei (R$)<input id="i-preco" inputmode="decimal" placeholder="7,50"></label><label class="field">por<input id="i-refq" inputmode="decimal" placeholder="395"></label><label class="field unit">&nbsp;<select id="i-refu" data-units>' + unitOptions(base, base) + "</select></label></div>" +
-    '<p class="hint" style="margin:0">Ex.: R$ 7,50 por 395 g. As compras registradas atualizam o custo sozinhas.</p></fieldset>' +
-    '<div class="g2"><fieldset><legend>' + (g ? "Ajustar estoque (contagem)" : "Estoque atual") + '</legend><div class="inline"><label class="field"><input id="i-est" inputmode="decimal" placeholder="' + (g ? "vazio = manter" : "0") + '" aria-label="Estoque"></label><label class="field unit"><select id="i-estu" data-units aria-label="Unidade">' + unitOptions(base, base) + "</select></label></div></fieldset>" +
-    '<fieldset><legend>Avisar abaixo de</legend><div class="inline"><label class="field"><input id="i-min" inputmode="decimal" value="' + (g ? inum(g.estoqueMin) : "") + '" placeholder="0" aria-label="Estoque mínimo"></label><label class="field unit"><select id="i-minu" data-units aria-label="Unidade">' + unitOptions(base, base) + "</select></label></div></fieldset></div>" +
-    '<div class="actions"><button class="btn primary">Salvar</button>' + (g ? "" : '<button class="btn" type="button" data-again>Salvar e cadastrar outro</button>') +
-    (g ? '<span style="flex:1"></span><button class="btn ghost-danger" type="button" data-act="ing-del" data-id="' + g.id + '">Excluir</button>' : "") + "</div></form>" +
-    (g ? '<div class="g2"><div><h3 style="font-size:1rem;margin-bottom:6px">Usado em</h3>' + (used.length ? '<ul class="list">' + used.map(function (r) { var it = r.itens.filter(function (x) { return x.ingredienteId === g.id; })[0]; return "<li><span>" + esc(r.nome) + "</span><span>" + qty(it.quantidade, base) + "</span></li>"; }).join("") + "</ul>" : '<p class="muted small">Nenhuma receita.</p>') +
-      '</div><div><h3 style="font-size:1rem;margin-bottom:6px">Últimas compras</h3>' + (hist.length ? '<ul class="list">' + hist.map(function (c) { return "<li><span>" + dateBR(c.data) + " · " + qty(c.quantidade, c.unidade) + "</span><span>" + brl(c.valor) + "</span></li>"; }).join("") + "</ul>" : '<p class="muted small">Nenhuma compra.</p>') + "</div></div>" : ""));
-  var baseSel = $("#i-base", dlg);
-  if (baseSel) baseSel.addEventListener("change", function () { $$("[data-units]", dlg).forEach(function (s) { s.innerHTML = unitOptions(baseSel.value, baseSel.value); }); });
-  async function submit(again) {
-    var b = g ? g.unidade : baseSel.value;
-    var nome = $("#i-nome", dlg).value.trim();
-    var preco = parseNum($("#i-preco", dlg).value), refq = parseNum($("#i-refq", dlg).value);
-    var est = parseNum($("#i-est", dlg).value), min = parseNum($("#i-min", dlg).value);
-    await run(async function () {
-      needWrite();
-      if (!nome) throw Fail("Informe o nome do ingrediente.");
-      if (vals(S.ingredientes).some(function (x) { return x.nome.toLowerCase() === nome.toLowerCase() && (!g || x.id !== g.id); })) throw Fail("Você já tem um ingrediente com esse nome.");
-      if (!isNaN(preco) && !(refq > 0)) throw Fail("Informe a quantidade da embalagem para calcular o custo.");
-      if (preco < 0 || min < 0) throw Fail("Os valores não podem ser negativos.");
-      var custo = isNaN(preco) ? null : preco / toBase(refq, $("#i-refu", dlg).value, b);
-      var data = { nome: nome, estoqueMin: isNaN(min) ? 0 : toBase(min, $("#i-minu", dlg).value, b) };
-      if (!isNaN(est)) data.estoque = toBase(est, $("#i-estu", dlg).value, b);
-      if (custo !== null) data.custoMedio = custo;
-      if (g) await ref("ingredientes", g.id).update(data);
-      else await ref("ingredientes", newId("i")).set(Object.assign({ unidade: b, estoque: 0, custoMedio: 0, criadoEm: Date.now() }, data));
-    }).then(function () {
-      toast(g ? "Ingrediente atualizado." : "“" + nome + "” cadastrado.");
-      if (again) ingForm(); else closeDlg();
-    }, function () {});
+  var base = g ? g.unidade : "g", big = bigUnit(base);
+  open(g ? esc(g.nome) : "Novo item no estoque",
+    '<form class="form" id="f-ing"><div class="q"><label for="i-nome">Nome</label><input id="i-nome" required value="' + esc(g ? g.nome : "") + '" placeholder="Ex.: Farinha de trigo"></div>' +
+    (g ? "" : '<div class="q"><span class="label">Como você mede?</span>' + measureChoice("i-u") + "</div>") +
+    '<div class="q"><span class="label">Quanto custa?</span>' + (g && g.custoMedio > 0 ? '<span class="help">Hoje: ' + pricePer(g.custoMedio, base) + ". Só preencha se quiser corrigir. As compras atualizam o preço sozinhas.</span>" : "") +
+    '<div class="pair3"><span>R$</span><input id="i-p" inputmode="decimal" placeholder="6,50" aria-label="Preço"><span>por</span><input id="i-q" inputmode="decimal" placeholder="1" aria-label="Quantidade"></div><select id="i-pu" aria-label="Unidade do preço" style="max-width:220px"></select></div>' +
+    '<div class="q"><label for="i-e">Quanto você tem guardado agora?</label>' + (g ? '<span class="help">O sistema conta ' + qty(g.estoque, base) + ". Deixe em branco se estiver certo.</span>" : "") +
+    '<div class="pair"><input id="i-e" inputmode="decimal" placeholder="' + (g ? "" : "0") + '"><select id="i-eu" aria-label="Unidade"></select></div></div>' +
+    '<div class="q"><label for="i-m">Me avise quando tiver menos de</label><div class="pair"><input id="i-m" inputmode="decimal" value="' + (g && g.estoqueMin ? inum(fromBase(g.estoqueMin, big)) : "") + '" placeholder="0"><select id="i-mu" aria-label="Unidade"></select></div></div>' +
+    '<button class="btn blue full">Salvar</button>' +
+    (g ? '<div class="btns" style="justify-content:space-between"><button type="button" class="btn" data-act="buy-new" data-id="' + g.id + '">Anotar compra deste item</button><button type="button" class="btn red" data-act="ing-del" data-id="' + g.id + '">Apagar item</button></div>' : "") +
+    (g && used.length ? '<p class="soft">Usado em: ' + used.map(function (r) { return esc(r.nome); }).join(", ") + ".</p>" : "") + "</form>");
+  function units() {
+    var b = g ? g.unidade : $("input[name=i-u]:checked", dlg).value, bg = bigUnit(b), all = BUY_UNITS[b];
+    $("#i-pu", dlg).innerHTML = opts(all, bg); $("#i-eu", dlg).innerHTML = opts(all, bg); $("#i-mu", dlg).innerHTML = opts(all, bg);
   }
-  $("#f-ing", dlg).addEventListener("submit", function (e) { e.preventDefault(); submit(false); });
-  var ag = $("[data-again]", dlg); if (ag) ag.addEventListener("click", function () { if ($("#f-ing", dlg).reportValidity()) submit(true); });
+  $$("input[name=i-u]", dlg).forEach(function (r) { r.addEventListener("change", units); }); units();
+  $("#f-ing", dlg).addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = g ? g.unidade : $("input[name=i-u]:checked", dlg).value;
+    var nome = $("#i-nome", dlg).value.trim(), p = parseNum($("#i-p", dlg).value), q = parseNum($("#i-q", dlg).value);
+    var est = parseNum($("#i-e", dlg).value), min = parseNum($("#i-m", dlg).value);
+    if (isNaN(q) || q <= 0) q = 1;
+    var cost = isNaN(p) ? null : p / toBase(q, $("#i-pu", dlg).value, b);
+    var data = { estoqueMin: isNaN(min) ? 0 : toBase(min, $("#i-mu", dlg).value, b) };
+    if (!isNaN(est)) data.estoque = toBase(est, $("#i-eu", dlg).value, b);
+    if (cost !== null) data.custoMedio = cost;
+    run(async function () {
+      if (p < 0 || min < 0) throw Fail("Os valores não podem ser negativos.");
+      if (!g) return createIngredient(Object.assign({ nome: nome, unidade: b }, data));
+      needWrite();
+      if (!nome) throw Fail("Escreva o nome do item.");
+      if (vals(S.ingredientes).some(function (x) { return x.id !== g.id && x.nome.toLowerCase() === nome.toLowerCase(); })) throw Fail("Já existe um item com esse nome.");
+      data.nome = nome;
+      await ref("ingredientes", g.id).update(data);
+    }).then(function () { toast("Salvo."); closeDlg(); }, nothing);
+  });
 }
 
 /* ---------- compra ---------- */
-function buyForm(ingId) {
-  if (!vals(S.ingredientes).length) { location.hash = "#ingredientes"; toast("Cadastre um ingrediente antes de registrar a compra."); return; }
-  openDlg("Registrar compra",
-    '<form class="form" id="f-buy"><label class="field">Ingrediente<select id="b-ing" required>' + ingOptions(ingId) + "</select></label>" +
-    '<div class="inline"><label class="field" style="flex:0 0 110px">Embalagens<input id="b-packs" inputmode="decimal" value="1"></label><label class="field">× quantidade<input id="b-q" inputmode="decimal" required placeholder="1"></label><label class="field unit">&nbsp;<select id="b-u" aria-label="Unidade"></select></label></div>' +
-    '<p class="hint">Ex.: 2 embalagens × 5 kg de farinha.</p>' +
-    '<label class="field big">Valor total pago (R$)<input id="b-v" inputmode="decimal" required placeholder="0,00"></label>' +
-    '<p class="muted small" id="b-prev" style="margin:-6px 0 0"></p>' +
-    '<div class="g2"><label class="field">Data<input type="date" id="b-d" value="' + today() + '"></label><label class="field">Onde comprou <small>(opcional)</small><input id="b-f"></label></div>' +
-    '<div class="actions"><button class="btn primary">Registrar compra</button><button class="btn" type="button" data-again>Registrar e lançar outra</button></div></form>');
-  var sel = $("#b-ing", dlg), us = $("#b-u", dlg);
-  function sync() { var o = sel.options[sel.selectedIndex]; var b = o && o.dataset.unit; us.innerHTML = b ? unitOptions(b, b === "un" ? "un" : (b === "g" ? "kg" : "L")) : ""; prev(); }
+function buyForm(id) {
+  open("Anotar compra",
+    '<form class="form" id="f-buy"><div class="q"><label for="b-i">O que você comprou?</label><select id="b-i" required>' + itemOptions(id, true) + "</select></div>" +
+    '<div class="q"><label for="b-q">Quanto?</label><div class="pair"><input id="b-q" inputmode="decimal" required placeholder="1"><select id="b-u" aria-label="Unidade"></select></div><span class="help">Comprou 2 pacotes de 1 kg? Escreva 2 quilos.</span></div>' +
+    '<div class="q money-in"><label for="b-v">Quanto pagou no total? (R$)</label><input id="b-v" inputmode="decimal" required placeholder="0,00"><span class="help" id="b-prev"></span></div>' +
+    '<div class="two"><div class="q"><label for="b-d">Quando?</label><input type="date" id="b-d" value="' + today() + '"></div><div class="q"><label for="b-f">Onde? <span class="soft">(se quiser)</span></label><input id="b-f" placeholder="Ex.: Atacadão"></div></div>' +
+    '<button class="btn blue full">Salvar compra</button></form>');
+  var sel = $("#b-i", dlg), us = $("#b-u", dlg);
+  function sync() { var g = ing(sel.value); us.innerHTML = g ? opts(BUY_UNITS[g.unidade], bigUnit(g.unidade)) : ""; prev(); }
   function prev() {
-    var g = ing(sel.value), q = parseNum($("#b-q", dlg).value) * (parseNum($("#b-packs", dlg).value) || 1), v = parseNum($("#b-v", dlg).value);
-    var p = $("#b-prev", dlg);
-    if (!g || !(q > 0) || isNaN(v)) { p.textContent = ""; return; }
+    var g = ing(sel.value), q = parseNum($("#b-q", dlg).value), v = parseNum($("#b-v", dlg).value), el = $("#b-prev", dlg);
+    if (!g || !(q > 0) || isNaN(v)) { el.textContent = ""; return; }
     var qb = toBase(q, us.value, g.unidade);
-    p.textContent = "Total: " + qty(qb, g.unidade) + " a " + unitPrice(v / qb, g.unidade) + (g.custoMedio > 0 ? " (custo médio atual " + unitPrice(g.custoMedio, g.unidade) + ")" : "");
+    el.textContent = "Sai a " + pricePer(v / qb, g.unidade) + "." + (g.custoMedio > 0 ? " Antes você pagava " + pricePer(g.custoMedio, g.unidade) + "." : "");
   }
-  sel.addEventListener("change", sync); dlg.querySelector("#f-buy").addEventListener("input", prev); sync();
-  async function submit(again) {
-    var g = ing(sel.value);
-    var q = parseNum($("#b-q", dlg).value), packs = parseNum($("#b-packs", dlg).value);
-    var d = { ingredienteId: sel.value, quantidade: g ? toBase(q * (packs > 0 ? packs : 1), us.value, g.unidade) : 0, valor: parseNum($("#b-v", dlg).value), data: $("#b-d", dlg).value || today(), fornecedor: $("#b-f", dlg).value.trim() };
-    await run(function () { return registerPurchase(d); }).then(function () {
-      toast("Compra de " + g.nome + " registrada e somada ao estoque.");
-      if (again) buyForm(); else closeDlg();
-    }, function () {});
-  }
-  $("#f-buy", dlg).addEventListener("submit", function (e) { e.preventDefault(); submit(false); });
-  $("[data-again]", dlg).addEventListener("click", function () { if ($("#f-buy", dlg).reportValidity()) submit(true); });
+  sel.addEventListener("change", function () {
+    if (sel.value !== "__new") return sync();
+    quickItem().then(function (g) { sel.innerHTML = itemOptions(g ? g.id : "", true); sync(); });
+  });
+  $("#f-buy", dlg).addEventListener("input", prev); sync();
+  $("#f-buy", dlg).addEventListener("submit", function (e) {
+    e.preventDefault();
+    var g = ing(sel.value), q = parseNum($("#b-q", dlg).value);
+    var d = { quantidade: g ? toBase(q, us.value, g.unidade) : 0, valor: parseNum($("#b-v", dlg).value), data: $("#b-d", dlg).value || today(), fornecedor: $("#b-f", dlg).value.trim() };
+    run(function () { return savePurchase(g, d); }).then(function () { toast("Compra anotada. O estoque foi atualizado."); closeDlg(); }, nothing);
+  });
 }
 
 /* ---------- receita ---------- */
 function recForm(id) {
-  if (!vals(S.ingredientes).length) { location.hash = "#ingredientes"; toast("Cadastre os ingredientes antes de montar a receita."); return; }
   var r = id ? S.receitas[id] : null;
-  var rows = r ? r.itens.map(function (it) { return { id: it.ingredienteId, q: inum(it.quantidade), u: ing(it.ingredienteId) ? ing(it.ingredienteId).unidade : "" }; }) : [{}, {}, {}];
-  function rowHtml(row) {
-    var g = row.id ? ing(row.id) : null;
-    return '<tr class="it"><td><select class="it-i" aria-label="Ingrediente">' + ingOptions(row.id, true) + '</select></td><td><input class="it-q" inputmode="decimal" placeholder="0" value="' + esc(row.q || "") + '" aria-label="Quantidade"></td><td><select class="it-u" aria-label="Unidade">' + (g ? unitOptions(g.unidade, row.u) : "") + '</select></td><td class="r muted it-c">—</td><td><button type="button" class="btn sm ghost-danger it-x" aria-label="Remover">✕</button></td></tr>';
+  var lines = r ? r.itens.map(function (it) { var g = ing(it.ingredienteId); return { id: it.ingredienteId, q: inum(it.quantidade), u: g ? g.unidade : "" }; }) : [{}, {}, {}];
+  function line(l) {
+    var g = l.id ? ing(l.id) : null;
+    return '<div class="ing-line"><select class="ing-name" aria-label="Ingrediente">' + itemOptions(l.id, true) + '</select><input class="ing-q" inputmode="decimal" placeholder="quanto" value="' + esc(l.q || "") + '" aria-label="Quantidade"><select class="unit" aria-label="Unidade">' + (g ? opts(USE_UNITS[g.unidade], l.u) : "") + '</select><button type="button" class="x" aria-label="Tirar ingrediente">×</button><span class="cost"></span></div>';
   }
-  openDlg(r ? "Editar receita" : "Nova receita",
-    '<form class="form" id="f-rec"><div class="g2"><label class="field">Nome da receita<input id="r-nome" required value="' + esc(r ? r.nome : "") + '" placeholder="Ex.: Bolo de cenoura"></label>' +
-    '<label class="field">Categoria<input id="r-cat" list="r-cats" value="' + esc(r ? r.categoria : "") + '" placeholder="Bolos, Docinhos, Tortas…"></label></div>' +
-    '<datalist id="r-cats"><option>Bolos</option><option>Docinhos</option><option>Tortas</option><option>Sobremesas</option><option>Salgados</option></datalist>' +
-    '<div class="g4"><label class="field">Rende<input id="r-rend" inputmode="decimal" required value="' + (r ? inum(r.rendimento) : "1") + '"></label>' +
-    '<label class="field">Unidade<input id="r-urend" value="' + esc(r ? r.unidadeRendimento : "unidades") + '" placeholder="unidades, fatias…"></label>' +
-    '<label class="field">Outros custos (R$)<input id="r-out" inputmode="decimal" value="' + (r ? inum(r.outrosCustos) : "0") + '"></label>' +
-    '<label class="field">Margem desejada (%)<input id="r-marg" inputmode="decimal" value="' + (r ? inum(r.margem) : "100") + '"></label></div>' +
-    '<p class="hint">“Outros custos” por receita: gás, energia, mão de obra ou embalagem que você não cadastrou como ingrediente.</p>' +
-    '<div><div class="card-head" style="margin-bottom:4px"><h3 style="font-size:1rem">Ingredientes (para 1 receita)</h3><span class="muted small" id="r-tot"></span></div>' +
-    '<div class="scroll-x"><table class="table items"><thead><tr><th>Ingrediente</th><th>Qtd.</th><th>Un.</th><th class="r">Custo</th><th></th></tr></thead><tbody id="r-items">' + rows.map(rowHtml).join("") + "</tbody></table></div>" +
-    '<button type="button" class="btn sm" id="r-add" style="margin-top:8px">+ Adicionar ingrediente</button></div>' +
-    '<label class="field">Modo de preparo / observações<textarea id="r-notas" rows="3">' + esc(r ? r.notas : "") + "</textarea></label>" +
-    '<div class="actions"><button class="btn primary">Salvar receita</button></div></form>', true);
-  var tb = $("#r-items", dlg);
+  var margins = [50, 100, 150, 200], mg = r ? r.margem : 100;
+  open(r ? "Mudar receita" : "Nova receita",
+    '<form class="form" id="f-rec"><div class="q"><label for="r-nome">Nome da receita</label><input id="r-nome" required value="' + esc(r ? r.nome : "") + '" placeholder="Ex.: Brigadeiro"></div>' +
+    '<div class="q"><label for="r-rend">Quanto rende?</label><div class="pair num-first"><input id="r-rend" inputmode="decimal" required value="' + (r ? inum(r.rendimento) : "") + '" placeholder="25"><input id="r-ru" value="' + esc(r ? r.unidadeRendimento : "unidades") + '" aria-label="Unidade do rendimento" placeholder="unidades, fatias, bolo"></div><span class="help">Ex.: 25 unidades, 20 fatias, 1 bolo.</span></div>' +
+    '<div class="q"><span class="label">Ingredientes para fazer 1 receita</span><div class="ing-list" id="r-lines">' + lines.map(line).join("") + '</div><div><button type="button" class="btn small" id="r-add">+ Mais um ingrediente</button></div>' +
+    '<div class="answer" id="r-sum"></div></div>' +
+    '<details class="extra"' + (r && (r.outrosCustos || r.notas) ? " open" : "") + "><summary>Mais opções: gastos extras, lucro desejado, modo de preparo</summary><div>" +
+    '<div class="q"><label for="r-o">Gastos extras por receita (R$)</label><input id="r-o" inputmode="decimal" value="' + (r ? inum(r.outrosCustos) : "") + '" placeholder="0,00"><span class="help">Gás, luz, embalagem ou outra coisa que não está na lista de ingredientes.</span></div>' +
+    '<div class="q"><label for="r-m">Quanto você quer ganhar em cima do custo?</label><select id="r-m">' + margins.concat(margins.indexOf(mg) < 0 ? [mg] : []).map(function (m) { return '<option value="' + m + '"' + (m === mg ? " selected" : "") + ">" + num(m) + "%" + (m === 100 ? " (cobrar o dobro do custo)" : m === 200 ? " (cobrar o triplo)" : "") + "</option>"; }).join("") + "</select></div>" +
+    '<div class="q"><label for="r-n">Modo de preparo ou anotações</label><textarea id="r-n" rows="3">' + esc(r ? r.notas : "") + "</textarea></div></div></details>" +
+    '<button class="btn blue full">Salvar receita</button></form>');
+  var box = $("#r-lines", dlg);
   function calc() {
     var tot = 0;
-    $$(".it", tb).forEach(function (tr) {
-      var s = $(".it-i", tr), o = s.options[s.selectedIndex], q = parseNum($(".it-q", tr).value), c = $(".it-c", tr);
-      if (!o || !o.value || isNaN(q)) { c.textContent = "—"; return; }
-      var v = toBase(q, $(".it-u", tr).value, o.dataset.unit) * parseFloat(o.dataset.cost || 0);
-      tot += v; c.textContent = brl(v);
+    $$(".ing-line", box).forEach(function (l) {
+      var g = ing($(".ing-name", l).value), q = parseNum($(".ing-q", l).value), c = $(".cost", l);
+      if (!g || isNaN(q)) { c.textContent = ""; return; }
+      var v = toBase(q, $(".unit", l).value, g.unidade) * (g.custoMedio || 0); tot += v;
+      c.textContent = g.custoMedio > 0 ? "custa " + brl(v) : "sem preço anotado para este item";
     });
-    var out = parseNum($("#r-out", dlg).value) || 0;
-    $("#r-tot", dlg).textContent = "ingredientes " + brl(tot) + " · com outros custos " + brl(tot + out);
+    var o = parseNum($("#r-o", dlg).value) || 0, rend = parseNum($("#r-rend", dlg).value);
+    $("#r-sum", dlg).innerHTML = '<span>Fazer esta receita custa</span><span class="big money">' + brl(tot + o) + "</span>" + (rend > 1 ? '<span class="soft">' + brl((tot + o) / rend) + " cada uma</span>" : "");
   }
-  tb.addEventListener("change", function (e) {
-    if (e.target.classList.contains("it-i")) {
-      var o = e.target.options[e.target.selectedIndex], u = $(".it-u", e.target.closest("tr"));
-      u.innerHTML = o && o.dataset.unit ? unitOptions(o.dataset.unit, o.dataset.unit) : "";
-    }
+  function fillUnit(s) { var g = ing(s.value), l = s.closest(".ing-line"); $(".unit", l).innerHTML = g ? opts(USE_UNITS[g.unidade], g.unidade) : ""; calc(); }
+  box.addEventListener("change", function (e) {
+    var s = e.target;
+    if (!s.classList.contains("ing-name")) return calc();
+    if (s.value !== "__new") return fillUnit(s);
+    quickItem().then(function (g) { s.innerHTML = itemOptions(g ? g.id : "", true); fillUnit(s); });
+  });
+  box.addEventListener("click", function (e) {
+    var x = e.target.closest(".x"); if (!x) return;
+    if ($$(".ing-line", box).length > 1) x.closest(".ing-line").remove();
+    else { $(".ing-name", box).value = ""; $(".ing-q", box).value = ""; $(".unit", box).innerHTML = ""; }
     calc();
   });
-  tb.addEventListener("click", function (e) {
-    var x = e.target.closest(".it-x"); if (!x) return;
-    if ($$(".it", tb).length > 1) x.closest("tr").remove(); else { $(".it-i", tb).value = ""; $(".it-q", tb).value = ""; $(".it-u", tb).innerHTML = ""; }
-    calc();
-  });
-  $("#f-rec", dlg).addEventListener("input", calc);
-  $("#r-add", dlg).addEventListener("click", function () { tb.insertAdjacentHTML("beforeend", rowHtml({})); $(".it:last-child .it-i", tb).focus(); });
-  calc();
+  $("#r-add", dlg).addEventListener("click", function () { box.insertAdjacentHTML("beforeend", line({})); $(".ing-line:last-child .ing-name", box).focus(); });
+  $("#f-rec", dlg).addEventListener("input", calc); calc();
   $("#f-rec", dlg).addEventListener("submit", function (e) {
     e.preventDefault();
-    var nome = $("#r-nome", dlg).value.trim();
-    var merged = {}, order = [];
-    $$(".it", tb).forEach(function (tr) {
-      var iid = $(".it-i", tr).value, q = parseNum($(".it-q", tr).value), g = ing(iid);
+    var nome = $("#r-nome", dlg).value.trim(), merged = {}, order = [];
+    $$(".ing-line", box).forEach(function (l) {
+      var g = ing($(".ing-name", l).value), q = parseNum($(".ing-q", l).value);
       if (!g || !(q > 0)) return;
-      if (!merged[iid]) { merged[iid] = 0; order.push(iid); }
-      merged[iid] += toBase(q, $(".it-u", tr).value, g.unidade);
+      if (!(g.id in merged)) { merged[g.id] = 0; order.push(g.id); }
+      merged[g.id] += toBase(q, $(".unit", l).value, g.unidade);
     });
-    var doc = { nome: nome, categoria: $("#r-cat", dlg).value.trim(), rendimento: parseNum($("#r-rend", dlg).value) || 1,
-      unidadeRendimento: $("#r-urend", dlg).value.trim() || "unidades", outrosCustos: parseNum($("#r-out", dlg).value) || 0,
-      margem: isNaN(parseNum($("#r-marg", dlg).value)) ? 100 : parseNum($("#r-marg", dlg).value), notas: $("#r-notas", dlg).value.trim(),
-      itens: order.map(function (k) { return { ingredienteId: k, quantidade: merged[k] }; }) };
     var rid = r ? r.id : newId("r");
+    var doc = { nome: nome, categoria: r ? (r.categoria || "") : "", rendimento: parseNum($("#r-rend", dlg).value) || 1, unidadeRendimento: $("#r-ru", dlg).value.trim() || "unidades",
+      outrosCustos: parseNum($("#r-o", dlg).value) || 0, margem: parseNum($("#r-m", dlg).value) || 100, notas: $("#r-n", dlg).value.trim(),
+      itens: order.map(function (k) { return { ingredienteId: k, quantidade: merged[k] }; }), criadoEm: r ? (r.criadoEm || Date.now()) : Date.now() };
+    if (r && r.exemplo) doc.exemplo = true;
     run(async function () {
       needWrite();
-      if (!nome) throw Fail("Dê um nome para a receita.");
-      if (vals(S.receitas).some(function (x) { return x.nome.toLowerCase() === nome.toLowerCase() && x.id !== rid; })) throw Fail("Você já tem uma receita com esse nome.");
-      if (!doc.itens.length) throw Fail("Adicione pelo menos um ingrediente com quantidade.");
-      if (doc.outrosCustos < 0 || doc.rendimento <= 0) throw Fail("Confira o rendimento e os outros custos.");
-      doc.criadoEm = r ? (r.criadoEm || Date.now()) : Date.now();
+      if (!nome) throw Fail("Escreva o nome da receita.");
+      if (vals(S.receitas).some(function (x) { return x.id !== rid && x.nome.toLowerCase() === nome.toLowerCase(); })) throw Fail("Já existe uma receita com esse nome.");
+      if (!doc.itens.length) throw Fail("Coloque pelo menos um ingrediente com a quantidade.");
+      if (doc.outrosCustos < 0 || doc.rendimento <= 0) throw Fail("Confira quanto rende e os gastos extras.");
       await ref("receitas", rid).set(doc);
-    }).then(function () { toast("Receita “" + nome + "” salva."); recView(rid); }, function () {});
+    }).then(function () { toast("Receita salva."); S.receitas = Object.assign({}, S.receitas); S.receitas[rid] = Object.assign({ id: rid }, doc); recView(rid); }, nothing);
   });
 }
 function recView(id, batches) {
-  var r = S.receitas[id]; if (!r) { closeDlg(); return; }
-  var b = batches || 1, c = recipeCost(r, b), unitWord = (r.rendimento || 1) > 1 ? "unidade" : (r.unidadeRendimento || "unidade");
-  var sales = sortDate(vals(S.vendas).filter(function (v) { return v.receitaId === id; })).slice(0, 8);
-  openDlg(esc(r.nome) + (r.categoria ? ' <span class="tag">' + esc(r.categoria) + "</span>" : ""),
-    '<div class="head" style="align-items:center"><p class="muted" style="margin:0">Rende ' + num(r.rendimento) + " " + esc(r.unidadeRendimento) + " por receita</p>" +
-    '<div class="actions"><button class="btn primary sm" data-act="sale-new" data-id="' + id + '">Vender esta receita</button><button class="btn sm" data-act="rec-edit" data-id="' + id + '">Editar</button><button class="btn sm ghost-danger" data-act="rec-del" data-id="' + id + '">Excluir</button></div></div>' +
-    '<label class="check" style="font-weight:600">Calcular para <input id="rv-b" inputmode="decimal" value="' + inum(b) + '" style="width:80px"> receita(s) = ' + num(c.rend) + " " + esc(r.unidadeRendimento) + "</label>" +
-    (c.semPreco.length ? '<div class="note info"><span>Sem preço (entram com custo zero): ' + esc(c.semPreco.join(", ")) + ". Registre uma compra ou um preço de referência.</span></div>" : "") +
-    '<div class="stats">' + stat("Ingredientes", brl(c.material)) + stat("Outros custos", brl(c.outros)) + stat("Custo total", brl(c.total), brl(c.porUn) + " por " + esc(unitWord)) +
-    stat("Preço sugerido (+" + num(c.margem) + "%)", brl(c.sug), brl(c.sugUn) + " por " + esc(unitWord), "good") + "</div>" +
-    '<div class="scroll-x"><table class="table"><thead><tr><th>Ingrediente</th><th class="r">Quantidade</th><th class="r">Preço médio</th><th class="r">Custo</th><th style="min-width:80px">Peso</th><th class="r">Estoque</th></tr></thead><tbody>' +
-    c.items.map(function (i) { var short = i.estoque < i.q; return "<tr><td>" + esc(i.nome) + '</td><td class="r">' + qty(i.q, i.unidade) + '</td><td class="r muted">' + unitPrice(i.uc, i.unidade) + '</td><td class="r">' + brl(i.custo) + '</td><td><span class="bar"><i style="width:' + i.share.toFixed(1) + '%"></i></span></td><td class="r ' + (short ? "neg" : "") + '">' + qty(i.estoque, i.unidade) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
-    (r.notas ? '<div><h3 style="font-size:1rem;margin-bottom:4px">Modo de preparo</h3><p style="margin:0;white-space:pre-wrap">' + esc(r.notas) + "</p></div>" : "") +
-    (sales.length ? '<div><h3 style="font-size:1rem;margin-bottom:4px">Últimas vendas</h3><div class="scroll-x"><table class="table"><tbody>' + sales.map(function (v) { var pr = profit(v); return "<tr><td>" + dateBR(v.data) + "</td><td>" + (esc(v.cliente) || "—") + '</td><td class="r">' + brl(v.valorCobrado) + '</td><td class="r ' + cls(pr) + '">' + brl(pr) + "</td></tr>"; }).join("") + "</tbody></table></div></div>" : ""), true);
-  var inp = $("#rv-b", dlg);
-  inp.addEventListener("change", function () { var n = parseNum(inp.value); recView(id, n > 0 ? n : 1); });
+  var r = S.receitas[id]; if (!r) return closeDlg();
+  var b = batches || 1, c = recipeCost(r, b), many = (r.rendimento || 1) > 1;
+  open(esc(r.nome),
+    '<div class="q"><label for="rv-b">Quantas receitas você vai fazer?</label><div class="pair num-first"><input id="rv-b" inputmode="decimal" value="' + inum(b) + '"><span class="soft">= ' + num(c.rend) + " " + esc(r.unidadeRendimento) + "</span></div></div>" +
+    (c.semPreco.length ? '<div class="notice info"><p>Falta o preço de: ' + esc(c.semPreco.join(", ")) + ". Enquanto isso, eles contam como R$ 0. Anote uma compra ou o preço no Estoque.</p></div>" : "") +
+    '<div class="answer"><span>Para fazer, você gasta</span><span class="big money">' + brl(c.total) + "</span>" + (many ? '<span class="soft">' + brl(c.porUn) + " cada uma</span>" : "") +
+    (c.outros ? '<span class="soft">ingredientes ' + brl(c.material) + " + gastos extras " + brl(c.outros) + "</span>" : "") + "</div>" +
+    '<div class="answer good"><span>Para ganhar ' + num(c.margem) + '% em cima do custo, cobre</span><span class="big money">' + brl(c.sug) + "</span>" + (many ? "<span>" + brl(c.sugUn) + " cada uma</span>" : "") + "</div>" +
+    '<p class="soft">Se cobrar menos de ' + brl(c.total) + ", você tem prejuízo.</p>" +
+    '<div class="block"><h3>Ingredientes</h3><div class="rows">' + c.items.map(function (i) {
+      var short = i.ok && i.q > Math.max(i.estoque, 0);
+      return row(esc(i.nome), qty(i.q, i.unidade) + (short ? ' · <span class="warn">no estoque só tem ' + qty(i.estoque, i.unidade) + "</span>" : ""), '<span class="money">' + brl(i.custo) + "</span>");
+    }).join("") + "</div></div>" +
+    (r.notas ? '<div class="block"><h3>Modo de preparo</h3><p style="white-space:pre-wrap">' + esc(r.notas) + "</p></div>" : "") +
+    '<button class="btn blue full" data-act="sale-new" data-id="' + id + '">Vendi esta receita</button>' +
+    '<div class="btns" style="justify-content:space-between"><button class="btn" data-act="rec-edit" data-id="' + id + '">Mudar receita</button><button class="btn red" data-act="rec-del" data-id="' + id + '">Apagar receita</button></div>');
+  $("#rv-b", dlg).addEventListener("change", function (e) { var n = parseNum(e.target.value); recView(id, n > 0 ? n : 1); });
 }
 
 /* ---------- venda ---------- */
 function saleForm(recId) {
-  var recs = byName(vals(S.receitas));
-  if (!recs.length) { location.hash = "#receitas"; toast("Cadastre uma receita antes de registrar vendas."); return; }
-  openDlg("Registrar venda",
-    '<form class="form" id="f-sale"><label class="field">O que foi vendido?<select id="s-r" required><option value="">Escolha a receita…</option>' + recs.map(function (r) { return '<option value="' + r.id + '"' + (r.id === recId ? " selected" : "") + ">" + esc(r.nome) + " (rende " + num(r.rendimento) + " " + esc(r.unidadeRendimento) + ")</option>"; }).join("") + "</select></label>" +
-    '<div class="g2"><label class="field">Quantas receitas você fez?<input id="s-b" inputmode="decimal" value="1" required><small id="s-yield"></small></label><label class="field">Data<input type="date" id="s-d" value="' + today() + '"></label></div>' +
-    '<p class="hint">Ex.: 100 brigadeiros de uma receita que rende 25 = 4 receitas. Meia receita = 0,5.</p>' +
-    '<label class="field">Cliente <small>(opcional)</small><input id="s-c"></label>' +
-    '<div class="g2"><label class="field big">Valor que você cobrou (R$)<input id="s-v" inputmode="decimal" required placeholder="0,00"></label><label class="field">Outros custos (R$)<input id="s-o" inputmode="decimal" placeholder="da receita"><small>embalagem, gás, entrega…</small></label></div>' +
-    '<div class="profit" id="s-box" hidden><dl class="kv"><dt>Custo dos ingredientes</dt><dd id="s-mat"></dd><dt>Outros custos</dt><dd id="s-out"></dd><dt>Custo total</dt><dd id="s-tot"></dd><dt>Preço sugerido</dt><dd id="s-sug"></dd><dt class="total res" id="s-lbl">Lucro</dt><dd class="total res" id="s-pr"></dd></dl><p class="warn small" id="s-stock" style="margin:10px 0 0" hidden></p></div>' +
-    '<label class="check"><input type="checkbox" id="s-baixa" checked> Dar baixa dos ingredientes no estoque</label>' +
-    '<label class="field">Observações<textarea id="s-obs" rows="2"></textarea></label>' +
-    '<button class="btn primary block">Registrar venda</button></form>');
-  var f = $("#f-sale", dlg);
+  if (!vals(S.receitas).length) { closeDlg(); location.hash = "#receitas"; toast("Primeiro cadastre a receita do que você vende."); return; }
+  open("Anotar venda",
+    '<form class="form" id="f-sale"><div class="q"><label for="s-r">O que você vendeu?</label><select id="s-r" required>' + recipeOptions(recId) + "</select></div>" +
+    '<div class="q"><label for="s-q">Quanto?</label><div class="pair num-first"><input id="s-q" inputmode="decimal" required placeholder="1"><select id="s-u" aria-label="Unidade"></select></div><span class="help" id="s-qh"></span></div>' +
+    '<div class="q money-in"><label for="s-v">Quanto você cobrou no total? (R$)</label><input id="s-v" inputmode="decimal" required placeholder="0,00"></div>' +
+    '<div class="answer" id="s-ans" hidden></div>' +
+    '<div class="two"><div class="q"><label for="s-c">Para quem? <span class="soft">(se quiser)</span></label><input id="s-c"></div><div class="q"><label for="s-d">Quando?</label><input type="date" id="s-d" value="' + today() + '"></div></div>' +
+    '<details class="extra"><summary>Mais opções</summary><div>' +
+    '<div class="q"><label for="s-o">Gastos extras desta venda (R$)</label><input id="s-o" inputmode="decimal"><span class="help">Embalagem, entrega, gás. Se deixar em branco, usa o que está na receita.</span></div>' +
+    '<label class="tick"><input type="checkbox" id="s-b" checked> Tirar os ingredientes do estoque</label>' +
+    '<div class="q"><label for="s-n">Anotação</label><textarea id="s-n" rows="2"></textarea></div></div></details>' +
+    '<button class="btn blue full">Salvar venda</button></form>');
+  var f = $("#f-sale", dlg), rs = $("#s-r", dlg), us = $("#s-u", dlg);
+  function syncUnit() { var r = S.receitas[rs.value]; us.innerHTML = r ? amountOptions(r, "u") : ""; $("#s-q", dlg).placeholder = r && r.rendimento > 1 ? num(r.rendimento) : "1"; }
   function upd() {
-    var r = S.receitas[$("#s-r", dlg).value], b = parseNum($("#s-b", dlg).value), box = $("#s-box", dlg);
-    if (!r || !(b > 0)) { box.hidden = true; $("#s-yield", dlg).textContent = ""; return; }
-    var c = recipeCost(r, b), o = parseNum($("#s-o", dlg).value), other = isNaN(o) ? c.outros : o, tot = c.material + other, v = parseNum($("#s-v", dlg).value);
-    box.hidden = false;
-    $("#s-yield", dlg).textContent = "= " + num(c.rend) + " " + r.unidadeRendimento;
-    $("#s-o", dlg).placeholder = num(c.outros) + " (da receita)";
-    $("#s-mat", dlg).textContent = brl(c.material); $("#s-out", dlg).textContent = brl(other); $("#s-tot", dlg).textContent = brl(tot); $("#s-sug", dlg).textContent = brl(c.sug);
-    var pr = v - tot, lbl = $("#s-lbl", dlg), out = $("#s-pr", dlg);
-    if (isNaN(v)) { lbl.textContent = "Lucro"; out.textContent = "informe o valor"; out.className = "total res"; lbl.className = "total res"; }
-    else { lbl.textContent = pr >= 0 ? "Lucro" : "Prejuízo"; out.textContent = brl(Math.abs(pr)) + (v > 0 ? " (" + num(pr / v * 100, 1) + "%)" : ""); out.className = lbl.className = "total res " + (pr >= 0 ? "pos" : "neg"); }
-    var miss = c.items.filter(function (i) { return i.ok && i.q > Math.max(i.estoque, 0); }).map(function (i) { return i.nome; });
-    var st = $("#s-stock", dlg);
-    st.hidden = !(miss.length && $("#s-baixa", dlg).checked);
-    st.textContent = "Estoque insuficiente de: " + miss.join(", ") + ". O estoque vai ficar negativo.";
+    var r = S.receitas[rs.value], q = parseNum($("#s-q", dlg).value), ans = $("#s-ans", dlg);
+    if (!r || !(q > 0)) { ans.hidden = true; $("#s-qh", dlg).textContent = r ? "Uma receita rende " + num(r.rendimento) + " " + r.unidadeRendimento + "." : ""; return; }
+    var b = toBatches(r, q, us.value), c = recipeCost(r, b), o = parseNum($("#s-o", dlg).value), extra = isNaN(o) ? c.outros : o;
+    var cost = c.material + extra, v = parseNum($("#s-v", dlg).value), pr = v - cost;
+    $("#s-qh", dlg).textContent = us.value === "u" && (r.rendimento || 1) !== 1 ? "Isso dá " + num(b) + " " + plural(b, "receita", "receitas") + "." : "";
+    ans.hidden = false;
+    if (isNaN(v)) { ans.className = "answer"; ans.innerHTML = "<span>Fazer isso custa " + brl(cost) + ".</span><span>Para ganhar " + num(c.margem) + '% em cima do custo, cobre</span><span class="big money">' + brl(cost * (1 + c.margem / 100)) + "</span>"; }
+    else {
+      ans.className = "answer " + (pr >= 0 ? "good" : "bad");
+      ans.innerHTML = "<span>Fazer isso custou " + brl(cost) + '.</span><span class="big money">' + (pr >= 0 ? "Lucro de " + brl(pr) : "Prejuízo de " + brl(-pr)) + "</span>" +
+        (pr < 0 ? "<span>Para não perder dinheiro, cobre pelo menos " + brl(cost) + ".</span>" : "");
+    }
+    var miss = c.items.filter(function (i) { return i.ok && i.q > Math.max(i.estoque, 0); });
+    if (miss.length && $("#s-b", dlg).checked) ans.innerHTML += '<span class="warn">Pelo estoque anotado, não tinha o suficiente de ' + esc(miss.map(function (i) { return i.nome; }).join(", ")) + ". Confira o estoque depois.</span>";
   }
-  f.addEventListener("input", upd); f.addEventListener("change", upd); upd();
+  rs.addEventListener("change", function () { syncUnit(); upd(); });
+  f.addEventListener("input", upd); f.addEventListener("change", upd); syncUnit(); upd();
   f.addEventListener("submit", function (e) {
     e.preventDefault();
-    var d = { receitaId: $("#s-r", dlg).value, receitas: parseNum($("#s-b", dlg).value), data: $("#s-d", dlg).value || today(), cliente: $("#s-c", dlg).value.trim(),
-      valorCobrado: parseNum($("#s-v", dlg).value), outrosCustos: parseNum($("#s-o", dlg).value), baixar: $("#s-baixa", dlg).checked, obs: $("#s-obs", dlg).value.trim() };
-    if (d.outrosCustos < 0) { toast("Outros custos não podem ser negativos.", "error"); return; }
-    run(function () { return registerSale(d); }).then(function (v) {
+    var r = S.receitas[rs.value], q = parseNum($("#s-q", dlg).value);
+    var d = { receitaId: rs.value, receitas: r ? toBatches(r, q, us.value) : 0, qtdTexto: r && q > 0 ? amountText(r, q, us.value) : "", data: $("#s-d", dlg).value || today(),
+      cliente: $("#s-c", dlg).value.trim(), valorCobrado: parseNum($("#s-v", dlg).value), outrosCustos: parseNum($("#s-o", dlg).value), baixar: $("#s-b", dlg).checked, obs: $("#s-n", dlg).value.trim() };
+    run(async function () { if (d.outrosCustos < 0) throw Fail("Os gastos extras não podem ser negativos."); return saveSale(d); }).then(function (v) {
       var pr = profit(v);
-      toast(pr >= 0 ? "Venda registrada. Lucro de " + brl(pr) + "." : "Venda registrada com prejuízo de " + brl(-pr) + ".", pr >= 0 ? "" : "error");
+      toast(pr >= 0 ? "Venda anotada. Lucro de " + brl(pr) + "." : "Venda anotada. Deu prejuízo de " + brl(-pr) + ".", pr >= 0 ? "" : "error");
       saleView(v.id, v);
-    }, function () {});
+    }, nothing);
   });
 }
 function saleView(id, fallback) {
-  var v = S.vendas[id] || fallback; if (!v) { closeDlg(); return; }
+  var v = S.vendas[id] || fallback; if (!v) return closeDlg();
   var pr = profit(v);
-  openDlg(esc(v.receitaNome),
-    '<p class="muted" style="margin:0">' + dateBR(v.data) + (v.cliente ? " · " + esc(v.cliente) : "") + " · " + num(v.receitas) + " receita(s)" + (v.exemplo ? ' · <span class="tag ex">exemplo</span>' : "") + "</p>" +
-    '<div class="verdict ' + (pr >= 0 ? "ok" : "bad") + '">' + (pr >= 0 ? "Você teve <b>lucro de " + brl(pr) + "</b> nesta venda" : "Esta venda deu <b>prejuízo de " + brl(-pr) + "</b>") + (v.valorCobrado ? " <small>(margem " + pct(pr / v.valorCobrado * 100) + ")</small>" : "") + "</div>" +
-    '<dl class="kv" style="font-size:1.05rem"><dt>Valor cobrado</dt><dd>' + brl(v.valorCobrado) + "</dd><dt>− Ingredientes usados</dt><dd>" + brl(v.custoMaterial) + "</dd><dt>− Outros custos</dt><dd>" + brl(v.outrosCustos) +
-    '</dd><dt class="total">= Lucro</dt><dd class="total ' + cls(pr) + '">' + brl(pr) + "</dd></dl>" +
-    '<details><summary style="cursor:pointer;color:var(--accent-strong);font-weight:600">Corrigir valor cobrado ou outros custos</summary><form class="inline" id="f-fix" style="margin-top:10px;flex-wrap:wrap"><label class="field">Cobrado (R$)<input id="x-v" inputmode="decimal" value="' + inum(v.valorCobrado) + '"></label><label class="field">Outros custos (R$)<input id="x-o" inputmode="decimal" value="' + inum(v.outrosCustos) + '"></label><button class="btn primary">Salvar</button></form></details>' +
-    '<div><h3 style="font-size:1rem;margin-bottom:4px">Material consumido</h3>' + (v.baixouEstoque ? "" : '<p class="muted small" style="margin:0">Esta venda não deu baixa no estoque.</p>') +
-    '<div class="scroll-x"><table class="table"><tbody>' + (v.itens || []).map(function (i) { return "<tr><td>" + esc(i.nome) + '</td><td class="r">' + qty(i.quantidade, i.unidade) + '</td><td class="r">' + brl(i.custo) + "</td></tr>"; }).join("") + "</tbody></table></div></div>" +
-    (v.obs ? '<p style="margin:0;white-space:pre-wrap"><b>Observações:</b> ' + esc(v.obs) + "</p>" : "") +
-    '<div class="actions" style="justify-content:flex-end"><button class="btn ghost-danger" data-act="sale-del" data-id="' + v.id + '">Excluir venda</button></div>');
+  open(esc(v.receitaNome),
+    '<p class="soft">' + dateFull(v.data) + " · " + esc(saleText(v)) + (v.cliente ? " · " + esc(v.cliente) : "") + "</p>" +
+    '<div class="answer ' + (pr >= 0 ? "good" : "bad") + '"><span class="big money">' + (pr >= 0 ? "Lucro de " + brl(pr) : "Prejuízo de " + brl(-pr)) + "</span>" +
+    "<span>Você cobrou " + brl(v.valorCobrado) + " e gastou " + brl((v.custoMaterial || 0) + (v.outrosCustos || 0)) + " para fazer" + (v.outrosCustos ? " (ingredientes " + brl(v.custoMaterial) + " + extras " + brl(v.outrosCustos) + ")" : "") + ".</span></div>" +
+    '<div class="block"><h3>Ingredientes usados</h3>' + (v.baixouEstoque ? "" : '<p class="soft">Esta venda não tirou nada do estoque.</p>') + '<div class="rows">' +
+    (v.itens || []).map(function (i) { return row(esc(i.nome), qty(i.quantidade, i.unidade), '<span class="money">' + brl(i.custo) + "</span>"); }).join("") + "</div></div>" +
+    (v.obs ? "<p><b>Anotação:</b> " + esc(v.obs) + "</p>" : "") +
+    '<details class="extra"><summary>Errou o valor? Corrigir</summary><div><form class="form" id="f-fix"><div class="two"><div class="q"><label for="x-v">Valor cobrado (R$)</label><input id="x-v" inputmode="decimal" value="' + inum(v.valorCobrado) + '"></div>' +
+    '<div class="q"><label for="x-o">Gastos extras (R$)</label><input id="x-o" inputmode="decimal" value="' + inum(v.outrosCustos) + '"></div></div><button class="btn blue">Salvar correção</button></form></div></details>' +
+    '<div class="btns" style="justify-content:flex-end"><button class="btn red" data-act="sale-del" data-id="' + v.id + '">Apagar esta venda</button></div>');
   $("#f-fix", dlg).addEventListener("submit", function (e) {
     e.preventDefault();
     var nv = parseNum($("#x-v", dlg).value), no = parseNum($("#x-o", dlg).value);
-    run(async function () { needWrite(); if (!(nv >= 0) || !(no >= 0)) throw Fail("Informe valores válidos."); await ref("vendas", v.id).update({ valorCobrado: nv, outrosCustos: no }); })
-      .then(function () { toast("Valores atualizados."); saleView(v.id, Object.assign({}, v, { valorCobrado: nv, outrosCustos: no })); }, function () {});
+    if (isNaN(no)) no = 0;
+    run(async function () { needWrite(); if (!(nv >= 0) || no < 0) throw Fail("Confira os valores."); await ref("vendas", v.id).update({ valorCobrado: nv, outrosCustos: no }); })
+      .then(function () { toast("Corrigido."); saleView(v.id, Object.assign({}, v, { valorCobrado: nv, outrosCustos: no })); }, nothing);
   });
 }
 
-/* ---------- caixa ---------- */
+/* ---------- despesa ---------- */
 function cashForm() {
-  openDlg("Lançar no caixa",
-    '<form class="form" id="f-cash"><div class="seg"><label><input type="radio" name="k" value="saida" checked> Saída (despesa)</label><label><input type="radio" name="k" value="entrada"> Entrada</label></div>' +
-    '<label class="field">Descrição<input id="k-desc" required placeholder="Ex.: Botijão de gás"></label>' +
-    '<div class="g2"><label class="field">Valor (R$)<input id="k-v" inputmode="decimal" required></label><label class="field">Data<input type="date" id="k-d" value="' + today() + '"></label></div>' +
-    '<label class="field">Categoria<select id="k-cat"></select></label><p class="hint">Compras de ingredientes e vendas entram no caixa sozinhas. Aqui vão as outras despesas e entradas.</p>' +
-    '<button class="btn primary block">Lançar</button></form>');
-  var f = $("#f-cash", dlg);
-  function cats() { var k = $("input[name=k]:checked", dlg).value; $("#k-cat", dlg).innerHTML = (k === "entrada" ? CAT_IN : CAT_OUT).map(function (c) { return "<option>" + c + "</option>"; }).join(""); }
+  open("Anotar no caixa",
+    '<form class="form" id="f-cash"><div class="q"><span class="label">O dinheiro saiu ou entrou?</span><div class="choice two-up"><label><input type="radio" name="k" value="saida" checked> Saiu (paguei)</label><label><input type="radio" name="k" value="entrada"> Entrou (recebi)</label></div></div>' +
+    '<div class="q"><label for="k-t">O que foi?</label><input id="k-t" required placeholder="Ex.: Botijão de gás"></div>' +
+    '<div class="q money-in"><label for="k-v">Valor (R$)</label><input id="k-v" inputmode="decimal" required placeholder="0,00"></div>' +
+    '<div class="two"><div class="q"><label for="k-c">Tipo</label><select id="k-c"></select></div><div class="q"><label for="k-d">Quando?</label><input type="date" id="k-d" value="' + today() + '"></div></div>' +
+    '<p class="soft">Compras de ingredientes e vendas já entram no caixa sozinhas. Aqui você anota o resto.</p>' +
+    '<button class="btn blue full">Salvar</button></form>');
+  function cats() { var k = $("input[name=k]:checked", dlg).value; $("#k-c", dlg).innerHTML = (k === "entrada" ? CAT_IN : CAT_OUT).map(function (c) { return "<option>" + c + "</option>"; }).join(""); }
   $$("input[name=k]", dlg).forEach(function (r) { r.addEventListener("change", cats); }); cats();
-  f.addEventListener("submit", function (e) {
+  $("#f-cash", dlg).addEventListener("submit", function (e) {
     e.preventDefault();
-    var d = { tipo: $("input[name=k]:checked", dlg).value, descricao: $("#k-desc", dlg).value.trim(), valor: parseNum($("#k-v", dlg).value), data: $("#k-d", dlg).value || today(), categoria: $("#k-cat", dlg).value, criadoEm: Date.now() };
-    run(async function () { needWrite(); if (!d.descricao) throw Fail("Descreva o lançamento."); if (!(d.valor > 0)) throw Fail("Informe o valor."); await ref("caixa", newId("k")).set(d); })
-      .then(function () { toast("Lançamento registrado."); closeDlg(); }, function () {});
+    var d = { tipo: $("input[name=k]:checked", dlg).value, descricao: $("#k-t", dlg).value.trim(), valor: parseNum($("#k-v", dlg).value), data: $("#k-d", dlg).value || today(), categoria: $("#k-c", dlg).value, criadoEm: Date.now() };
+    run(async function () { needWrite(); if (!d.descricao) throw Fail("Escreva o que foi."); if (!(d.valor > 0)) throw Fail("Escreva o valor."); await ref("caixa", newId("k")).set(d); })
+      .then(function () { toast("Anotado."); closeDlg(); }, nothing);
   });
 }
 
-/* ---------- CSV ---------- */
+/* ---------- quanto cobrar ---------- */
+function priceCalc() {
+  if (!vals(S.receitas).length) { location.hash = "#receitas"; toast("Primeiro cadastre uma receita."); return; }
+  open("Quanto cobrar?",
+    '<form class="form" id="f-price"><div class="q"><label for="c-r">O que vai fazer?</label><select id="c-r">' + recipeOptions("") + "</select></div>" +
+    '<div class="q"><label for="c-q">Quanto?</label><div class="pair num-first"><input id="c-q" inputmode="decimal" placeholder="1"><select id="c-u" aria-label="Unidade"></select></div></div>' +
+    '<div class="q"><label for="c-m">Quanto quer ganhar em cima do custo?</label><select id="c-m"><option value="50">50%</option><option value="100" selected>100% (o dobro do custo)</option><option value="150">150%</option><option value="200">200% (o triplo)</option></select></div>' +
+    '<div id="c-ans"></div></form>');
+  var rs = $("#c-r", dlg);
+  function upd() {
+    var r = S.receitas[rs.value], q = parseNum($("#c-q", dlg).value), m = parseNum($("#c-m", dlg).value), out = $("#c-ans", dlg);
+    if (!r) { out.innerHTML = ""; return; }
+    if (!(q > 0)) q = (r.rendimento || 1);
+    var mode = $("#c-u", dlg).value, b = toBatches(r, q, mode), c = recipeCost(r, b), price = c.total * (1 + m / 100), units = (r.rendimento || 1) * b;
+    out.innerHTML = '<div class="answer"><span>Para fazer ' + esc(amountText(r, q, mode)) + ', você gasta</span><span class="big money">' + brl(c.total) + "</span></div>" +
+      '<div class="answer good" style="margin-top:12px"><span>Cobre</span><span class="big money">' + brl(price) + "</span>" + (units > 1 ? "<span>Isso dá " + brl(price / units) + " cada uma.</span>" : "") +
+      "<span>Seu lucro: " + brl(price - c.total) + ".</span></div>" + (c.semPreco.length ? '<p class="warn" style="margin-top:12px">Atenção: falta o preço de ' + esc(c.semPreco.join(", ")) + ".</p>" : "");
+  }
+  rs.addEventListener("change", function () {
+    var r = S.receitas[rs.value];
+    $("#c-u", dlg).innerHTML = r ? amountOptions(r, "u") : "";
+    $("#c-q", dlg).value = r ? inum(r.rendimento || 1) : "";
+    var m = r ? r.margem : 100, sel = $("#c-m", dlg);
+    if (!$$("option", sel).some(function (o) { return +o.value === m; })) sel.insertAdjacentHTML("beforeend", '<option value="' + m + '">' + num(m) + "%</option>");
+    sel.value = String(m); upd();
+  });
+  $("#f-price", dlg).addEventListener("input", upd); $("#f-price", dlg).addEventListener("change", upd);
+  $("#f-price", dlg).addEventListener("submit", function (e) { e.preventDefault(); });
+}
+
+/* ---------- lista de compras ---------- */
+function planForm() {
+  function line() { return '<div class="plan-line"><select class="p-r" aria-label="Receita">' + recipeOptions("") + '</select><input class="p-q" inputmode="decimal" placeholder="quanto" aria-label="Quantidade"><select class="p-u" aria-label="Unidade"></select><button type="button" class="x" aria-label="Tirar">×</button></div>'; }
+  open("Lista de compras",
+    '<form class="form" id="f-plan"><p>Escolha o que você vai fazer. O sistema soma os ingredientes e mostra o que falta comprar.</p><div class="ing-list" id="p-lines">' + line() + line() + "</div>" +
+    '<div><button type="button" class="btn small" id="p-add">+ Mais uma receita</button></div><button class="btn blue full">Ver o que comprar</button><div id="p-out"></div></form>');
+  var box = $("#p-lines", dlg);
+  box.addEventListener("change", function (e) {
+    if (!e.target.classList.contains("p-r")) return;
+    var l = e.target.closest(".plan-line"), r = S.receitas[e.target.value];
+    $(".p-u", l).innerHTML = r ? amountOptions(r, "u") : "";
+    if (r && !$(".p-q", l).value) $(".p-q", l).value = inum(r.rendimento || 1);
+  });
+  box.addEventListener("click", function (e) { var x = e.target.closest(".x"); if (x && $$(".plan-line", box).length > 1) x.closest(".plan-line").remove(); });
+  $("#p-add", dlg).addEventListener("click", function () { box.insertAdjacentHTML("beforeend", line()); });
+  $("#f-plan", dlg).addEventListener("submit", function (e) {
+    e.preventDefault();
+    var need = {}, total = 0, any = false;
+    $$(".plan-line", box).forEach(function (l) {
+      var r = S.receitas[$(".p-r", l).value], q = parseNum($(".p-q", l).value);
+      if (!r || !(q > 0)) return;
+      any = true;
+      var c = recipeCost(r, toBatches(r, q, $(".p-u", l).value)); total += c.total;
+      c.items.forEach(function (i) { if (!i.ok) return; var n = need[i.id] || (need[i.id] = { nome: i.nome, unidade: i.unidade, q: 0, est: i.estoque, uc: i.uc }); n.q += i.q; });
+    });
+    var out = $("#p-out", dlg);
+    if (!any) { out.innerHTML = '<p class="warn">Escolha pelo menos uma receita e a quantidade.</p>'; return; }
+    var list = byName(vals(need)), buy = list.filter(function (n) { return n.q > Math.max(n.est, 0); }), ok = list.filter(function (n) { return n.q <= Math.max(n.est, 0); });
+    var spend = sum(buy, function (n) { return (n.q - Math.max(n.est, 0)) * n.uc; });
+    out.innerHTML = '<div class="answer"><span>Fazer tudo isso custa</span><span class="big money">' + brl(total) + "</span></div>" +
+      (buy.length ? '<div class="block" style="margin-top:16px"><h3>Falta comprar</h3><div class="rows">' + buy.map(function (n) { var f = n.q - Math.max(n.est, 0); return row("<b>" + esc(n.nome) + "</b>", "precisa de " + qty(n.q, n.unidade) + ", tem " + qty(Math.max(n.est, 0), n.unidade), "<b>" + qty(f, n.unidade) + "</b>", n.uc ? "uns " + brl(f * n.uc) : ""); }).join("") +
+        '<div class="more"><b>Gasto estimado: ' + brl(spend) + "</b></div></div></div>" : '<p class="good" style="margin-top:16px"><b>Você já tem tudo no estoque.</b></p>') +
+      (ok.length ? '<div class="block" style="margin-top:16px"><h3>Já tem em casa</h3><div class="rows">' + ok.map(function (n) { return row(esc(n.nome), "precisa de " + qty(n.q, n.unidade), '<span class="good">tem ' + qty(n.est, n.unidade) + "</span>"); }).join("") + "</div></div>" : "");
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+/* ---------- planilhas ---------- */
 function csv(rows) { return "﻿" + rows.map(function (r) { return r.map(function (c) { c = String(c === null || c === undefined ? "" : c); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(";"); }).join("\r\n"); }
 function n2(v) { return (v || 0).toFixed(2).replace(".", ","); }
 function saveCsv(name, rows) {
   if (!S.downloads) return;
-  S.downloads.save({ filename: name, data: csv(rows) }).then(function () { toast("Planilha salva."); }, function (e) { if (!e || e.code !== "declined") toast("Não foi possível baixar a planilha agora.", "error"); });
+  S.downloads.save({ filename: name, data: csv(rows) }).then(function () { toast("Planilha salva."); }, function (e) { if (!e || e.code !== "declined") toast("Não deu para baixar a planilha agora.", "error"); });
 }
 
-/* ============================ eventos ============================ */
+/* ============================ cliques ============================ */
 document.addEventListener("click", function (e) {
   var el = e.target.closest("[data-act]"); if (!el) return;
   var a = el.dataset.act, id = el.dataset.id;
-  if (el.tagName === "A" && a !== "show-losses") return;
-  if (a === "close") return closeDlg();
-  if (a === "period") {
-    var p = el.dataset.p, n = new Date();
-    if (p === "m0") S.period = monthRange(0);
-    else if (p === "m-1") S.period = monthRange(-1);
-    else if (p === "d7") S.period = [iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6)), iso(n)];
-    else S.period = [n.getFullYear() + "-01-01", n.getFullYear() + "-12-31"];
+  if (a === "prev" || a === "next") {
+    var d = a === "prev" ? -1 : 1;
+    if (S.wholeYear) S.y += d; else { var t = new Date(S.y, S.m + d, 1); S.y = t.getFullYear(); S.m = t.getMonth(); }
     return render();
   }
-  if (a === "show-losses") { S.onlyLoss = true; return; }
+  if (a === "year") { S.wholeYear = !S.wholeYear; return render(); }
+  if (a === "all-mov") { S.allMov = true; return render(); }
   if (a === "sale-new") return saleForm(id);
   if (a === "sale-view") return saleView(id);
   if (a === "buy-new") return buyForm(id);
@@ -1088,49 +1079,50 @@ document.addEventListener("click", function (e) {
   if (a === "rec-view") return recView(id);
   if (a === "rec-edit") return recForm(id);
   if (a === "cash-new") return cashForm();
-  if (a === "plan-add") { S.plan.push({ r: "", q: "1" }); return render(); }
-  if (a === "plan-del") { S.plan.splice(+el.dataset.i, 1); if (!S.plan.length) S.plan.push({ r: "", q: "1" }); return render(); }
-  if (a === "plan-run") { S.planRun = true; return render(); }
+  if (a === "price") return priceCalc();
+  if (a === "plan") return planForm();
   if (a === "csv-sales") {
-    return saveCsv("vendas_" + S.period[0] + "_" + S.period[1] + ".csv", [["Data", "Produto", "Cliente", "Receitas feitas", "Valor cobrado (R$)", "Custo material (R$)", "Outros custos (R$)", "Lucro (R$)"]]
-      .concat(salesIn(S.period).reverse().map(function (v) { return [dateBR(v.data), v.receitaNome, v.cliente, num(v.receitas), n2(v.valorCobrado), n2(v.custoMaterial), n2(v.outrosCustos), n2(profit(v))]; })));
+    var p = range();
+    return saveCsv("vendas_" + (S.wholeYear ? S.y : p[0].slice(0, 7)) + ".csv", [["Data", "O que vendeu", "Quanto", "Cliente", "Cobrou (R$)", "Custo (R$)", "Lucro (R$)"]]
+      .concat(salesIn(p).reverse().map(function (v) { return [dateFull(v.data), v.receitaNome, saleText(v), v.cliente, n2(v.valorCobrado), n2((v.custoMaterial || 0) + (v.outrosCustos || 0)), n2(profit(v))]; })));
   }
   if (a === "csv-cons") {
-    return saveCsv("consumo_" + S.period[0] + "_" + S.period[1] + ".csv", [["Material", "Quantidade usada", "Custo do usado (R$)", "Comprado no período", "Gasto em compras (R$)"]]
-      .concat(consumption(S.period).map(function (m) { return [m.nome, qty(m.q, m.unidade), n2(m.custo), qty(m.bq, m.unidade), n2(m.bv)]; })));
+    var p2 = range();
+    return saveCsv("material_" + (S.wholeYear ? S.y : p2[0].slice(0, 7)) + ".csv", [["Material", "Quanto usou", "Custo do que usou (R$)", "Quanto comprou", "Gastou na compra (R$)"]]
+      .concat(consumption(p2).map(function (m) { return [m.nome, qty(m.q, m.unidade), n2(m.custo), qty(m.bq, m.unidade), n2(m.bv)]; })));
   }
   if (a === "ing-del") {
     var g = ing(id), used = usedIn(id);
-    if (used.length) return toast("“" + g.nome + "” está em " + used.length + " receita(s). Tire-o das receitas antes de excluir.", "error");
-    return ask("Excluir o ingrediente “" + esc(g.nome) + "”? O histórico de compras e vendas continua.", "Excluir").then(function (ok) {
-      if (ok) run(async function () { needWrite(); await ref("ingredientes", id).delete(); }).then(function () { closeDlg(); toast("Ingrediente excluído."); }, function () {});
+    if (used.length) return toast("Este item está na receita " + used.map(function (r) { return r.nome; }).join(", ") + ". Tire da receita antes de apagar.", "error");
+    return ask("Apagar “" + esc(g.nome) + "” do estoque?", "Apagar").then(function (ok) {
+      if (ok) run(async function () { needWrite(); await ref("ingredientes", id).delete(); }).then(function () { closeDlg(); toast("Apagado."); }, nothing);
     });
   }
   if (a === "rec-del") {
     var r = S.receitas[id];
-    return ask("Excluir a receita “" + esc(r.nome) + "”? As vendas antigas continuam no histórico.", "Excluir").then(function (ok) {
-      if (ok) run(async function () { needWrite(); await ref("receitas", id).delete(); }).then(function () { closeDlg(); toast("Receita excluída."); }, function () {});
+    return ask("Apagar a receita “" + esc(r.nome) + "”? As vendas antigas continuam anotadas.", "Apagar").then(function (ok) {
+      if (ok) run(async function () { needWrite(); await ref("receitas", id).delete(); }).then(function () { closeDlg(); toast("Receita apagada."); }, nothing);
     });
   }
   if (a === "sale-del") {
     var v = S.vendas[id];
-    return ask("Excluir esta venda?" + (v && v.baixouEstoque ? " O material volta para o estoque." : ""), "Excluir").then(function (ok) {
-      if (ok && v) run(function () { return deleteSale(v); }).then(function () { closeDlg(); toast("Venda excluída."); }, function () {});
+    return ask("Apagar esta venda?" + (v && v.baixouEstoque ? " Os ingredientes voltam para o estoque." : ""), "Apagar").then(function (ok) {
+      if (ok && v) run(function () { return deleteSale(v); }).then(function () { closeDlg(); toast("Venda apagada."); }, nothing);
     });
   }
   if (a === "buy-del") {
     var c = S.compras[id];
-    return ask("Excluir a compra de " + esc(c.ingredienteNome) + "? A quantidade sai do estoque.", "Excluir").then(function (ok) {
-      if (ok) run(function () { return deletePurchase(c); }).then(function () { toast("Compra excluída."); }, function () {});
+    return ask("Apagar a compra de " + esc(c.ingredienteNome) + "? A quantidade sai do estoque.", "Apagar").then(function (ok) {
+      if (ok) run(function () { return deletePurchase(c); }).then(function () { toast("Compra apagada."); }, nothing);
     });
   }
   if (a === "cash-del") {
-    return ask("Excluir este lançamento do caixa?", "Excluir").then(function (ok) {
-      if (ok) run(async function () { needWrite(); await ref("caixa", id).delete(); }).then(function () { toast("Lançamento excluído."); }, function () {});
+    return ask("Apagar este lançamento?", "Apagar").then(function (ok) {
+      if (ok) run(async function () { needWrite(); await ref("caixa", id).delete(); }).then(function () { toast("Apagado."); }, nothing);
     });
   }
   if (a === "clear-examples") {
-    return ask("Apagar todos os dados marcados como exemplo? O que você mesma cadastrou fica.", "Apagar exemplos").then(function (ok) {
+    return ask("Apagar todos os números de exemplo? O que você mesma anotou continua.", "Apagar exemplos").then(function (ok) {
       if (!ok) return;
       run(async function () {
         needWrite();
@@ -1138,29 +1130,17 @@ document.addEventListener("click", function (e) {
           var docs = vals(S[COLS[i]]).filter(function (d) { return d.exemplo; });
           for (var j = 0; j < docs.length; j++) await ref(COLS[i], docs[j].id).delete();
         }
-      }).then(function () { toast("Exemplos apagados. Agora é com você!"); location.hash = "#ingredientes"; }, function () {});
+      }).then(function () { toast("Pronto! Agora o caderno é seu."); location.hash = "#inicio"; }, nothing);
     });
   }
 });
 document.addEventListener("keydown", function (e) {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  var el = e.target;
-  if (el.matches && el.matches("[data-act][tabindex]")) { e.preventDefault(); el.click(); }
-});
-document.addEventListener("change", function (e) {
-  var t = e.target;
-  if (t.id === "p-ini" || t.id === "p-fim") {
-    var a = $("#p-ini").value || S.period[0], b = $("#p-fim").value || S.period[1];
-    S.period = a <= b ? [a, b] : [b, a]; render();
-  } else if (t.id === "only-loss") { S.onlyLoss = t.checked; render(); }
-  else if (t.dataset.planR !== undefined) { S.plan[+t.dataset.planR].r = t.value; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".row.go")) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener("input", function (e) {
-  var t = e.target;
-  if (t.id === "ing-q") {
-    S.q = t.value; var pos = t.selectionStart; render();
-    var n = $("#ing-q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} }
-  } else if (t.dataset && t.dataset.planQ !== undefined) { S.plan[+t.dataset.planQ].q = t.value; }
+  if (e.target.id !== "find") return;
+  S.q = e.target.value; var pos = e.target.selectionStart; render();
+  var n = $("#find"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* ok */ } }
 });
 
 boot();
