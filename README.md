@@ -27,7 +27,12 @@ gravado no momento da venda, então mudar uma receita depois não altera o hist�
 **Lucro × Caixa:** o lucro olha o material que foi *usado*; o caixa olha o dinheiro que *entrou e saiu*
 (comprar 5 kg de farinha sai do caixa agora, mas só vira custo quando for usada numa receita).
 
-## Como rodar
+## Versão web (sem instalar nada)
+
+O arquivo `web/caixa-da-doceria.html` é o mesmo sistema como página única, publicada no claude.ai
+com banco de dados online. Funciona no celular e no computador; os dados ficam salvos na própria página.
+
+## Como rodar (versão Flask)
 
 Precisa de Python 3.10+.
 

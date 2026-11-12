@@ -1,0 +1,1168 @@
+<title>Caixa da Doceria</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: barra de navegação cor de chocolate + área de trabalho clara em cartões; formulários abrem em painéis (dialog). */
+:root {
+  --bg: #fbf6f2;
+  --surface: #ffffff;
+  --surface-2: #fdf8f5;
+  --ink: #3a2721;
+  --muted: #86716a;
+  --line: #eee0d6;
+  --field: #e2d1c5;
+  --accent: #c2577a;
+  --accent-strong: #a23f62;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe8ee;
+  --head: #5a3a2e;
+  --head-ink: #f6e6dd;
+  --pos: #20805a;
+  --pos-soft: #e3f4ea;
+  --neg: #bf3a2c;
+  --neg-soft: #fdeceb;
+  --warn: #9c650f;
+  --warn-soft: #fff4dc;
+  --bar: #c2577a;
+  --bar-2: #d98c5f;
+  --shadow: 0 1px 2px rgba(90, 58, 46, .06), 0 6px 18px rgba(90, 58, 46, .07);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1411; --surface: #261c18; --surface-2: #2c211c; --ink: #f2e6df; --muted: #b29e95;
+    --line: #3a2c26; --field: #4a3830; --accent: #e27ea0; --accent-strong: #f09ab7; --accent-ink: #2a1118;
+    --accent-soft: #3d2230; --head: #120c0a; --head-ink: #f2e1d8; --pos: #5cc996; --pos-soft: #183027;
+    --neg: #f2897c; --neg-soft: #3a1f1c; --warn: #e9b55f; --warn-soft: #33281a; --bar: #e27ea0; --bar-2: #e0a074;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1411; --surface: #261c18; --surface-2: #2c211c; --ink: #f2e6df; --muted: #b29e95;
+  --line: #3a2c26; --field: #4a3830; --accent: #e27ea0; --accent-strong: #f09ab7; --accent-ink: #2a1118;
+  --accent-soft: #3d2230; --head: #120c0a; --head-ink: #f2e1d8; --pos: #5cc996; --pos-soft: #183027;
+  --neg: #f2897c; --neg-soft: #3a1f1c; --warn: #e9b55f; --warn-soft: #33281a; --bar: #e27ea0; --bar-2: #e0a074;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--head); }
+a { color: var(--accent-strong); }
+h1, h2, h3 { font-family: var(--f-display); color: var(--ink); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.r { text-align: right; }
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.warn { color: var(--warn); }
+.num, .table td.r { font-variant-numeric: tabular-nums; }
+
+/* ---- topo ---- */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--head); color: var(--head-ink);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.top-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 18px; min-height: 56px; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.brand svg { flex: none; }
+.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  color: var(--head-ink); text-decoration: none; padding: 7px 12px; border-radius: 9px; font-size: .92rem;
+  white-space: nowrap; opacity: .85;
+}
+.nav a:hover { background: rgba(255, 255, 255, .08); opacity: 1; }
+.nav a.on { background: var(--accent); color: var(--accent-ink); opacity: 1; font-weight: 600; }
+.nav a:focus-visible { outline: 2px solid var(--head-ink); outline-offset: 1px; }
+
+/* ---- layout ---- */
+.wrap {
+  max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; }
+.head p { margin: 4px 0 0; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cols > * { min-width: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.scroll-x { overflow-x: auto; }
+.empty { text-align: center; padding: 36px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty p { margin: 0; max-width: 46ch; }
+
+/* ---- indicadores ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat .lbl { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.stat strong { font-family: var(--f-display); font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--muted); }
+.stat.hl { background: var(--accent-soft); border-color: transparent; }
+.stat.good { background: var(--pos-soft); border-color: transparent; }
+.stat.good strong { color: var(--pos); }
+.stat.bad { background: var(--neg-soft); border-color: transparent; }
+.stat.bad strong { color: var(--neg); }
+
+/* ---- tabelas ---- */
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
+.table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.table th.r, .table td.r { text-align: right; white-space: nowrap; }
+.table tfoot td { font-weight: 700; border-bottom: 0; }
+.table tr.click { cursor: pointer; }
+.pick { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.pick:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(90, 58, 46, .14); }
+.pick:focus-visible, .table tr.click:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.table tr.click:hover td { background: var(--surface-2); }
+.row-warn td { background: var(--warn-soft); }
+.row-loss td { background: var(--neg-soft); }
+.sub { display: block; font-size: .82rem; color: var(--muted); }
+
+/* ---- barras ---- */
+.bar { display: inline-block; width: 100%; height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; vertical-align: middle; }
+.bar > i { display: block; height: 100%; border-radius: 99px; background: var(--bar); }
+.bar.alt > i { background: var(--bar-2); }
+.bar-row { display: grid; grid-template-columns: minmax(110px, 1.1fr) 2fr auto; gap: 12px; align-items: center; padding: 5px 0; }
+.bar-row > span:last-child { min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- listas ---- */
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv .total { border-top: 1px solid var(--line); padding-top: 8px; font-size: 1.1rem; }
+.tag { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .74rem; font-weight: 600; background: var(--accent-soft); color: var(--accent-strong); white-space: nowrap; }
+.tag.in { background: var(--pos-soft); color: var(--pos); }
+.tag.out { background: var(--neg-soft); color: var(--neg); }
+.tag.ex { background: var(--warn-soft); color: var(--warn); }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.steps .done { color: var(--muted); text-decoration: line-through; }
+
+/* ---- botões e campos ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 600; font-size: .92rem;
+  padding: 9px 16px; min-height: 40px; border-radius: 10px; border: 1px solid var(--field); background: var(--surface); color: var(--ink);
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+.btn.sm { padding: 4px 10px; min-height: 30px; font-size: .82rem; }
+.btn.ghost-danger { border-color: transparent; background: transparent; color: var(--neg); }
+.btn.ghost-danger:hover { border-color: var(--neg); background: var(--neg-soft); color: var(--neg); }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+input, select, textarea {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: 10px;
+  padding: 8px 11px; min-height: 40px; width: 100%; min-width: 0;
+}
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; min-height: 0; accent-color: var(--accent); flex: none; }
+textarea { resize: vertical; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: .88rem; min-width: 0; }
+.field small { font-weight: 400; color: var(--muted); }
+.field.big input { font-size: 1.3rem; font-weight: 700; font-family: var(--f-display); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.inline { display: flex; gap: 8px; align-items: flex-end; }
+.inline > .field { flex: 1; }
+.inline > .field.unit { flex: 0 0 86px; }
+.hint { color: var(--muted); font-size: .84rem; margin: -6px 0 0; }
+.check { display: flex; align-items: center; gap: 9px; font-weight: 500; cursor: pointer; }
+fieldset { border: 1px dashed var(--field); border-radius: 12px; padding: 10px 14px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+legend { font-weight: 600; font-size: .88rem; padding: 0 6px; }
+.seg { display: flex; gap: 8px; }
+.seg label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px; border: 1px solid var(--field); border-radius: 10px; cursor: pointer; font-weight: 600; }
+.seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.period { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; }
+.period label { display: flex; align-items: center; gap: 6px; }
+.period input { width: auto; min-height: 36px; padding: 4px 8px; }
+.chip { font: inherit; font-size: .82rem; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent-strong); }
+.items td { padding: 6px 4px; }
+.items td:nth-child(2) { width: 110px; }
+.items td:nth-child(3) { width: 82px; }
+.items td:nth-child(4) { width: 92px; }
+.items td:last-child { width: 40px; }
+
+/* ---- avisos ---- */
+.note { padding: 12px 16px; border-radius: 12px; border: 1px solid transparent; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.note.info { background: var(--warn-soft); color: var(--warn); }
+.note.err { background: var(--neg-soft); color: var(--neg); }
+.note.ok { background: var(--pos-soft); color: var(--pos); }
+.verdict { padding: 14px 18px; border-radius: 12px; font-size: 1.1rem; }
+.verdict.ok { background: var(--pos-soft); color: var(--pos); }
+.verdict.bad { background: var(--neg-soft); color: var(--neg); }
+.profit { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.profit .kv { font-size: .95rem; }
+.profit .res { font-size: 1.2rem; }
+.skel { height: 90px; border-radius: var(--r); background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); border: 1px solid var(--line); }
+
+/* ---- painel (dialog) ---- */
+dialog {
+  border: 0; padding: 0; border-radius: 18px; width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+  background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+}
+dialog.wide { width: min(880px, calc(100vw - 24px)); }
+dialog::backdrop { background: rgba(30, 18, 14, .5); }
+.dlg-head { position: sticky; top: 0; background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); z-index: 2; }
+.dlg-body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+.x { border: 0; background: transparent; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+.x:hover { color: var(--ink); background: var(--surface-2); }
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+  padding: 11px 18px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow); max-width: calc(100vw - 32px);
+  background: var(--head); color: var(--head-ink);
+}
+#toast.error { background: var(--neg); color: #fff; }
+
+@media (max-width: 760px) {
+  .cols, .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .g4 { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 1.4rem; }
+  .brand span { display: none; }
+  .bar-row { grid-template-columns: 1fr auto; }
+  .bar-row .bar { grid-column: 1 / -1; grid-row: 2; }
+  .stat strong { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skel { background-size: 200% 100%; animation: sh 1.4s linear infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15h20l-2.4 12.2a2 2 0 0 1-2 1.8H10.4a2 2 0 0 1-2-1.8z" fill="var(--accent)"/><path d="M11 15l1.2 14M16 15v14M21 15l-1.2 14" stroke="var(--head)" stroke-width="1.4" opacity=".35"/><path d="M5 15c0-4 3.6-7.5 8-7.5 1-2.6 4.6-3.6 6.8-1.4C24 6.3 27 10 27 15z" fill="var(--head-ink)"/><circle cx="18" cy="4.6" r="2.2" fill="var(--accent)"/></svg>
+      <span>Caixa da Doceria</span>
+    </div>
+    <nav class="nav" id="nav" aria-label="Seções"></nav>
+  </div>
+</header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<dialog id="dlg"></dialog>
+<dialog id="ask"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ============================ utilidades ============================ */
+var UNIT = { g: ["g", 1], kg: ["g", 1000], ml: ["ml", 1], L: ["ml", 1000], un: ["un", 1], dz: ["un", 12] };
+var UNITS_FOR = { g: ["g", "kg"], ml: ["ml", "L"], un: ["un", "dz"] };
+var BASE_LABEL = { g: "Gramas (farinha, açúcar, chocolate…)", ml: "Mililitros (leite, óleo, essência…)", un: "Unidades (ovos, caixas, forminhas…)" };
+var COLS = ["ingredientes", "compras", "receitas", "vendas", "caixa"];
+var CAT_OUT = ["Gás", "Energia", "Água", "Aluguel", "Embalagens", "Transporte/Entrega", "Equipamentos", "Taxas/Impostos", "Divulgação", "Outros"];
+var CAT_IN = ["Venda avulsa", "Sinal de encomenda", "Aporte", "Outros"];
+var VIEWS = [["painel", "Painel"], ["vendas", "Vendas"], ["receitas", "Receitas"], ["ingredientes", "Ingredientes"],
+  ["compras", "Compras"], ["caixa", "Caixa"], ["relatorios", "Relatórios"], ["planejar", "Planejar"]];
+
+function parseNum(v) {
+  if (v === null || v === undefined) return NaN;
+  var t = String(v).replace(/R\$|\s/g, "");
+  if (t === "") return NaN;
+  if (t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  var n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+var BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+function brl(v) { return BRL.format(v || 0); }
+function num(v, d) { return (v || 0).toLocaleString("pt-BR", { maximumFractionDigits: d === undefined ? 2 : d }); }
+function qty(v, u) {
+  v = v || 0;
+  if (u !== "un" && Math.abs(v) >= 1000) return num(v / 1000, 3) + " " + (u === "g" ? "kg" : "L");
+  return num(v, 2) + " " + u;
+}
+function unitPrice(c, u) { return u === "un" ? brl(c) + "/un" : brl((c || 0) * 1000) + "/" + (u === "g" ? "kg" : "L"); }
+function inum(v) { return (v === null || v === undefined || isNaN(v)) ? "" : String(+(+v).toFixed(4)).replace(".", ","); }
+function pct(v) { return (v === null || v === undefined || !isFinite(v)) ? "—" : num(v, 1) + "%"; }
+function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function iso(d) { var z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); }
+function today() { return iso(new Date()); }
+function dateBR(s) { return s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : ""; }
+function monthRange(off) { var n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth() + (off || 0), 1)), iso(new Date(n.getFullYear(), n.getMonth() + (off || 0) + 1, 0))]; }
+function newId(p) { return p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function toBase(q, inUnit, base) {
+  var u = UNIT[inUnit];
+  if (!u || u[0] !== base) return q;
+  return q * u[1];
+}
+function cls(v) { return v > 0.004 ? "pos" : (v < -0.004 ? "neg" : ""); }
+function sortDate(arr) { return arr.slice().sort(function (a, b) { return (b.data || "").localeCompare(a.data || "") || (b.criadoEm || 0) - (a.criadoEm || 0); }); }
+function byName(arr) { return arr.slice().sort(function (a, b) { return (a.nome || "").localeCompare(b.nome || "", "pt-BR"); }); }
+function vals(o) { return Object.keys(o).map(function (k) { return o[k]; }); }
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function Fail(msg) { var e = new Error(msg); e.biz = true; return e; }
+
+/* ============================ estado ============================ */
+var S = {
+  db: null, status: "loading", slow: false, readOnly: false, downloads: null,
+  ingredientes: {}, compras: {}, receitas: {}, vendas: {}, caixa: {},
+  seen: {}, confirmed: {},
+  view: "painel", period: monthRange(0), onlyLoss: false, q: "",
+  plan: [{ r: "", q: "1" }, { r: "", q: "1" }], planRun: false
+};
+function ing(id) { return S.ingredientes[id]; }
+
+/* ============================ banco de dados ============================ */
+function boot() {
+  route();
+  var use = window.claude && window.claude.use;
+  if (!use) { S.status = "nodb"; render(); return; }
+  window.claude.use("db").then(function (db) {
+    if (!db) { S.status = "nodb"; render(); return; }
+    S.db = db;
+    var timer = setTimeout(function () { S.slow = true; render(); }, 10000);
+    COLS.forEach(function (col) {
+      db.collection(col).onSnapshot(function (snap) {
+        var m = {};
+        snap.docs.forEach(function (d) { var o = Object.assign({ id: d.id }, d.data()); m[d.id] = o; });
+        S[col] = m;
+        S.seen[col] = true;
+        if (!snap.metadata.fromCache) S.confirmed[col] = true;
+        if (COLS.every(function (c) { return S.seen[c]; })) S.status = "ready";
+        if (COLS.every(function (c) { return S.confirmed[c]; })) { clearTimeout(timer); S.slow = false; }
+        schedule();
+      }, function (err) {
+        clearTimeout(timer);
+        S.status = err && err.code === "revoked" ? "nodb" : "error";
+        render();
+      });
+    });
+  });
+  window.claude.use("user").then(function (u) {
+    if (!u) return;
+    u.can("data.write").then(function (c) { if (c === false) { S.readOnly = true; render(); } });
+  });
+  window.claude.use("downloads").then(function (d) { S.downloads = d; if (d) schedule(); });
+}
+
+function ref(col, id) { return S.db.collection(col).doc(id); }
+function errText(e) {
+  if (e && e.biz) return e.message;
+  var c = e && e.code;
+  if (c === "invalid_argument") return "Você não tem permissão para alterar os dados desta página.";
+  if (c === "quota_exceeded") return "O banco de dados desta página está cheio. Apague registros antigos para continuar.";
+  if (c === "resource_exhausted") return "Muitas alterações seguidas. Espere alguns segundos e tente de novo.";
+  return "Não foi possível salvar agora. Verifique a internet e tente de novo.";
+}
+function needWrite() {
+  if (!S.db || S.status === "nodb") throw Fail("O banco de dados não está disponível nesta visualização.");
+  if (S.readOnly) throw Fail("Você só tem permissão para ver esta página.");
+}
+
+/* ============================ regras de negócio ============================ */
+function recipeCost(r, batches) {
+  var b = batches || 1;
+  var items = (r.itens || []).map(function (it) {
+    var g = ing(it.ingredienteId);
+    var q = it.quantidade * b, uc = g ? (g.custoMedio || 0) : 0;
+    return { id: it.ingredienteId, nome: g ? g.nome : "(ingrediente excluído)", unidade: g ? g.unidade : "un",
+      q: q, uc: uc, custo: q * uc, estoque: g ? (g.estoque || 0) : 0, ok: !!g };
+  });
+  var material = items.reduce(function (s, i) { return s + i.custo; }, 0);
+  items.forEach(function (i) { i.share = material ? i.custo / material * 100 : 0; });
+  var outros = (r.outrosCustos || 0) * b, total = material + outros, rend = (r.rendimento || 1) * b;
+  var margem = r.margem === undefined ? 100 : r.margem, sug = total * (1 + margem / 100);
+  return { items: items, material: material, outros: outros, total: total, rend: rend,
+    porUn: rend ? total / rend : 0, sug: sug, sugUn: rend ? sug / rend : 0, margem: margem,
+    semPreco: items.filter(function (i) { return i.ok && !i.uc; }).map(function (i) { return i.nome; }) };
+}
+function profit(v) { return (v.valorCobrado || 0) - (v.custoMaterial || 0) - (v.outrosCustos || 0); }
+function inP(d, p) { return d >= p[0] && d <= p[1]; }
+function salesIn(p) { return sortDate(vals(S.vendas).filter(function (v) { return inP(v.data, p); })); }
+function purchasesIn(p) { return sortDate(vals(S.compras).filter(function (c) { return inP(c.data, p); })); }
+function cashIn(p) { return sortDate(vals(S.caixa).filter(function (c) { return inP(c.data, p); })); }
+function sum(a, f) { return a.reduce(function (s, x) { return s + (f(x) || 0); }, 0); }
+
+function summary(p) {
+  var v = salesIn(p), c = purchasesIn(p), m = cashIn(p);
+  var revenue = sum(v, function (x) { return x.valorCobrado; });
+  var material = sum(v, function (x) { return x.custoMaterial; });
+  var other = sum(v, function (x) { return x.outrosCustos; });
+  var bought = sum(c, function (x) { return x.valor; });
+  var mIn = sum(m, function (x) { return x.tipo === "entrada" ? x.valor : 0; });
+  var mOut = sum(m, function (x) { return x.tipo === "saida" ? x.valor : 0; });
+  var pr = revenue - material - other;
+  return { n: v.length, revenue: revenue, material: material, other: other, profit: pr,
+    margin: revenue ? pr / revenue * 100 : null, losses: v.filter(function (x) { return profit(x) < -0.004; }).length,
+    bought: bought, mIn: mIn, mOut: mOut, cashIn: revenue + mIn, cashOut: bought + mOut,
+    balance: revenue + mIn - bought - mOut, net: pr + mIn - mOut };
+}
+function consumption(p) {
+  var map = {};
+  salesIn(p).forEach(function (v) {
+    (v.itens || []).forEach(function (it) {
+      var k = it.ingredienteId + "|" + it.unidade;
+      var r = map[k] || (map[k] = { nome: it.nome, unidade: it.unidade, id: it.ingredienteId, q: 0, custo: 0, rec: {} , bq: 0, bv: 0 });
+      r.q += it.quantidade; r.custo += it.custo; r.rec[v.receitaNome] = 1;
+    });
+  });
+  purchasesIn(p).forEach(function (c) {
+    var r = map[c.ingredienteId + "|" + c.unidade];
+    if (r) { r.bq += c.quantidade; r.bv += c.valor; }
+  });
+  return vals(map).map(function (r) { r.nRec = Object.keys(r.rec).length; return r; })
+    .sort(function (a, b) { return b.custo - a.custo; });
+}
+function byRecipe(p) {
+  var map = {};
+  salesIn(p).forEach(function (v) {
+    var r = map[v.receitaNome] || (map[v.receitaNome] = { nome: v.receitaNome, n: 0, b: 0, rev: 0, pr: 0 });
+    r.n++; r.b += v.receitas || 0; r.rev += v.valorCobrado || 0; r.pr += profit(v);
+  });
+  return vals(map).sort(function (a, b) { return b.pr - a.pr; });
+}
+function buysByIng(p) {
+  var map = {};
+  purchasesIn(p).forEach(function (c) {
+    var k = c.ingredienteNome + "|" + c.unidade;
+    var r = map[k] || (map[k] = { nome: c.ingredienteNome, unidade: c.unidade, n: 0, q: 0, v: 0 });
+    r.n++; r.q += c.quantidade; r.v += c.valor;
+  });
+  return vals(map).sort(function (a, b) { return b.v - a.v; });
+}
+function lowStock() {
+  return byName(vals(S.ingredientes).filter(function (i) { return (i.estoqueMin > 0 && (i.estoque || 0) <= i.estoqueMin) || (i.estoque || 0) < 0; }));
+}
+function usedIn(ingId) { return vals(S.receitas).filter(function (r) { return (r.itens || []).some(function (it) { return it.ingredienteId === ingId; }); }); }
+
+async function registerPurchase(d) {
+  needWrite();
+  var g = ing(d.ingredienteId);
+  if (!g) throw Fail("Escolha o ingrediente comprado.");
+  if (!(d.quantidade > 0)) throw Fail("Informe a quantidade comprada.");
+  if (!(d.valor >= 0)) throw Fail("Informe quanto você pagou.");
+  var st = Math.max(g.estoque || 0, 0);
+  var avg = (st * (g.custoMedio || 0) + d.valor) / (st + d.quantidade);
+  await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) + d.quantidade, custoMedio: avg });
+  await ref("compras", newId("c")).set({ ingredienteId: g.id, ingredienteNome: g.nome, unidade: g.unidade, data: d.data,
+    quantidade: d.quantidade, valor: d.valor, fornecedor: d.fornecedor || "", criadoEm: Date.now() });
+}
+async function deletePurchase(c) {
+  needWrite();
+  var g = ing(c.ingredienteId);
+  if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) - c.quantidade });
+  await ref("compras", c.id).delete();
+}
+async function registerSale(d) {
+  needWrite();
+  var r = S.receitas[d.receitaId];
+  if (!r) throw Fail("Escolha o que foi vendido.");
+  if (!(d.receitas > 0)) throw Fail("A quantidade de receitas precisa ser maior que zero.");
+  if (!(d.valorCobrado >= 0)) throw Fail("Informe o valor que você cobrou.");
+  var c = recipeCost(r, d.receitas);
+  var id = newId("v");
+  var doc = { receitaId: r.id, receitaNome: r.nome, data: d.data, receitas: d.receitas, cliente: d.cliente || "",
+    valorCobrado: d.valorCobrado, custoMaterial: c.material, outrosCustos: isNaN(d.outrosCustos) ? c.outros : d.outrosCustos,
+    baixouEstoque: !!d.baixar, obs: d.obs || "", criadoEm: Date.now(),
+    itens: c.items.filter(function (i) { return i.ok; }).map(function (i) { return { ingredienteId: i.id, nome: i.nome, unidade: i.unidade, quantidade: i.q, custo: i.custo }; }) };
+  await ref("vendas", id).set(doc);
+  if (d.baixar) {
+    for (var k = 0; k < doc.itens.length; k++) {
+      var it = doc.itens[k], g = ing(it.ingredienteId);
+      if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) - it.quantidade });
+    }
+  }
+  return Object.assign({ id: id }, doc);
+}
+async function deleteSale(v) {
+  needWrite();
+  if (v.baixouEstoque) {
+    for (var k = 0; k < (v.itens || []).length; k++) {
+      var it = v.itens[k], g = ing(it.ingredienteId);
+      if (g) await ref("ingredientes", g.id).update({ estoque: (g.estoque || 0) + it.quantidade });
+    }
+  }
+  await ref("vendas", v.id).delete();
+}
+function plan(rows) {
+  var needs = {}, recipes = [], total = 0;
+  rows.forEach(function (row) {
+    var r = S.receitas[row.r], b = parseNum(row.q);
+    if (!r || !(b > 0)) return;
+    var c = recipeCost(r, b);
+    recipes.push({ r: r, b: b, c: c }); total += c.total;
+    c.items.forEach(function (i) {
+      if (!i.ok) return;
+      var n = needs[i.id] || (needs[i.id] = { nome: i.nome, unidade: i.unidade, need: 0, estoque: i.estoque, uc: i.uc });
+      n.need += i.q;
+    });
+  });
+  var mats = vals(needs).map(function (n) { n.falta = Math.max(n.need - Math.max(n.estoque, 0), 0); n.custoFalta = n.falta * n.uc; return n; });
+  mats.sort(function (a, b) { return (a.falta <= 0) - (b.falta <= 0) || a.nome.localeCompare(b.nome, "pt-BR"); });
+  return { recipes: recipes, mats: mats, total: total, compras: sum(mats, function (m) { return m.custoFalta; }),
+    faltam: mats.filter(function (m) { return m.falta > 0; }).length };
+}
+
+/* ============================ navegação e render ============================ */
+function route() {
+  var h = (location.hash || "").replace("#", "");
+  S.view = VIEWS.some(function (v) { return v[0] === h; }) ? h : "painel";
+  $("#nav").innerHTML = VIEWS.map(function (v) {
+    return '<a href="#' + v[0] + '" class="' + (v[0] === S.view ? "on" : "") + '"' + (v[0] === S.view ? ' aria-current="page"' : "") + ">" + v[1] + "</a>";
+  }).join("");
+  var on = $("#nav .on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  render();
+}
+window.addEventListener("hashchange", function () { route(); window.scrollTo(0, 0); });
+
+var pending = false;
+function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
+
+function render() {
+  var app = $("#app");
+  var html = banners();
+  if (S.status === "loading") html += '<div class="stack"><div class="skel"></div><div class="stats"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><p class="muted">Carregando seus dados…</p></div>';
+  else html += (VIEW_FN[S.view] || viewPainel)();
+  app.innerHTML = '<div class="stack">' + html + "</div>";
+}
+
+function banners() {
+  var out = "";
+  if (S.status === "nodb") out += '<div class="note err"><span>Os dados desta página só abrem no claude.ai, com a sua conta. Entre para registrar vendas, compras e receitas.</span></div>';
+  if (S.status === "error") out += '<div class="note err"><span>A conexão com o banco de dados caiu. Recarregue a página para continuar.</span></div>';
+  if (S.slow) out += '<div class="note info"><span>Os dados ainda não carregaram por completo. Pode ser a internet; o que aparece pode estar desatualizado.</span></div>';
+  if (S.readOnly) out += '<div class="note info"><span>Você está vendo esta página só para leitura. Peça acesso de Colaborador para registrar dados.</span></div>';
+  var ex = COLS.some(function (c) { return vals(S[c]).some(function (d) { return d.exemplo; }); });
+  if (ex && !S.readOnly && S.db) out += '<div class="note info"><span><b>Dados de exemplo.</b> As receitas, compras e vendas marcadas como exemplo servem só para você conhecer o sistema.</span><button class="btn sm" data-act="clear-examples">Apagar exemplos e começar</button></div>';
+  return out;
+}
+
+function periodBar(extra) {
+  return '<div class="period"><label>De <input type="date" id="p-ini" value="' + S.period[0] + '"></label>' +
+    '<label>até <input type="date" id="p-fim" value="' + S.period[1] + '"></label>' +
+    '<button class="chip" data-act="period" data-p="m0">Este mês</button><button class="chip" data-act="period" data-p="m-1">Mês passado</button>' +
+    '<button class="chip" data-act="period" data-p="d7">7 dias</button><button class="chip" data-act="period" data-p="y">Este ano</button>' + (extra || "") + "</div>";
+}
+function stat(label, value, small, kind) {
+  return '<div class="stat ' + (kind || "") + '"><span class="lbl">' + label + "</span><strong>" + value + "</strong>" + (small ? "<small>" + small + "</small>" : "") + "</div>";
+}
+function profitKind(v) { return v > 0.004 ? "good" : (v < -0.004 ? "bad" : ""); }
+function emptyCard(text, btn) { return '<div class="card empty"><p>' + text + "</p>" + (btn || "") + "</div>"; }
+
+/* ---------- painel ---------- */
+function viewPainel() {
+  var p = monthRange(0), s = summary(p);
+  var nI = vals(S.ingredientes).length, nR = vals(S.receitas).length, nV = vals(S.vendas).length;
+  var html = '<div class="head"><div><h1>Resumo do mês</h1><p class="muted">' + dateBR(p[0]) + " a " + dateBR(p[1]) + "</p></div>" +
+    '<div class="actions"><button class="btn primary" data-act="sale-new">+ Registrar venda</button><button class="btn" data-act="buy-new">+ Registrar compra</button></div></div>';
+  if (!nI || !nR || !nV) {
+    html += '<div class="card"><h2>Primeiros passos</h2><ol class="steps" style="margin-top:10px">' +
+      '<li class="' + (nI ? "done" : "") + '"><a href="#ingredientes">Cadastre ingredientes e materiais</a> com o preço que você paga.</li>' +
+      '<li class="' + (nR ? "done" : "") + '"><a href="#receitas">Cadastre suas receitas</a>. O custo de cada uma é calculado sozinho.</li>' +
+      '<li class="' + (nV ? "done" : "") + '"><a href="#vendas">Registre cada venda</a> com o valor que você cobrou para ver se teve lucro.</li></ol></div>';
+  }
+  html += '<div class="stats">' +
+    stat("Faturamento", brl(s.revenue), s.n + " venda(s)") +
+    stat("Custo do que foi vendido", brl(s.material + s.other), "ingredientes " + brl(s.material) + " · outros " + brl(s.other)) +
+    stat("Lucro das vendas", brl(s.profit), "margem " + pct(s.margin) + (s.losses ? ' · <b class="neg">' + s.losses + " com prejuízo</b>" : ""), profitKind(s.profit)) +
+    stat("Saldo do caixa", '<span class="' + cls(s.balance) + '">' + brl(s.balance) + "</span>", "entrou " + brl(s.cashIn) + " · saiu " + brl(s.cashOut)) + "</div>";
+
+  var recent = sortDate(vals(S.vendas)).slice(0, 6);
+  var low = lowStock();
+  var stockValue = sum(vals(S.ingredientes), function (i) { return Math.max(i.estoque || 0, 0) * (i.custoMedio || 0); });
+  html += '<div class="cols"><section class="card"><div class="card-head"><h2>Últimas vendas</h2><a href="#vendas">ver todas</a></div>' +
+    (recent.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th class="r">Cobrado</th><th class="r">Lucro</th></tr></thead><tbody>' +
+      recent.map(function (v) { var pr = profit(v); return '<tr class="click" tabindex="0" data-act="sale-view" data-id="' + v.id + '"><td>' + dateBR(v.data) + "</td><td>" + esc(v.receitaNome) + (v.cliente ? '<span class="sub">' + esc(v.cliente) + "</span>" : "") + '</td><td class="r">' + brl(v.valorCobrado) + '</td><td class="r ' + cls(pr) + '">' + brl(pr) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" : '<p class="muted">Nenhuma venda registrada ainda.</p>') + "</section>" +
+    '<section class="card"><div class="card-head"><h2>Estoque baixo</h2><a href="#ingredientes">estoque</a></div>' +
+    (low.length ? '<ul class="list">' + low.map(function (i) { return "<li><span>" + esc(i.nome) + '</span><span class="' + ((i.estoque || 0) <= 0 ? "neg" : "warn") + '">' + qty(i.estoque, i.unidade) + ' <small class="muted">/ mín. ' + qty(i.estoqueMin, i.unidade) + "</small></span></li>"; }).join("") + "</ul>"
+      : '<p class="muted">' + (nI ? "Nada abaixo do mínimo." : "Cadastre ingredientes para acompanhar o estoque.") + "</p>") +
+    '<p class="muted small" style="margin-top:12px">Valor parado em estoque: <b>' + brl(stockValue) + "</b></p></section></div>";
+
+  var mats = consumption(p).slice(0, 6);
+  html += '<section class="card"><div class="card-head"><h2>Materiais mais gastos no mês</h2><a href="#relatorios">relatório completo</a></div>' +
+    (mats.length ? mats.map(function (m) {
+      return '<div class="bar-row"><span>' + esc(m.nome) + ' <small class="muted">' + qty(m.q, m.unidade) + '</small></span><span class="bar"><i style="width:' + (m.custo / (mats[0].custo || 1) * 100).toFixed(1) + '%"></i></span><span>' + brl(m.custo) + "</span></div>";
+    }).join("") : '<p class="muted">Quando você registrar vendas, o consumo de cada material aparece aqui.</p>') + "</section>";
+  return html;
+}
+
+/* ---------- vendas ---------- */
+function viewVendas() {
+  var p = S.period, s = summary(p);
+  var rows = salesIn(p).filter(function (v) { return !S.onlyLoss || profit(v) < -0.004; });
+  var html = '<div class="head"><div><h1>Vendas e encomendas</h1><p class="muted">Valor cobrado menos o custo do material: o lucro de cada venda.</p></div>' +
+    '<div class="actions"><button class="btn primary" data-act="sale-new">+ Registrar venda</button></div></div>' +
+    periodBar('<label class="check"><input type="checkbox" id="only-loss"' + (S.onlyLoss ? " checked" : "") + "> só prejuízo</label>") +
+    '<div class="stats">' + stat("Vendas", s.n) + stat("Faturamento", brl(s.revenue)) + stat("Custos", brl(s.material + s.other)) +
+    stat("Lucro", brl(s.profit), "margem " + pct(s.margin), profitKind(s.profit)) + "</div>";
+  if (!rows.length) return html + emptyCard(vals(S.vendas).length ? "Nenhuma venda neste período." : "Registre sua primeira venda para ver o lucro.", vals(S.receitas).length ? '<button class="btn primary" data-act="sale-new">Registrar venda</button>' : '<a class="btn primary" href="#receitas">Cadastrar receita primeiro</a>');
+  html += '<section class="card"><div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th class="r">Receitas</th><th class="r">Cobrado</th><th class="r">Custo</th><th class="r">Lucro</th><th class="r">Margem</th></tr></thead><tbody>' +
+    rows.map(function (v) {
+      var pr = profit(v);
+      return '<tr tabindex="0" class="click ' + (pr < -0.004 ? "row-loss" : "") + '" data-act="sale-view" data-id="' + v.id + '"><td>' + dateBR(v.data) + "</td><td>" + esc(v.receitaNome) + (v.exemplo ? ' <span class="tag ex">exemplo</span>' : "") + "</td><td>" + (esc(v.cliente) || '<span class="muted">—</span>') +
+        '</td><td class="r">' + num(v.receitas) + '</td><td class="r">' + brl(v.valorCobrado) + '</td><td class="r">' + brl(v.custoMaterial + v.outrosCustos) +
+        '</td><td class="r ' + cls(pr) + '"><b>' + brl(pr) + '</b></td><td class="r">' + pct(v.valorCobrado ? pr / v.valorCobrado * 100 : null) + "</td></tr>";
+    }).join("") + "</tbody></table></div>" +
+    (S.downloads ? '<p class="r" style="margin:12px 0 0"><button class="btn sm" data-act="csv-sales">Baixar planilha (CSV)</button></p>' : "") + "</section>";
+  return html;
+}
+
+/* ---------- receitas ---------- */
+function viewReceitas() {
+  var list = vals(S.receitas).sort(function (a, b) { return (a.categoria || "").localeCompare(b.categoria || "", "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"); });
+  var html = '<div class="head"><div><h1>Receitas</h1><p class="muted">Custo calculado com o preço médio que você pagou em cada ingrediente.</p></div>' +
+    '<div class="actions"><button class="btn primary" data-act="rec-new">+ Nova receita</button><a class="btn" href="#planejar">Planejar produção</a></div></div>';
+  if (!list.length) return html + emptyCard(vals(S.ingredientes).length ? "Nenhuma receita cadastrada. Monte a primeira com os ingredientes que você já tem." : "Para montar uma receita, cadastre antes os ingredientes.",
+    vals(S.ingredientes).length ? '<button class="btn primary" data-act="rec-new">Cadastrar receita</button>' : '<a class="btn primary" href="#ingredientes">Cadastrar ingredientes</a>');
+  return html + '<div class="cards">' + list.map(function (r) {
+    var c = recipeCost(r, 1);
+    var sales = vals(S.vendas).filter(function (v) { return v.receitaId === r.id; });
+    var lu = sum(sales, profit), unitWord = (r.rendimento || 1) > 1 ? "unidade" : (r.unidadeRendimento || "unidade");
+    return '<div class="card pick" role="button" tabindex="0" data-act="rec-view" data-id="' + r.id + '">' +
+      '<div class="card-head" style="margin-bottom:4px"><h2>' + esc(r.nome) + "</h2>" + (r.categoria ? '<span class="tag">' + esc(r.categoria) + "</span>" : "") + "</div>" +
+      '<p class="muted small" style="margin:0 0 10px">Rende ' + num(r.rendimento) + " " + esc(r.unidadeRendimento) + " · " + c.items.length + " ingrediente(s)" + (r.exemplo ? ' · <span class="tag ex">exemplo</span>' : "") + "</p>" +
+      '<dl class="kv"><dt>Custo da receita</dt><dd>' + brl(c.total) + "</dd><dt>Custo por " + esc(unitWord) + "</dt><dd>" + brl(c.porUn) + "</dd>" +
+      "<dt>Preço sugerido (+" + num(c.margem) + '%)</dt><dd class="pos">' + brl(c.sug) + "</dd>" +
+      (sales.length ? "<dt>Lucro em " + sales.length + " venda(s)</dt><dd class=\"" + cls(lu) + '">' + brl(lu) + "</dd>" : "") + "</dl>" +
+      (c.semPreco.length ? '<p class="warn small" style="margin:10px 0 0">Sem preço: ' + esc(c.semPreco.join(", ")) + "</p>" : "") + "</div>";
+  }).join("") + "</div>";
+}
+
+/* ---------- ingredientes ---------- */
+function viewIngredientes() {
+  var q = S.q.trim().toLowerCase();
+  var list = byName(vals(S.ingredientes)).filter(function (i) { return !q || i.nome.toLowerCase().indexOf(q) >= 0; });
+  var total = sum(list, function (i) { return Math.max(i.estoque || 0, 0) * (i.custoMedio || 0); });
+  var html = '<div class="head"><div><h1>Ingredientes e materiais</h1><p class="muted">Tudo que entra nas receitas: ingredientes, embalagens, forminhas, velas.</p></div>' +
+    '<div class="actions"><button class="btn primary" data-act="ing-new">+ Novo ingrediente</button><button class="btn" data-act="buy-new">+ Registrar compra</button></div></div>' +
+    '<div style="max-width:380px"><input type="search" id="ing-q" placeholder="Buscar ingrediente…" value="' + esc(S.q) + '" aria-label="Buscar ingrediente"></div>';
+  if (!list.length) return html + emptyCard(q ? "Nenhum ingrediente encontrado." : "Nenhum ingrediente cadastrado. Comece pelo que você mais usa: farinha, açúcar, leite condensado…", q ? "" : '<button class="btn primary" data-act="ing-new">Cadastrar ingrediente</button>');
+  return html + '<section class="card"><div class="scroll-x"><table class="table"><thead><tr><th>Ingrediente</th><th class="r">Em estoque</th><th class="r">Mínimo</th><th class="r">Custo médio</th><th class="r">Valor em estoque</th><th class="r">Receitas</th><th></th></tr></thead><tbody>' +
+    list.map(function (i) {
+      var st = i.estoque || 0, low = (i.estoqueMin > 0 && st <= i.estoqueMin) || st < 0;
+      return '<tr class="' + (low ? "row-warn" : "") + '"><td><b>' + esc(i.nome) + "</b>" + (i.exemplo ? ' <span class="tag ex">exemplo</span>' : "") + '</td><td class="r ' + (st < 0 ? "neg" : low ? "warn" : "") + '">' + qty(st, i.unidade) +
+        '</td><td class="r muted">' + qty(i.estoqueMin, i.unidade) + '</td><td class="r">' + (i.custoMedio > 0 ? unitPrice(i.custoMedio, i.unidade) : '<span class="warn">sem preço</span>') +
+        '</td><td class="r">' + brl(Math.max(st, 0) * (i.custoMedio || 0)) + '</td><td class="r">' + usedIn(i.id).length +
+        '</td><td class="r"><button class="btn sm" data-act="buy-new" data-id="' + i.id + '">Comprar</button> <button class="btn sm" data-act="ing-edit" data-id="' + i.id + '">Editar</button></td></tr>';
+    }).join("") + '</tbody><tfoot><tr><td colspan="4">Total parado em estoque</td><td class="r">' + brl(total) + '</td><td colspan="2"></td></tr></tfoot></table></div></section>';
+}
+
+/* ---------- compras ---------- */
+function viewCompras() {
+  var rows = purchasesIn(S.period);
+  var html = '<div class="head"><div><h1>Compras de material</h1><p class="muted">Cada compra sai do caixa, entra no estoque e atualiza o custo médio do ingrediente.</p></div>' +
+    '<div class="actions"><button class="btn primary" data-act="buy-new">+ Registrar compra</button></div></div>' + periodBar();
+  if (!rows.length) return html + emptyCard(vals(S.ingredientes).length ? "Nenhuma compra neste período." : "Cadastre seus ingredientes antes de registrar compras.",
+    vals(S.ingredientes).length ? '<button class="btn primary" data-act="buy-new">Registrar compra</button>' : '<a class="btn primary" href="#ingredientes">Cadastrar ingredientes</a>');
+  return html + '<section class="card"><div class="card-head"><h2>Compras do período</h2><b class="num">' + brl(sum(rows, function (c) { return c.valor; })) + '</b></div><div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Item</th><th class="r">Quantidade</th><th class="r">Pago</th><th class="r">Preço</th><th></th></tr></thead><tbody>' +
+    rows.map(function (c) {
+      return "<tr><td>" + dateBR(c.data) + "</td><td>" + esc(c.ingredienteNome) + (c.fornecedor ? '<span class="sub">' + esc(c.fornecedor) + "</span>" : "") + '</td><td class="r">' + qty(c.quantidade, c.unidade) +
+        '</td><td class="r">' + brl(c.valor) + '</td><td class="r muted">' + unitPrice(c.quantidade ? c.valor / c.quantidade : 0, c.unidade) +
+        '</td><td class="r"><button class="btn sm ghost-danger" data-act="buy-del" data-id="' + c.id + '" aria-label="Excluir compra">Excluir</button></td></tr>';
+    }).join("") + "</tbody></table></div></section>";
+}
+
+/* ---------- caixa ---------- */
+function viewCaixa() {
+  var p = S.period, s = summary(p);
+  var mov = [];
+  salesIn(p).forEach(function (v) { mov.push({ o: "venda", id: v.id, data: v.data, criadoEm: v.criadoEm, tipo: "entrada", cat: "Venda", desc: v.receitaNome + (v.cliente ? " · " + v.cliente : ""), valor: v.valorCobrado }); });
+  purchasesIn(p).forEach(function (c) { mov.push({ o: "compra", id: c.id, data: c.data, criadoEm: c.criadoEm, tipo: "saida", cat: "Compra de material", desc: c.ingredienteNome + (c.fornecedor ? " · " + c.fornecedor : ""), valor: c.valor }); });
+  cashIn(p).forEach(function (c) { mov.push({ o: "avulso", id: c.id, data: c.data, criadoEm: c.criadoEm, tipo: c.tipo, cat: c.categoria || "Outros", desc: c.descricao, valor: c.valor }); });
+  mov = sortDate(mov);
+  var cats = {};
+  mov.forEach(function (m) { if (m.tipo === "saida") cats[m.cat] = (cats[m.cat] || 0) + m.valor; });
+  var catList = Object.keys(cats).map(function (k) { return [k, cats[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  var html = '<div class="head"><div><h1>Caixa</h1><p class="muted">Dinheiro que entrou (vendas) e saiu (compras de material e despesas).</p></div>' +
+    '<div class="actions"><button class="btn primary" data-act="cash-new">+ Despesa ou entrada</button></div></div>' + periodBar() +
+    '<div class="stats">' + stat("Entradas", '<span class="pos">' + brl(s.cashIn) + "</span>", "vendas " + brl(s.revenue) + " · avulsas " + brl(s.mIn)) +
+    stat("Saídas", '<span class="neg">' + brl(s.cashOut) + "</span>", "compras " + brl(s.bought) + " · despesas " + brl(s.mOut)) +
+    stat("Saldo do período", brl(s.balance), "", profitKind(s.balance)) +
+    stat("Resultado", '<span class="' + cls(s.net) + '">' + brl(s.net) + "</span>", "lucro das vendas menos despesas") + "</div>";
+  if (!mov.length) return html + emptyCard("Nenhuma movimentação neste período.", '<button class="btn primary" data-act="cash-new">Lançar despesa ou entrada</button>');
+  html += '<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><section class="card"><h2 style="margin-bottom:12px">Saídas por categoria</h2>' +
+    (catList.length ? catList.map(function (c) { return '<div class="bar-row" style="grid-template-columns:1fr auto"><span>' + esc(c[0]) + "</span><span>" + brl(c[1]) + '</span><span class="bar alt" style="grid-column:1/-1"><i style="width:' + (c[1] / catList[0][1] * 100).toFixed(1) + '%"></i></span></div>'; }).join("") : '<p class="muted">Sem saídas no período.</p>') +
+    '<p class="muted small" style="margin:14px 0 0">Compras de ingredientes entram aqui sozinhas, a partir da tela Compras. Vendas também.</p></section>' +
+    '<section class="card"><h2 style="margin-bottom:8px">Extrato</h2><div class="scroll-x"><table class="table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead><tbody>' +
+    mov.map(function (m) {
+      return "<tr" + (m.o === "venda" ? ' class="click" tabindex="0" data-act="sale-view" data-id="' + m.id + '"' : "") + "><td>" + dateBR(m.data) + "</td><td>" + esc(m.desc) + '</td><td><span class="tag ' + (m.tipo === "entrada" ? "in" : "out") + '">' + esc(m.cat) +
+        '</span></td><td class="r ' + (m.tipo === "entrada" ? "pos" : "neg") + '">' + (m.tipo === "entrada" ? "+ " : "− ") + brl(m.valor) +
+        '</td><td class="r">' + (m.o === "avulso" ? '<button class="btn sm ghost-danger" data-act="cash-del" data-id="' + m.id + '">Excluir</button>' : "") + "</td></tr>";
+    }).join("") + "</tbody></table></div></section></div>";
+  return html;
+}
+
+/* ---------- relatórios ---------- */
+function viewRelatorios() {
+  var p = S.period, s = summary(p), mats = consumption(p), rec = byRecipe(p), buys = buysByIng(p);
+  var html = '<div class="head"><div><h1>Relatório do período</h1><p class="muted">' + dateBR(p[0]) + " a " + dateBR(p[1]) + "</p></div>" +
+    (S.downloads ? '<div class="actions"><button class="btn" data-act="csv-cons">Consumo (CSV)</button><button class="btn" data-act="csv-sales">Vendas (CSV)</button></div>' : "") + "</div>" + periodBar() +
+    '<div class="stats">' + stat("Faturamento", brl(s.revenue), s.n + " venda(s)") + stat("Material usado", brl(s.material), "outros custos " + brl(s.other)) +
+    stat("Lucro das vendas", brl(s.profit), "margem " + pct(s.margin), profitKind(s.profit)) + stat("Gasto em compras", brl(s.bought), "despesas avulsas " + brl(s.mOut)) +
+    stat("Saldo do caixa", '<span class="' + cls(s.balance) + '">' + brl(s.balance) + "</span>") + "</div>";
+  if (s.losses) html += '<div class="note err"><span>' + s.losses + ' venda(s) deram prejuízo neste período.</span><a class="btn sm" href="#vendas" data-act="show-losses">Ver quais</a></div>';
+  html += '<section class="card"><h2>Quantidade de material usada no período</h2><p class="muted small" style="margin:4px 0 12px">Soma de cada material em todas as receitas vendidas no período, ao lado do que foi comprado no mesmo período.</p>' +
+    (mats.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Material</th><th class="r">Usado</th><th class="r">Custo do usado</th><th style="min-width:90px"></th><th class="r">Comprado</th><th class="r">Gasto na compra</th></tr></thead><tbody>' +
+      mats.map(function (m) {
+        return "<tr><td>" + esc(m.nome) + '<span class="sub">' + m.nRec + " receita" + (m.nRec > 1 ? "s" : "") + '</span></td><td class="r"><b>' + qty(m.q, m.unidade) + '</b></td><td class="r">' + brl(m.custo) +
+          '</td><td><span class="bar"><i style="width:' + (m.custo / (mats[0].custo || 1) * 100).toFixed(1) + '%"></i></span></td><td class="r muted">' + (m.bq ? qty(m.bq, m.unidade) : "—") + '</td><td class="r muted">' + (m.bv ? brl(m.bv) : "—") + "</td></tr>";
+      }).join("") + '</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">' + brl(sum(mats, function (m) { return m.custo; })) + '</td><td colspan="3"></td></tr></tfoot></table></div>'
+      : '<p class="muted">Nenhum material usado neste período. O consumo aparece quando você registra vendas.</p>') + "</section>";
+  html += '<div class="cols"><section class="card"><h2 style="margin-bottom:8px">Resultado por receita</h2>' +
+    (rec.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Receita</th><th class="r">Vendas</th><th class="r">Feitas</th><th class="r">Faturou</th><th class="r">Lucro</th></tr></thead><tbody>' +
+      rec.map(function (r) { return "<tr><td>" + esc(r.nome) + '</td><td class="r">' + r.n + '</td><td class="r">' + num(r.b) + '</td><td class="r">' + brl(r.rev) + '</td><td class="r ' + cls(r.pr) + '">' + brl(r.pr) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+      : '<p class="muted">Sem vendas no período.</p>') + "</section>" +
+    '<section class="card"><h2 style="margin-bottom:8px">Compras por material</h2>' +
+    (buys.length ? '<div class="scroll-x"><table class="table"><thead><tr><th>Material</th><th class="r">Compras</th><th class="r">Quantidade</th><th class="r">Gasto</th></tr></thead><tbody>' +
+      buys.map(function (b) { return "<tr><td>" + esc(b.nome) + '</td><td class="r">' + b.n + '</td><td class="r">' + qty(b.q, b.unidade) + '</td><td class="r">' + brl(b.v) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+      : '<p class="muted">Sem compras no período.</p>') + "</section></div>";
+  return html;
+}
+
+/* ---------- planejar ---------- */
+function viewPlanejar() {
+  var recs = byName(vals(S.receitas));
+  var html = '<div class="head"><div><h1>Planejar produção</h1><p class="muted">Escolha o que vai produzir (por exemplo, as encomendas da semana) e veja o material necessário, o que falta e quanto vai gastar.</p></div></div>';
+  if (!recs.length) return html + emptyCard("Cadastre receitas para planejar a produção.", '<a class="btn primary" href="#receitas">Ir para receitas</a>');
+  html += '<section class="card"><div class="scroll-x"><table class="table items"><thead><tr><th>Receita</th><th>Quantas receitas</th><th></th></tr></thead><tbody>' +
+    S.plan.map(function (row, i) {
+      return '<tr><td><select data-plan-r="' + i + '" aria-label="Receita"><option value="">Escolha…</option>' + recs.map(function (r) { return '<option value="' + r.id + '"' + (row.r === r.id ? " selected" : "") + ">" + esc(r.nome) + " (rende " + num(r.rendimento) + " " + esc(r.unidadeRendimento) + ")</option>"; }).join("") +
+        '</select></td><td><input inputmode="decimal" data-plan-q="' + i + '" value="' + esc(row.q) + '" aria-label="Quantidade de receitas"></td><td><button class="btn sm ghost-danger" data-act="plan-del" data-i="' + i + '" aria-label="Remover">✕</button></td></tr>';
+    }).join("") + '</tbody></table></div><div class="actions" style="margin-top:12px"><button class="btn sm" data-act="plan-add">+ Adicionar receita</button><button class="btn primary" data-act="plan-run">Calcular material</button></div></section>';
+  if (!S.planRun) return html;
+  var r = plan(S.plan);
+  if (!r.recipes.length) return html + '<p class="muted">Escolha pelo menos uma receita e a quantidade.</p>';
+  html += '<div class="stats">' + stat("Custo total da produção", brl(r.total)) + stat("Itens faltando", '<span class="' + (r.faltam ? "neg" : "pos") + '">' + r.faltam + "</span>") +
+    stat("Estimativa da lista de compras", brl(r.compras), "pelo preço médio que você pagou", "hl") + "</div>";
+  html += '<section class="card"><h2 style="margin-bottom:8px">Material necessário</h2><div class="scroll-x"><table class="table"><thead><tr><th>Material</th><th class="r">Precisa</th><th class="r">Tem no estoque</th><th class="r">Falta comprar</th><th class="r">Custo da falta</th></tr></thead><tbody>' +
+    r.mats.map(function (m) {
+      return '<tr class="' + (m.falta > 0 ? "row-warn" : "") + '"><td>' + esc(m.nome) + '</td><td class="r"><b>' + qty(m.need, m.unidade) + '</b></td><td class="r">' + qty(m.estoque, m.unidade) +
+        '</td><td class="r ' + (m.falta > 0 ? "neg" : "pos") + '">' + (m.falta > 0 ? qty(m.falta, m.unidade) : "tem tudo") + '</td><td class="r">' + (m.falta > 0 ? brl(m.custoFalta) : "—") + "</td></tr>";
+    }).join("") + "</tbody></table></div></section>";
+  html += '<section class="card"><h2 style="margin-bottom:8px">Custo por receita do plano</h2><div class="scroll-x"><table class="table"><thead><tr><th>Receita</th><th class="r">Receitas</th><th class="r">Rendimento</th><th class="r">Custo</th><th class="r">Preço sugerido</th></tr></thead><tbody>' +
+    r.recipes.map(function (x) { return "<tr><td>" + esc(x.r.nome) + '</td><td class="r">' + num(x.b) + '</td><td class="r">' + num(x.c.rend) + " " + esc(x.r.unidadeRendimento) + '</td><td class="r">' + brl(x.c.total) + '</td><td class="r pos">' + brl(x.c.sug) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
+  return html;
+}
+
+var VIEW_FN = { painel: viewPainel, vendas: viewVendas, receitas: viewReceitas, ingredientes: viewIngredientes, compras: viewCompras, caixa: viewCaixa, relatorios: viewRelatorios, planejar: viewPlanejar };
+
+/* ============================ painéis (dialog) ============================ */
+var dlg = $("#dlg");
+function openDlg(title, body, wide) {
+  dlg.className = wide ? "wide" : "";
+  dlg.innerHTML = '<div class="dlg-head"><h2>' + title + '</h2><button class="x" data-act="close" aria-label="Fechar">×</button></div><div class="dlg-body">' + body + "</div>";
+  if (!dlg.open) dlg.showModal();
+  var f = $("input:not([type=hidden]):not([type=date]), select", dlg); if (f) f.focus();
+}
+function closeDlg() { if (dlg.open) dlg.close(); }
+dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(); });
+
+function ask(msg, okLabel) {
+  var a = $("#ask");
+  a.innerHTML = '<div class="dlg-body"><p style="margin:0;font-size:1.02rem">' + msg + '</p><div class="actions" style="justify-content:flex-end"><button class="btn" value="no">Cancelar</button><button class="btn primary" value="yes">' + (okLabel || "Confirmar") + "</button></div></div>";
+  a.style.width = "min(440px, calc(100vw - 24px))";
+  return new Promise(function (res) {
+    $$("button", a).forEach(function (b) { b.addEventListener("click", function () { a.close(); res(b.value === "yes"); }); });
+    a.addEventListener("cancel", function () { res(false); }, { once: true });
+    a.showModal();
+  });
+}
+
+var toastTimer;
+function toast(msg, kind) {
+  var t = $("#toast");
+  t.textContent = msg; t.className = kind || ""; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, kind === "error" ? 6000 : 3500);
+}
+async function run(fn) {
+  try { return await fn(); } catch (e) { toast(errText(e), "error"); throw e; }
+}
+function unitOptions(base, sel) { return (UNITS_FOR[base] || []).map(function (u) { return '<option' + (u === sel ? " selected" : "") + ">" + u + "</option>"; }).join(""); }
+function ingOptions(sel, withCost) {
+  return '<option value="">Escolha…</option>' + byName(vals(S.ingredientes)).map(function (i) {
+    return '<option value="' + i.id + '" data-unit="' + i.unidade + '"' + (withCost ? ' data-cost="' + (i.custoMedio || 0) + '"' : "") + (i.id === sel ? " selected" : "") + ">" + esc(i.nome) + "</option>";
+  }).join("");
+}
+
+/* ---------- ingrediente ---------- */
+function ingForm(id) {
+  var g = id ? ing(id) : null, base = g ? g.unidade : "g";
+  var used = g ? usedIn(g.id) : [];
+  var hist = g ? sortDate(vals(S.compras).filter(function (c) { return c.ingredienteId === g.id; })).slice(0, 6) : [];
+  openDlg(g ? esc(g.nome) : "Novo ingrediente",
+    '<form class="form" id="f-ing">' +
+    '<label class="field">Nome<input id="i-nome" required value="' + esc(g ? g.nome : "") + '" placeholder="Ex.: Leite condensado"></label>' +
+    (g ? '<p class="muted" style="margin:0">Medido em <b>' + base + "</b> · custo médio <b>" + unitPrice(g.custoMedio, base) + "</b> · estoque <b>" + qty(g.estoque, base) + "</b></p>"
+      : '<label class="field">Como você mede este item?<select id="i-base">' + Object.keys(BASE_LABEL).map(function (k) { return '<option value="' + k + '">' + BASE_LABEL[k] + "</option>"; }).join("") + "</select></label>") +
+    "<fieldset><legend>Preço de referência" + (g ? " (só se quiser corrigir o custo)" : "") + "</legend>" +
+    '<div class="inline"><label class="field">Paguei (R$)<input id="i-preco" inputmode="decimal" placeholder="7,50"></label><label class="field">por<input id="i-refq" inputmode="decimal" placeholder="395"></label><label class="field unit">&nbsp;<select id="i-refu" data-units>' + unitOptions(base, base) + "</select></label></div>" +
+    '<p class="hint" style="margin:0">Ex.: R$ 7,50 por 395 g. As compras registradas atualizam o custo sozinhas.</p></fieldset>' +
+    '<div class="g2"><fieldset><legend>' + (g ? "Ajustar estoque (contagem)" : "Estoque atual") + '</legend><div class="inline"><label class="field"><input id="i-est" inputmode="decimal" placeholder="' + (g ? "vazio = manter" : "0") + '" aria-label="Estoque"></label><label class="field unit"><select id="i-estu" data-units aria-label="Unidade">' + unitOptions(base, base) + "</select></label></div></fieldset>" +
+    '<fieldset><legend>Avisar abaixo de</legend><div class="inline"><label class="field"><input id="i-min" inputmode="decimal" value="' + (g ? inum(g.estoqueMin) : "") + '" placeholder="0" aria-label="Estoque mínimo"></label><label class="field unit"><select id="i-minu" data-units aria-label="Unidade">' + unitOptions(base, base) + "</select></label></div></fieldset></div>" +
+    '<div class="actions"><button class="btn primary">Salvar</button>' + (g ? "" : '<button class="btn" type="button" data-again>Salvar e cadastrar outro</button>') +
+    (g ? '<span style="flex:1"></span><button class="btn ghost-danger" type="button" data-act="ing-del" data-id="' + g.id + '">Excluir</button>' : "") + "</div></form>" +
+    (g ? '<div class="g2"><div><h3 style="font-size:1rem;margin-bottom:6px">Usado em</h3>' + (used.length ? '<ul class="list">' + used.map(function (r) { var it = r.itens.filter(function (x) { return x.ingredienteId === g.id; })[0]; return "<li><span>" + esc(r.nome) + "</span><span>" + qty(it.quantidade, base) + "</span></li>"; }).join("") + "</ul>" : '<p class="muted small">Nenhuma receita.</p>') +
+      '</div><div><h3 style="font-size:1rem;margin-bottom:6px">Últimas compras</h3>' + (hist.length ? '<ul class="list">' + hist.map(function (c) { return "<li><span>" + dateBR(c.data) + " · " + qty(c.quantidade, c.unidade) + "</span><span>" + brl(c.valor) + "</span></li>"; }).join("") + "</ul>" : '<p class="muted small">Nenhuma compra.</p>') + "</div></div>" : ""));
+  var baseSel = $("#i-base", dlg);
+  if (baseSel) baseSel.addEventListener("change", function () { $$("[data-units]", dlg).forEach(function (s) { s.innerHTML = unitOptions(baseSel.value, baseSel.value); }); });
+  async function submit(again) {
+    var b = g ? g.unidade : baseSel.value;
+    var nome = $("#i-nome", dlg).value.trim();
+    var preco = parseNum($("#i-preco", dlg).value), refq = parseNum($("#i-refq", dlg).value);
+    var est = parseNum($("#i-est", dlg).value), min = parseNum($("#i-min", dlg).value);
+    await run(async function () {
+      needWrite();
+      if (!nome) throw Fail("Informe o nome do ingrediente.");
+      if (vals(S.ingredientes).some(function (x) { return x.nome.toLowerCase() === nome.toLowerCase() && (!g || x.id !== g.id); })) throw Fail("Você já tem um ingrediente com esse nome.");
+      if (!isNaN(preco) && !(refq > 0)) throw Fail("Informe a quantidade da embalagem para calcular o custo.");
+      if (preco < 0 || min < 0) throw Fail("Os valores não podem ser negativos.");
+      var custo = isNaN(preco) ? null : preco / toBase(refq, $("#i-refu", dlg).value, b);
+      var data = { nome: nome, estoqueMin: isNaN(min) ? 0 : toBase(min, $("#i-minu", dlg).value, b) };
+      if (!isNaN(est)) data.estoque = toBase(est, $("#i-estu", dlg).value, b);
+      if (custo !== null) data.custoMedio = custo;
+      if (g) await ref("ingredientes", g.id).update(data);
+      else await ref("ingredientes", newId("i")).set(Object.assign({ unidade: b, estoque: 0, custoMedio: 0, criadoEm: Date.now() }, data));
+    }).then(function () {
+      toast(g ? "Ingrediente atualizado." : "“" + nome + "” cadastrado.");
+      if (again) ingForm(); else closeDlg();
+    }, function () {});
+  }
+  $("#f-ing", dlg).addEventListener("submit", function (e) { e.preventDefault(); submit(false); });
+  var ag = $("[data-again]", dlg); if (ag) ag.addEventListener("click", function () { if ($("#f-ing", dlg).reportValidity()) submit(true); });
+}
+
+/* ---------- compra ---------- */
+function buyForm(ingId) {
+  if (!vals(S.ingredientes).length) { location.hash = "#ingredientes"; toast("Cadastre um ingrediente antes de registrar a compra."); return; }
+  openDlg("Registrar compra",
+    '<form class="form" id="f-buy"><label class="field">Ingrediente<select id="b-ing" required>' + ingOptions(ingId) + "</select></label>" +
+    '<div class="inline"><label class="field" style="flex:0 0 110px">Embalagens<input id="b-packs" inputmode="decimal" value="1"></label><label class="field">× quantidade<input id="b-q" inputmode="decimal" required placeholder="1"></label><label class="field unit">&nbsp;<select id="b-u" aria-label="Unidade"></select></label></div>' +
+    '<p class="hint">Ex.: 2 embalagens × 5 kg de farinha.</p>' +
+    '<label class="field big">Valor total pago (R$)<input id="b-v" inputmode="decimal" required placeholder="0,00"></label>' +
+    '<p class="muted small" id="b-prev" style="margin:-6px 0 0"></p>' +
+    '<div class="g2"><label class="field">Data<input type="date" id="b-d" value="' + today() + '"></label><label class="field">Onde comprou <small>(opcional)</small><input id="b-f"></label></div>' +
+    '<div class="actions"><button class="btn primary">Registrar compra</button><button class="btn" type="button" data-again>Registrar e lançar outra</button></div></form>');
+  var sel = $("#b-ing", dlg), us = $("#b-u", dlg);
+  function sync() { var o = sel.options[sel.selectedIndex]; var b = o && o.dataset.unit; us.innerHTML = b ? unitOptions(b, b === "un" ? "un" : (b === "g" ? "kg" : "L")) : ""; prev(); }
+  function prev() {
+    var g = ing(sel.value), q = parseNum($("#b-q", dlg).value) * (parseNum($("#b-packs", dlg).value) || 1), v = parseNum($("#b-v", dlg).value);
+    var p = $("#b-prev", dlg);
+    if (!g || !(q > 0) || isNaN(v)) { p.textContent = ""; return; }
+    var qb = toBase(q, us.value, g.unidade);
+    p.textContent = "Total: " + qty(qb, g.unidade) + " a " + unitPrice(v / qb, g.unidade) + (g.custoMedio > 0 ? " (custo médio atual " + unitPrice(g.custoMedio, g.unidade) + ")" : "");
+  }
+  sel.addEventListener("change", sync); dlg.querySelector("#f-buy").addEventListener("input", prev); sync();
+  async function submit(again) {
+    var g = ing(sel.value);
+    var q = parseNum($("#b-q", dlg).value), packs = parseNum($("#b-packs", dlg).value);
+    var d = { ingredienteId: sel.value, quantidade: g ? toBase(q * (packs > 0 ? packs : 1), us.value, g.unidade) : 0, valor: parseNum($("#b-v", dlg).value), data: $("#b-d", dlg).value || today(), fornecedor: $("#b-f", dlg).value.trim() };
+    await run(function () { return registerPurchase(d); }).then(function () {
+      toast("Compra de " + g.nome + " registrada e somada ao estoque.");
+      if (again) buyForm(); else closeDlg();
+    }, function () {});
+  }
+  $("#f-buy", dlg).addEventListener("submit", function (e) { e.preventDefault(); submit(false); });
+  $("[data-again]", dlg).addEventListener("click", function () { if ($("#f-buy", dlg).reportValidity()) submit(true); });
+}
+
+/* ---------- receita ---------- */
+function recForm(id) {
+  if (!vals(S.ingredientes).length) { location.hash = "#ingredientes"; toast("Cadastre os ingredientes antes de montar a receita."); return; }
+  var r = id ? S.receitas[id] : null;
+  var rows = r ? r.itens.map(function (it) { return { id: it.ingredienteId, q: inum(it.quantidade), u: ing(it.ingredienteId) ? ing(it.ingredienteId).unidade : "" }; }) : [{}, {}, {}];
+  function rowHtml(row) {
+    var g = row.id ? ing(row.id) : null;
+    return '<tr class="it"><td><select class="it-i" aria-label="Ingrediente">' + ingOptions(row.id, true) + '</select></td><td><input class="it-q" inputmode="decimal" placeholder="0" value="' + esc(row.q || "") + '" aria-label="Quantidade"></td><td><select class="it-u" aria-label="Unidade">' + (g ? unitOptions(g.unidade, row.u) : "") + '</select></td><td class="r muted it-c">—</td><td><button type="button" class="btn sm ghost-danger it-x" aria-label="Remover">✕</button></td></tr>';
+  }
+  openDlg(r ? "Editar receita" : "Nova receita",
+    '<form class="form" id="f-rec"><div class="g2"><label class="field">Nome da receita<input id="r-nome" required value="' + esc(r ? r.nome : "") + '" placeholder="Ex.: Bolo de cenoura"></label>' +
+    '<label class="field">Categoria<input id="r-cat" list="r-cats" value="' + esc(r ? r.categoria : "") + '" placeholder="Bolos, Docinhos, Tortas…"></label></div>' +
+    '<datalist id="r-cats"><option>Bolos</option><option>Docinhos</option><option>Tortas</option><option>Sobremesas</option><option>Salgados</option></datalist>' +
+    '<div class="g4"><label class="field">Rende<input id="r-rend" inputmode="decimal" required value="' + (r ? inum(r.rendimento) : "1") + '"></label>' +
+    '<label class="field">Unidade<input id="r-urend" value="' + esc(r ? r.unidadeRendimento : "unidades") + '" placeholder="unidades, fatias…"></label>' +
+    '<label class="field">Outros custos (R$)<input id="r-out" inputmode="decimal" value="' + (r ? inum(r.outrosCustos) : "0") + '"></label>' +
+    '<label class="field">Margem desejada (%)<input id="r-marg" inputmode="decimal" value="' + (r ? inum(r.margem) : "100") + '"></label></div>' +
+    '<p class="hint">“Outros custos” por receita: gás, energia, mão de obra ou embalagem que você não cadastrou como ingrediente.</p>' +
+    '<div><div class="card-head" style="margin-bottom:4px"><h3 style="font-size:1rem">Ingredientes (para 1 receita)</h3><span class="muted small" id="r-tot"></span></div>' +
+    '<div class="scroll-x"><table class="table items"><thead><tr><th>Ingrediente</th><th>Qtd.</th><th>Un.</th><th class="r">Custo</th><th></th></tr></thead><tbody id="r-items">' + rows.map(rowHtml).join("") + "</tbody></table></div>" +
+    '<button type="button" class="btn sm" id="r-add" style="margin-top:8px">+ Adicionar ingrediente</button></div>' +
+    '<label class="field">Modo de preparo / observações<textarea id="r-notas" rows="3">' + esc(r ? r.notas : "") + "</textarea></label>" +
+    '<div class="actions"><button class="btn primary">Salvar receita</button></div></form>', true);
+  var tb = $("#r-items", dlg);
+  function calc() {
+    var tot = 0;
+    $$(".it", tb).forEach(function (tr) {
+      var s = $(".it-i", tr), o = s.options[s.selectedIndex], q = parseNum($(".it-q", tr).value), c = $(".it-c", tr);
+      if (!o || !o.value || isNaN(q)) { c.textContent = "—"; return; }
+      var v = toBase(q, $(".it-u", tr).value, o.dataset.unit) * parseFloat(o.dataset.cost || 0);
+      tot += v; c.textContent = brl(v);
+    });
+    var out = parseNum($("#r-out", dlg).value) || 0;
+    $("#r-tot", dlg).textContent = "ingredientes " + brl(tot) + " · com outros custos " + brl(tot + out);
+  }
+  tb.addEventListener("change", function (e) {
+    if (e.target.classList.contains("it-i")) {
+      var o = e.target.options[e.target.selectedIndex], u = $(".it-u", e.target.closest("tr"));
+      u.innerHTML = o && o.dataset.unit ? unitOptions(o.dataset.unit, o.dataset.unit) : "";
+    }
+    calc();
+  });
+  tb.addEventListener("click", function (e) {
+    var x = e.target.closest(".it-x"); if (!x) return;
+    if ($$(".it", tb).length > 1) x.closest("tr").remove(); else { $(".it-i", tb).value = ""; $(".it-q", tb).value = ""; $(".it-u", tb).innerHTML = ""; }
+    calc();
+  });
+  $("#f-rec", dlg).addEventListener("input", calc);
+  $("#r-add", dlg).addEventListener("click", function () { tb.insertAdjacentHTML("beforeend", rowHtml({})); $(".it:last-child .it-i", tb).focus(); });
+  calc();
+  $("#f-rec", dlg).addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nome = $("#r-nome", dlg).value.trim();
+    var merged = {}, order = [];
+    $$(".it", tb).forEach(function (tr) {
+      var iid = $(".it-i", tr).value, q = parseNum($(".it-q", tr).value), g = ing(iid);
+      if (!g || !(q > 0)) return;
+      if (!merged[iid]) { merged[iid] = 0; order.push(iid); }
+      merged[iid] += toBase(q, $(".it-u", tr).value, g.unidade);
+    });
+    var doc = { nome: nome, categoria: $("#r-cat", dlg).value.trim(), rendimento: parseNum($("#r-rend", dlg).value) || 1,
+      unidadeRendimento: $("#r-urend", dlg).value.trim() || "unidades", outrosCustos: parseNum($("#r-out", dlg).value) || 0,
+      margem: isNaN(parseNum($("#r-marg", dlg).value)) ? 100 : parseNum($("#r-marg", dlg).value), notas: $("#r-notas", dlg).value.trim(),
+      itens: order.map(function (k) { return { ingredienteId: k, quantidade: merged[k] }; }) };
+    var rid = r ? r.id : newId("r");
+    run(async function () {
+      needWrite();
+      if (!nome) throw Fail("Dê um nome para a receita.");
+      if (vals(S.receitas).some(function (x) { return x.nome.toLowerCase() === nome.toLowerCase() && x.id !== rid; })) throw Fail("Você já tem uma receita com esse nome.");
+      if (!doc.itens.length) throw Fail("Adicione pelo menos um ingrediente com quantidade.");
+      if (doc.outrosCustos < 0 || doc.rendimento <= 0) throw Fail("Confira o rendimento e os outros custos.");
+      doc.criadoEm = r ? (r.criadoEm || Date.now()) : Date.now();
+      await ref("receitas", rid).set(doc);
+    }).then(function () { toast("Receita “" + nome + "” salva."); recView(rid); }, function () {});
+  });
+}
+function recView(id, batches) {
+  var r = S.receitas[id]; if (!r) { closeDlg(); return; }
+  var b = batches || 1, c = recipeCost(r, b), unitWord = (r.rendimento || 1) > 1 ? "unidade" : (r.unidadeRendimento || "unidade");
+  var sales = sortDate(vals(S.vendas).filter(function (v) { return v.receitaId === id; })).slice(0, 8);
+  openDlg(esc(r.nome) + (r.categoria ? ' <span class="tag">' + esc(r.categoria) + "</span>" : ""),
+    '<div class="head" style="align-items:center"><p class="muted" style="margin:0">Rende ' + num(r.rendimento) + " " + esc(r.unidadeRendimento) + " por receita</p>" +
+    '<div class="actions"><button class="btn primary sm" data-act="sale-new" data-id="' + id + '">Vender esta receita</button><button class="btn sm" data-act="rec-edit" data-id="' + id + '">Editar</button><button class="btn sm ghost-danger" data-act="rec-del" data-id="' + id + '">Excluir</button></div></div>' +
+    '<label class="check" style="font-weight:600">Calcular para <input id="rv-b" inputmode="decimal" value="' + inum(b) + '" style="width:80px"> receita(s) = ' + num(c.rend) + " " + esc(r.unidadeRendimento) + "</label>" +
+    (c.semPreco.length ? '<div class="note info"><span>Sem preço (entram com custo zero): ' + esc(c.semPreco.join(", ")) + ". Registre uma compra ou um preço de referência.</span></div>" : "") +
+    '<div class="stats">' + stat("Ingredientes", brl(c.material)) + stat("Outros custos", brl(c.outros)) + stat("Custo total", brl(c.total), brl(c.porUn) + " por " + esc(unitWord)) +
+    stat("Preço sugerido (+" + num(c.margem) + "%)", brl(c.sug), brl(c.sugUn) + " por " + esc(unitWord), "good") + "</div>" +
+    '<div class="scroll-x"><table class="table"><thead><tr><th>Ingrediente</th><th class="r">Quantidade</th><th class="r">Preço médio</th><th class="r">Custo</th><th style="min-width:80px">Peso</th><th class="r">Estoque</th></tr></thead><tbody>' +
+    c.items.map(function (i) { var short = i.estoque < i.q; return "<tr><td>" + esc(i.nome) + '</td><td class="r">' + qty(i.q, i.unidade) + '</td><td class="r muted">' + unitPrice(i.uc, i.unidade) + '</td><td class="r">' + brl(i.custo) + '</td><td><span class="bar"><i style="width:' + i.share.toFixed(1) + '%"></i></span></td><td class="r ' + (short ? "neg" : "") + '">' + qty(i.estoque, i.unidade) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+    (r.notas ? '<div><h3 style="font-size:1rem;margin-bottom:4px">Modo de preparo</h3><p style="margin:0;white-space:pre-wrap">' + esc(r.notas) + "</p></div>" : "") +
+    (sales.length ? '<div><h3 style="font-size:1rem;margin-bottom:4px">Últimas vendas</h3><div class="scroll-x"><table class="table"><tbody>' + sales.map(function (v) { var pr = profit(v); return "<tr><td>" + dateBR(v.data) + "</td><td>" + (esc(v.cliente) || "—") + '</td><td class="r">' + brl(v.valorCobrado) + '</td><td class="r ' + cls(pr) + '">' + brl(pr) + "</td></tr>"; }).join("") + "</tbody></table></div></div>" : ""), true);
+  var inp = $("#rv-b", dlg);
+  inp.addEventListener("change", function () { var n = parseNum(inp.value); recView(id, n > 0 ? n : 1); });
+}
+
+/* ---------- venda ---------- */
+function saleForm(recId) {
+  var recs = byName(vals(S.receitas));
+  if (!recs.length) { location.hash = "#receitas"; toast("Cadastre uma receita antes de registrar vendas."); return; }
+  openDlg("Registrar venda",
+    '<form class="form" id="f-sale"><label class="field">O que foi vendido?<select id="s-r" required><option value="">Escolha a receita…</option>' + recs.map(function (r) { return '<option value="' + r.id + '"' + (r.id === recId ? " selected" : "") + ">" + esc(r.nome) + " (rende " + num(r.rendimento) + " " + esc(r.unidadeRendimento) + ")</option>"; }).join("") + "</select></label>" +
+    '<div class="g2"><label class="field">Quantas receitas você fez?<input id="s-b" inputmode="decimal" value="1" required><small id="s-yield"></small></label><label class="field">Data<input type="date" id="s-d" value="' + today() + '"></label></div>' +
+    '<p class="hint">Ex.: 100 brigadeiros de uma receita que rende 25 = 4 receitas. Meia receita = 0,5.</p>' +
+    '<label class="field">Cliente <small>(opcional)</small><input id="s-c"></label>' +
+    '<div class="g2"><label class="field big">Valor que você cobrou (R$)<input id="s-v" inputmode="decimal" required placeholder="0,00"></label><label class="field">Outros custos (R$)<input id="s-o" inputmode="decimal" placeholder="da receita"><small>embalagem, gás, entrega…</small></label></div>' +
+    '<div class="profit" id="s-box" hidden><dl class="kv"><dt>Custo dos ingredientes</dt><dd id="s-mat"></dd><dt>Outros custos</dt><dd id="s-out"></dd><dt>Custo total</dt><dd id="s-tot"></dd><dt>Preço sugerido</dt><dd id="s-sug"></dd><dt class="total res" id="s-lbl">Lucro</dt><dd class="total res" id="s-pr"></dd></dl><p class="warn small" id="s-stock" style="margin:10px 0 0" hidden></p></div>' +
+    '<label class="check"><input type="checkbox" id="s-baixa" checked> Dar baixa dos ingredientes no estoque</label>' +
+    '<label class="field">Observações<textarea id="s-obs" rows="2"></textarea></label>' +
+    '<button class="btn primary block">Registrar venda</button></form>');
+  var f = $("#f-sale", dlg);
+  function upd() {
+    var r = S.receitas[$("#s-r", dlg).value], b = parseNum($("#s-b", dlg).value), box = $("#s-box", dlg);
+    if (!r || !(b > 0)) { box.hidden = true; $("#s-yield", dlg).textContent = ""; return; }
+    var c = recipeCost(r, b), o = parseNum($("#s-o", dlg).value), other = isNaN(o) ? c.outros : o, tot = c.material + other, v = parseNum($("#s-v", dlg).value);
+    box.hidden = false;
+    $("#s-yield", dlg).textContent = "= " + num(c.rend) + " " + r.unidadeRendimento;
+    $("#s-o", dlg).placeholder = num(c.outros) + " (da receita)";
+    $("#s-mat", dlg).textContent = brl(c.material); $("#s-out", dlg).textContent = brl(other); $("#s-tot", dlg).textContent = brl(tot); $("#s-sug", dlg).textContent = brl(c.sug);
+    var pr = v - tot, lbl = $("#s-lbl", dlg), out = $("#s-pr", dlg);
+    if (isNaN(v)) { lbl.textContent = "Lucro"; out.textContent = "informe o valor"; out.className = "total res"; lbl.className = "total res"; }
+    else { lbl.textContent = pr >= 0 ? "Lucro" : "Prejuízo"; out.textContent = brl(Math.abs(pr)) + (v > 0 ? " (" + num(pr / v * 100, 1) + "%)" : ""); out.className = lbl.className = "total res " + (pr >= 0 ? "pos" : "neg"); }
+    var miss = c.items.filter(function (i) { return i.ok && i.q > Math.max(i.estoque, 0); }).map(function (i) { return i.nome; });
+    var st = $("#s-stock", dlg);
+    st.hidden = !(miss.length && $("#s-baixa", dlg).checked);
+    st.textContent = "Estoque insuficiente de: " + miss.join(", ") + ". O estoque vai ficar negativo.";
+  }
+  f.addEventListener("input", upd); f.addEventListener("change", upd); upd();
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = { receitaId: $("#s-r", dlg).value, receitas: parseNum($("#s-b", dlg).value), data: $("#s-d", dlg).value || today(), cliente: $("#s-c", dlg).value.trim(),
+      valorCobrado: parseNum($("#s-v", dlg).value), outrosCustos: parseNum($("#s-o", dlg).value), baixar: $("#s-baixa", dlg).checked, obs: $("#s-obs", dlg).value.trim() };
+    if (d.outrosCustos < 0) { toast("Outros custos não podem ser negativos.", "error"); return; }
+    run(function () { return registerSale(d); }).then(function (v) {
+      var pr = profit(v);
+      toast(pr >= 0 ? "Venda registrada. Lucro de " + brl(pr) + "." : "Venda registrada com prejuízo de " + brl(-pr) + ".", pr >= 0 ? "" : "error");
+      saleView(v.id, v);
+    }, function () {});
+  });
+}
+function saleView(id, fallback) {
+  var v = S.vendas[id] || fallback; if (!v) { closeDlg(); return; }
+  var pr = profit(v);
+  openDlg(esc(v.receitaNome),
+    '<p class="muted" style="margin:0">' + dateBR(v.data) + (v.cliente ? " · " + esc(v.cliente) : "") + " · " + num(v.receitas) + " receita(s)" + (v.exemplo ? ' · <span class="tag ex">exemplo</span>' : "") + "</p>" +
+    '<div class="verdict ' + (pr >= 0 ? "ok" : "bad") + '">' + (pr >= 0 ? "Você teve <b>lucro de " + brl(pr) + "</b> nesta venda" : "Esta venda deu <b>prejuízo de " + brl(-pr) + "</b>") + (v.valorCobrado ? " <small>(margem " + pct(pr / v.valorCobrado * 100) + ")</small>" : "") + "</div>" +
+    '<dl class="kv" style="font-size:1.05rem"><dt>Valor cobrado</dt><dd>' + brl(v.valorCobrado) + "</dd><dt>− Ingredientes usados</dt><dd>" + brl(v.custoMaterial) + "</dd><dt>− Outros custos</dt><dd>" + brl(v.outrosCustos) +
+    '</dd><dt class="total">= Lucro</dt><dd class="total ' + cls(pr) + '">' + brl(pr) + "</dd></dl>" +
+    '<details><summary style="cursor:pointer;color:var(--accent-strong);font-weight:600">Corrigir valor cobrado ou outros custos</summary><form class="inline" id="f-fix" style="margin-top:10px;flex-wrap:wrap"><label class="field">Cobrado (R$)<input id="x-v" inputmode="decimal" value="' + inum(v.valorCobrado) + '"></label><label class="field">Outros custos (R$)<input id="x-o" inputmode="decimal" value="' + inum(v.outrosCustos) + '"></label><button class="btn primary">Salvar</button></form></details>' +
+    '<div><h3 style="font-size:1rem;margin-bottom:4px">Material consumido</h3>' + (v.baixouEstoque ? "" : '<p class="muted small" style="margin:0">Esta venda não deu baixa no estoque.</p>') +
+    '<div class="scroll-x"><table class="table"><tbody>' + (v.itens || []).map(function (i) { return "<tr><td>" + esc(i.nome) + '</td><td class="r">' + qty(i.quantidade, i.unidade) + '</td><td class="r">' + brl(i.custo) + "</td></tr>"; }).join("") + "</tbody></table></div></div>" +
+    (v.obs ? '<p style="margin:0;white-space:pre-wrap"><b>Observações:</b> ' + esc(v.obs) + "</p>" : "") +
+    '<div class="actions" style="justify-content:flex-end"><button class="btn ghost-danger" data-act="sale-del" data-id="' + v.id + '">Excluir venda</button></div>');
+  $("#f-fix", dlg).addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nv = parseNum($("#x-v", dlg).value), no = parseNum($("#x-o", dlg).value);
+    run(async function () { needWrite(); if (!(nv >= 0) || !(no >= 0)) throw Fail("Informe valores válidos."); await ref("vendas", v.id).update({ valorCobrado: nv, outrosCustos: no }); })
+      .then(function () { toast("Valores atualizados."); saleView(v.id, Object.assign({}, v, { valorCobrado: nv, outrosCustos: no })); }, function () {});
+  });
+}
+
+/* ---------- caixa ---------- */
+function cashForm() {
+  openDlg("Lançar no caixa",
+    '<form class="form" id="f-cash"><div class="seg"><label><input type="radio" name="k" value="saida" checked> Saída (despesa)</label><label><input type="radio" name="k" value="entrada"> Entrada</label></div>' +
+    '<label class="field">Descrição<input id="k-desc" required placeholder="Ex.: Botijão de gás"></label>' +
+    '<div class="g2"><label class="field">Valor (R$)<input id="k-v" inputmode="decimal" required></label><label class="field">Data<input type="date" id="k-d" value="' + today() + '"></label></div>' +
+    '<label class="field">Categoria<select id="k-cat"></select></label><p class="hint">Compras de ingredientes e vendas entram no caixa sozinhas. Aqui vão as outras despesas e entradas.</p>' +
+    '<button class="btn primary block">Lançar</button></form>');
+  var f = $("#f-cash", dlg);
+  function cats() { var k = $("input[name=k]:checked", dlg).value; $("#k-cat", dlg).innerHTML = (k === "entrada" ? CAT_IN : CAT_OUT).map(function (c) { return "<option>" + c + "</option>"; }).join(""); }
+  $$("input[name=k]", dlg).forEach(function (r) { r.addEventListener("change", cats); }); cats();
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = { tipo: $("input[name=k]:checked", dlg).value, descricao: $("#k-desc", dlg).value.trim(), valor: parseNum($("#k-v", dlg).value), data: $("#k-d", dlg).value || today(), categoria: $("#k-cat", dlg).value, criadoEm: Date.now() };
+    run(async function () { needWrite(); if (!d.descricao) throw Fail("Descreva o lançamento."); if (!(d.valor > 0)) throw Fail("Informe o valor."); await ref("caixa", newId("k")).set(d); })
+      .then(function () { toast("Lançamento registrado."); closeDlg(); }, function () {});
+  });
+}
+
+/* ---------- CSV ---------- */
+function csv(rows) { return "﻿" + rows.map(function (r) { return r.map(function (c) { c = String(c === null || c === undefined ? "" : c); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(";"); }).join("\r\n"); }
+function n2(v) { return (v || 0).toFixed(2).replace(".", ","); }
+function saveCsv(name, rows) {
+  if (!S.downloads) return;
+  S.downloads.save({ filename: name, data: csv(rows) }).then(function () { toast("Planilha salva."); }, function (e) { if (!e || e.code !== "declined") toast("Não foi possível baixar a planilha agora.", "error"); });
+}
+
+/* ============================ eventos ============================ */
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-act]"); if (!el) return;
+  var a = el.dataset.act, id = el.dataset.id;
+  if (el.tagName === "A" && a !== "show-losses") return;
+  if (a === "close") return closeDlg();
+  if (a === "period") {
+    var p = el.dataset.p, n = new Date();
+    if (p === "m0") S.period = monthRange(0);
+    else if (p === "m-1") S.period = monthRange(-1);
+    else if (p === "d7") S.period = [iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6)), iso(n)];
+    else S.period = [n.getFullYear() + "-01-01", n.getFullYear() + "-12-31"];
+    return render();
+  }
+  if (a === "show-losses") { S.onlyLoss = true; return; }
+  if (a === "sale-new") return saleForm(id);
+  if (a === "sale-view") return saleView(id);
+  if (a === "buy-new") return buyForm(id);
+  if (a === "ing-new") return ingForm();
+  if (a === "ing-edit") return ingForm(id);
+  if (a === "rec-new") return recForm();
+  if (a === "rec-view") return recView(id);
+  if (a === "rec-edit") return recForm(id);
+  if (a === "cash-new") return cashForm();
+  if (a === "plan-add") { S.plan.push({ r: "", q: "1" }); return render(); }
+  if (a === "plan-del") { S.plan.splice(+el.dataset.i, 1); if (!S.plan.length) S.plan.push({ r: "", q: "1" }); return render(); }
+  if (a === "plan-run") { S.planRun = true; return render(); }
+  if (a === "csv-sales") {
+    return saveCsv("vendas_" + S.period[0] + "_" + S.period[1] + ".csv", [["Data", "Produto", "Cliente", "Receitas feitas", "Valor cobrado (R$)", "Custo material (R$)", "Outros custos (R$)", "Lucro (R$)"]]
+      .concat(salesIn(S.period).reverse().map(function (v) { return [dateBR(v.data), v.receitaNome, v.cliente, num(v.receitas), n2(v.valorCobrado), n2(v.custoMaterial), n2(v.outrosCustos), n2(profit(v))]; })));
+  }
+  if (a === "csv-cons") {
+    return saveCsv("consumo_" + S.period[0] + "_" + S.period[1] + ".csv", [["Material", "Quantidade usada", "Custo do usado (R$)", "Comprado no período", "Gasto em compras (R$)"]]
+      .concat(consumption(S.period).map(function (m) { return [m.nome, qty(m.q, m.unidade), n2(m.custo), qty(m.bq, m.unidade), n2(m.bv)]; })));
+  }
+  if (a === "ing-del") {
+    var g = ing(id), used = usedIn(id);
+    if (used.length) return toast("“" + g.nome + "” está em " + used.length + " receita(s). Tire-o das receitas antes de excluir.", "error");
+    return ask("Excluir o ingrediente “" + esc(g.nome) + "”? O histórico de compras e vendas continua.", "Excluir").then(function (ok) {
+      if (ok) run(async function () { needWrite(); await ref("ingredientes", id).delete(); }).then(function () { closeDlg(); toast("Ingrediente excluído."); }, function () {});
+    });
+  }
+  if (a === "rec-del") {
+    var r = S.receitas[id];
+    return ask("Excluir a receita “" + esc(r.nome) + "”? As vendas antigas continuam no histórico.", "Excluir").then(function (ok) {
+      if (ok) run(async function () { needWrite(); await ref("receitas", id).delete(); }).then(function () { closeDlg(); toast("Receita excluída."); }, function () {});
+    });
+  }
+  if (a === "sale-del") {
+    var v = S.vendas[id];
+    return ask("Excluir esta venda?" + (v && v.baixouEstoque ? " O material volta para o estoque." : ""), "Excluir").then(function (ok) {
+      if (ok && v) run(function () { return deleteSale(v); }).then(function () { closeDlg(); toast("Venda excluída."); }, function () {});
+    });
+  }
+  if (a === "buy-del") {
+    var c = S.compras[id];
+    return ask("Excluir a compra de " + esc(c.ingredienteNome) + "? A quantidade sai do estoque.", "Excluir").then(function (ok) {
+      if (ok) run(function () { return deletePurchase(c); }).then(function () { toast("Compra excluída."); }, function () {});
+    });
+  }
+  if (a === "cash-del") {
+    return ask("Excluir este lançamento do caixa?", "Excluir").then(function (ok) {
+      if (ok) run(async function () { needWrite(); await ref("caixa", id).delete(); }).then(function () { toast("Lançamento excluído."); }, function () {});
+    });
+  }
+  if (a === "clear-examples") {
+    return ask("Apagar todos os dados marcados como exemplo? O que você mesma cadastrou fica.", "Apagar exemplos").then(function (ok) {
+      if (!ok) return;
+      run(async function () {
+        needWrite();
+        for (var i = 0; i < COLS.length; i++) {
+          var docs = vals(S[COLS[i]]).filter(function (d) { return d.exemplo; });
+          for (var j = 0; j < docs.length; j++) await ref(COLS[i], docs[j].id).delete();
+        }
+      }).then(function () { toast("Exemplos apagados. Agora é com você!"); location.hash = "#ingredientes"; }, function () {});
+    });
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  var el = e.target;
+  if (el.matches && el.matches("[data-act][tabindex]")) { e.preventDefault(); el.click(); }
+});
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (t.id === "p-ini" || t.id === "p-fim") {
+    var a = $("#p-ini").value || S.period[0], b = $("#p-fim").value || S.period[1];
+    S.period = a <= b ? [a, b] : [b, a]; render();
+  } else if (t.id === "only-loss") { S.onlyLoss = t.checked; render(); }
+  else if (t.dataset.planR !== undefined) { S.plan[+t.dataset.planR].r = t.value; }
+});
+document.addEventListener("input", function (e) {
+  var t = e.target;
+  if (t.id === "ing-q") {
+    S.q = t.value; var pos = t.selectionStart; render();
+    var n = $("#ing-q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} }
+  } else if (t.dataset && t.dataset.planQ !== undefined) { S.plan[+t.dataset.planQ].q = t.value; }
+});
+
+boot();
+})();
+</script>
