@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Cadastro{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="auth-hero">🎂</div>
+<h1 class="center">Criar sua conta</h1>
+<p class="muted center">Você será a responsável pelo caixa da sua doceria.</p>
+<form method="post" class="card form">
+  {{ csrf() }}
+  <label>Seu nome <input name="name" value="{{ form.get('name', '') }}" required></label>
+  <label>Nome da doceria <small>(opcional)</small>
+    <input name="business_name" value="{{ form.get('business_name', '') }}" placeholder="Ex.: Doces da Maria"></label>
+  <label>E-mail <input type="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email"></label>
+  <div class="grid-2">
+    <label>Senha <input type="password" name="password" required minlength="6" autocomplete="new-password"></label>
+    <label>Confirmar senha <input type="password" name="confirm" required minlength="6" autocomplete="new-password"></label>
+  </div>
+  <button class="btn btn-primary btn-block">Criar conta</button>
+</form>
+<p class="center">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_macros.html" import money_class %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Olá, {{ g.user.name.split(' ')[0] }}!</h1>
+    <p class="muted">Resumo de {{ start|date_br }} a {{ end|date_br }} (mês atual)</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('vendas.create') }}">+ Registrar venda</a>
+    <a class="btn" href="{{ url_for('compras.index') }}">+ Registrar compra</a>
+  </div>
+</div>
+
+{% if counts.ingredients == 0 or counts.recipes == 0 %}
+<div class="card steps">
+  <h2>Primeiros passos</h2>
+  <ol>
+    <li class="{{ 'done' if counts.ingredients }}"><a href="{{ url_for('ingredientes.create') }}">Cadastre seus ingredientes e materiais</a> (farinha, ovos, caixinhas...) com o preço que você paga.</li>
+    <li class="{{ 'done' if counts.recipes }}"><a href="{{ url_for('receitas.create') }}">Cadastre suas receitas</a> — o sistema calcula o custo de cada uma.</li>
+    <li class="{{ 'done' if counts.sales }}"><a href="{{ url_for('vendas.create') }}">Registre cada venda</a> com o valor cobrado para ver se teve lucro.</li>
+  </ol>
+</div>
+{% endif %}
+
+<section class="stats">
+  <div class="stat">
+    <span class="label">Faturamento</span>
+    <strong>{{ s.revenue|brl }}</strong>
+    <small>{{ s.sales_count }} venda(s)</small>
+  </div>
+  <div class="stat">
+    <span class="label">Custo dos materiais usados</span>
+    <strong>{{ (s.material_cost + s.other_costs)|brl }}</strong>
+    <small>ingredientes {{ s.material_cost|brl }} · outros {{ s.other_costs|brl }}</small>
+  </div>
+  <div class="stat highlight {{ money_class(s.profit) }}">
+    <span class="label">Lucro das vendas</span>
+    <strong>{{ s.profit|brl }}</strong>
+    <small>margem {{ s.margin|pct }}{% if s.loss_count %} · <b class="neg">{{ s.loss_count }} com prejuízo</b>{% endif %}</small>
+  </div>
+  <div class="stat">
+    <span class="label">Saldo do caixa</span>
+    <strong class="{{ money_class(s.cash_balance) }}">{{ s.cash_balance|brl }}</strong>
+    <small>entrou {{ s.cash_in|brl }} · saiu {{ s.cash_out|brl }}</small>
+  </div>
+</section>
+
+<div class="grid-2 gap">
+  <section class="card table-wrap">
+    <div class="card-head"><h2>Últimas vendas</h2><a href="{{ url_for('vendas.index') }}">ver todas</a></div>
+    {% if recent_sales %}
+    <table class="table">
+      <thead><tr><th>Data</th><th>Produto</th><th class="r">Cobrado</th><th class="r">Lucro</th></tr></thead>
+      <tbody>
+      {% for v in recent_sales %}{% set p = profit_of(v) %}
+        <tr>
+          <td>{{ v.date|date_br }}</td>
+          <td><a href="{{ url_for('vendas.detail', id=v.id) }}">{{ v.recipe_name }}</a>{% if v.customer %}<br><small class="muted">{{ v.customer }}</small>{% endif %}</td>
+          <td class="r">{{ v.price_charged|brl }}</td>
+          <td class="r {{ money_class(p) }}">{{ p|brl }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Nenhuma venda registrada ainda.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Estoque baixo</h2><a href="{{ url_for('ingredientes.index') }}">estoque</a></div>
+    {% if low %}
+    <ul class="list">
+      {% for i in low %}
+      <li><span>{{ i.name }}</span><span class="{{ 'neg' if i.stock <= 0 else 'warn' }}">{{ i.stock|qty(i.unit) }} <small class="muted">/ mín. {{ i.min_stock|qty(i.unit) }}</small></span></li>
+      {% endfor %}
+    </ul>
+    <a class="btn btn-small" href="{{ url_for('compras.index') }}">Registrar compra</a>
+    {% else %}<p class="muted">Tudo certo com o estoque. 👍</p>{% endif %}
+    <p class="muted small">Valor parado em estoque: <b>{{ stock_value|brl }}</b></p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Materiais mais gastos no mês</h2><a href="{{ url_for('relatorios.index') }}">relatório completo</a></div>
+  {% if top_materials %}
+    {% set maxc = top_materials[0].cost or 1 %}
+    {% for m in top_materials %}
+    <div class="bar-row">
+      <span class="bar-label">{{ m.name }} <small class="muted">{{ m.quantity|qty(m.unit) }}</small></span>
+      <span class="bar"><span style="width: {{ (m.cost / maxc * 100)|round(1) }}%"></span></span>
+      <span class="bar-value">{{ m.cost|brl }}</span>
+    </div>
+    {% endfor %}
+  {% else %}<p class="muted">Quando você registrar vendas, o consumo de material aparece aqui.</p>{% endif %}
+</section>
+{% endblock %}

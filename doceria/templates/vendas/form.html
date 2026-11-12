@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Registrar venda{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('vendas.index') }}">← Vendas</a></p>
+<h1>Registrar venda / encomenda</h1>
+
+{% if not recipes %}
+<div class="card empty">
+  <p>Cadastre uma receita antes de registrar vendas.</p>
+  <a class="btn btn-primary" href="{{ url_for('receitas.create') }}">+ Nova receita</a>
+</div>
+{% else %}
+{% set sel = (form.get('recipe_id')|int) if form.get('recipe_id') else selected %}
+<form method="post" class="card form" id="sale-form" data-cost-url="{{ url_for('receitas.cost_json', id=0) }}">
+  {{ csrf() }}
+  <label>O que foi vendido?
+    <select name="recipe_id" required>
+      <option value="">Escolha a receita…</option>
+      {% for r in recipes %}<option value="{{ r.id }}" {{ 'selected' if r.id == sel }}>{{ r.name }} (rende {{ r.yield_qty|num }} {{ r.yield_unit }})</option>{% endfor %}
+    </select>
+  </label>
+  <div class="grid-2">
+    <label>Quantas receitas você fez? <input name="batches" inputmode="decimal" value="{{ form.get('batches', '1') }}" required>
+      <small class="muted" id="yield-info"></small></label>
+    <label>Data <input type="date" name="date" value="{{ form.get('date') or '' }}" data-today></label>
+  </div>
+  <p class="hint">Ex.: 100 brigadeiros de uma receita que rende 25 = 4 receitas. Meia receita = 0,5.</p>
+  <label>Cliente <small>(opcional)</small> <input name="customer" value="{{ form.get('customer', '') }}"></label>
+
+  <div class="grid-2">
+    <label class="big">Valor que você cobrou (R$) <input name="price_charged" inputmode="decimal" value="{{ form.get('price_charged', '') }}" required placeholder="0,00"></label>
+    <label>Outros custos (R$) <input name="other_costs" inputmode="decimal" value="{{ form.get('other_costs', '') }}" placeholder="automático">
+      <small class="muted">embalagem, gás, entrega… (padrão vem da receita)</small></label>
+  </div>
+
+  <div class="profit-box" id="profit-box" hidden>
+    <div><span>Custo dos ingredientes</span><b id="pb-material">—</b></div>
+    <div><span>Outros custos</span><b id="pb-other">—</b></div>
+    <div><span>Custo total</span><b id="pb-total">—</b></div>
+    <div><span>Preço sugerido</span><b id="pb-suggested">—</b></div>
+    <div class="pb-result"><span id="pb-label">Lucro</span><b id="pb-profit">—</b></div>
+    <p class="warn small" id="pb-stock" hidden></p>
+  </div>
+
+  <label class="check"><input type="checkbox" name="deduct_stock" value="1" {{ 'checked' if not form or form.get('deduct_stock') }}> Dar baixa dos ingredientes no estoque</label>
+  <label>Observações <textarea name="notes" rows="2">{{ form.get('notes', '') }}</textarea></label>
+  <button class="btn btn-primary btn-block">Registrar venda</button>
+</form>
+{% endif %}
+{% endblock %}

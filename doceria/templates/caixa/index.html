@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, delete_button, money_class, period_filter %}
+{% block title %}Caixa{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Caixa</h1>
+    <p class="muted">Dinheiro que realmente entrou (vendas) e saiu (compras de material e despesas).</p>
+  </div>
+</div>
+
+{{ period_filter('caixa.index', start, end) }}
+
+<section class="stats">
+  <div class="stat"><span class="label">Entradas</span><strong class="pos">{{ s.cash_in|brl }}</strong><small>vendas {{ s.revenue|brl }} · avulsas {{ s.manual_in|brl }}</small></div>
+  <div class="stat"><span class="label">Saídas</span><strong class="neg">{{ s.cash_out|brl }}</strong><small>compras {{ s.purchases|brl }} · despesas {{ s.manual_out|brl }}</small></div>
+  <div class="stat highlight {{ money_class(s.cash_balance) }}"><span class="label">Saldo do período</span><strong>{{ s.cash_balance|brl }}</strong></div>
+  <div class="stat"><span class="label">Resultado (lucro das vendas − despesas)</span><strong class="{{ money_class(s.net_result) }}">{{ s.net_result|brl }}</strong><small>não conta material que ainda está no estoque</small></div>
+</section>
+
+<div class="grid-side">
+  <section class="card">
+    <h2>Novo lançamento</h2>
+    <form method="post" class="form">
+      {{ csrf() }}
+      <div class="segmented">
+        <label><input type="radio" name="kind" value="saida" {{ 'checked' if form.get('kind', 'saida') == 'saida' }} data-kind> Saída (despesa)</label>
+        <label><input type="radio" name="kind" value="entrada" {{ 'checked' if form.get('kind') == 'entrada' }} data-kind> Entrada</label>
+      </div>
+      <label>Descrição <input name="description" value="{{ form.get('description', '') }}" required placeholder="Ex.: Botijão de gás"></label>
+      <div class="grid-2">
+        <label>Valor (R$) <input name="amount" inputmode="decimal" value="{{ form.get('amount', '') }}" required></label>
+        <label>Data <input type="date" name="date" value="{{ form.get('date') or '' }}" data-today></label>
+      </div>
+      <label>Categoria
+        <select name="category" data-cat-out>{% for c in categories_out %}<option>{{ c }}</option>{% endfor %}</select>
+        <select name="category" data-cat-in disabled hidden>{% for c in categories_in %}<option>{{ c }}</option>{% endfor %}</select>
+      </label>
+      <button class="btn btn-primary btn-block">Lançar</button>
+    </form>
+    <p class="hint">Compras de ingredientes são lançadas em <a href="{{ url_for('compras.index') }}">Compras</a> e vendas em <a href="{{ url_for('vendas.create') }}">Vendas</a> — elas entram aqui automaticamente.</p>
+
+    {% if by_category %}
+    <h2>Saídas por categoria</h2>
+    {% set maxc = by_category[0][1] or 1 %}
+    {% for cat, total in by_category %}
+    <div class="bar-row">
+      <span class="bar-label">{{ cat }}</span>
+      <span class="bar warm"><span style="width: {{ (total / maxc * 100)|round(1) }}%"></span></span>
+      <span class="bar-value">{{ total|brl }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  <section class="card table-wrap">
+    <h2>Extrato</h2>
+    {% if movements %}
+    <table class="table">
+      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead>
+      <tbody>
+      {% for m in movements %}
+        <tr>
+          <td>{{ m.date|date_br }}</td>
+          <td>
+            {% if m.origin == 'venda' %}<a href="{{ url_for('vendas.detail', id=m.id) }}">{{ m.description }}</a>
+            {% else %}{{ m.description }}{% endif %}
+          </td>
+          <td><span class="tag {{ 'tag-in' if m.kind == 'entrada' else 'tag-out' }}">{{ m.category }}</span></td>
+          <td class="r {{ 'pos' if m.kind == 'entrada' else 'neg' }}">{{ '+' if m.kind == 'entrada' else '−' }} {{ m.amount|brl }}</td>
+          <td class="r">{% if m.origin == 'avulso' %}{{ delete_button(url_for('caixa.delete', id=m.id), '×', 'Excluir este lançamento?') }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Nenhuma movimentação neste período.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

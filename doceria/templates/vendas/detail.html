@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, delete_button, money_class %}
+{% block title %}Venda — {{ sale.recipe_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('vendas.index') }}">← Vendas</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ sale.recipe_name }}</h1>
+    <p class="muted">{{ sale.date|date_br }}{% if sale.customer %} · {{ sale.customer }}{% endif %} · {{ sale.batches|num }} receita(s)</p>
+  </div>
+  {{ delete_button(url_for('vendas.delete', id=sale.id), 'Excluir venda', 'Excluir esta venda? O material volta para o estoque.') }}
+</div>
+
+<div class="verdict {{ 'verdict-ok' if profit >= 0 else 'verdict-bad' }}">
+  {% if profit >= 0 %}✅ Você teve <b>lucro de {{ profit|brl }}</b> nesta venda
+  {% else %}❌ Esta venda deu <b>prejuízo de {{ (-profit)|brl }}</b>{% endif %}
+  {% if sale.price_charged %}<small>(margem {{ (profit / sale.price_charged * 100)|pct }})</small>{% endif %}
+</div>
+
+<section class="card">
+  <dl class="kv big">
+    <dt>Valor cobrado</dt><dd>{{ sale.price_charged|brl }}</dd>
+    <dt>− Ingredientes usados</dt><dd>{{ sale.material_cost|brl }}</dd>
+    <dt>− Outros custos</dt><dd>{{ sale.other_costs|brl }}</dd>
+    <dt><b>= Lucro</b></dt><dd class="{{ money_class(profit) }}"><b>{{ profit|brl }}</b></dd>
+  </dl>
+  <details>
+    <summary>Corrigir valor cobrado / outros custos</summary>
+    <form method="post" action="{{ url_for('vendas.update_price', id=sale.id) }}" class="form row-inline">
+      {{ csrf() }}
+      <label>Cobrado (R$) <input name="price_charged" inputmode="decimal" value="{{ sale.price_charged|inum }}"></label>
+      <label>Outros custos (R$) <input name="other_costs" inputmode="decimal" value="{{ sale.other_costs|inum }}"></label>
+      <button class="btn btn-small btn-primary">Salvar</button>
+    </form>
+  </details>
+</section>
+
+<section class="card table-wrap">
+  <h2>Material consumido</h2>
+  {% if not sale.stock_deducted %}<p class="muted small">Esta venda não deu baixa no estoque.</p>{% endif %}
+  <table class="table">
+    <thead><tr><th>Material</th><th class="r">Quantidade</th><th class="r">Custo</th></tr></thead>
+    <tbody>
+    {% for it in items %}<tr><td>{{ it.ingredient_name }}</td><td class="r">{{ it.quantity|qty(it.unit) }}</td><td class="r">{{ it.cost|brl }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% if sale.notes %}<section class="card"><h2>Observações</h2><p class="pre">{{ sale.notes }}</p></section>{% endif %}
+{% endblock %}

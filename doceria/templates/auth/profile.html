@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Meus dados{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Meus dados</h1>
+<form method="post" class="card form">
+  {{ csrf() }}
+  <label>Nome <input name="name" value="{{ g.user.name }}" required></label>
+  <label>Nome da doceria <input name="business_name" value="{{ g.user.business_name or '' }}"></label>
+  <label>E-mail <input value="{{ g.user.email }}" disabled></label>
+  <label>Nova senha <small>(deixe em branco para manter)</small>
+    <input type="password" name="new_password" minlength="6" autocomplete="new-password"></label>
+  <button class="btn btn-primary">Salvar</button>
+</form>
+{% endblock %}

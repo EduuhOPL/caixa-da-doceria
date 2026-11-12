@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}{{ 'Editar' if ing else 'Novo' }} ingrediente{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('ingredientes.index') }}">← Ingredientes</a></p>
+<h1>{{ ing.name if ing else 'Novo ingrediente' }}</h1>
+
+{% set base = ing.unit if ing else (form.get('unit') or 'g') %}
+<form method="post" class="card form" data-unit-form>
+  {{ csrf() }}
+  <label>Nome <input name="name" value="{{ form.get('name', ing.name if ing else '') }}" required placeholder="Ex.: Leite condensado"></label>
+
+  {% if not ing %}
+  <label>Como você mede este item?
+    <select name="unit" data-base-unit required>
+      {% for k, label in base_units.items() %}<option value="{{ k }}" {{ 'selected' if k == base }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <p class="hint">Gramas para farinha, açúcar, chocolate… · Mililitros para leite, óleo… · Unidades para ovos, caixas, forminhas…</p>
+  {% else %}
+  <p class="muted">Medido em <b>{{ base_units[ing.unit] }}</b> · custo médio atual <b>{{ ing.avg_cost|unit_price(ing.unit) }}</b> · estoque <b>{{ ing.stock|qty(ing.unit) }}</b></p>
+  {% endif %}
+
+  <fieldset>
+    <legend>Preço de referência {% if ing %}<small>(preencha só se quiser corrigir o custo)</small>{% endif %}</legend>
+    <div class="row-inline">
+      <label>Paguei R$ <input name="ref_price" inputmode="decimal" value="{{ form.get('ref_price', '') }}" placeholder="7,50"></label>
+      <label>por <input name="ref_qty" inputmode="decimal" value="{{ form.get('ref_qty', '') }}" placeholder="395"></label>
+      <label>&nbsp;<select name="ref_unit" data-unit-choices>{% for u in units_for[base] %}<option {{ 'selected' if form.get('ref_unit') == u }}>{{ u }}</option>{% endfor %}</select></label>
+    </div>
+    <p class="hint">Ex.: R$ 7,50 por 395 g (lata de leite condensado). As compras registradas atualizam o custo automaticamente.</p>
+  </fieldset>
+
+  <div class="grid-2">
+    <fieldset>
+      <legend>{{ 'Ajustar estoque (contagem)' if ing else 'Estoque atual' }}</legend>
+      <div class="row-inline">
+        <input name="stock" inputmode="decimal" value="{{ form.get('stock', '') }}" placeholder="{{ 'deixe vazio p/ manter' if ing else '0' }}">
+        <select name="stock_unit" data-unit-choices>{% for u in units_for[base] %}<option {{ 'selected' if form.get('stock_unit') == u }}>{{ u }}</option>{% endfor %}</select>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Avisar quando ficar abaixo de</legend>
+      <div class="row-inline">
+        <input name="min_stock" inputmode="decimal" value="{{ form.get('min_stock', (ing.min_stock|inum) if ing else '') }}" placeholder="0">
+        <select name="min_unit" data-unit-choices>{% for u in units_for[base] %}<option {{ 'selected' if (form.get('min_unit') or base) == u }}>{{ u }}</option>{% endfor %}</select>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary">Salvar</button>
+    {% if not ing %}<button class="btn" name="again" value="1">Salvar e cadastrar outro</button>{% endif %}
+  </div>
+</form>
+
+{% if ing %}
+<div class="grid-2 gap">
+  <section class="card">
+    <h2>Usado nas receitas</h2>
+    {% if used %}<ul class="list">{% for r in used %}<li><a href="{{ url_for('receitas.detail', id=r.id) }}">{{ r.name }}</a><span>{{ r.quantity|qty(ing.unit) }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">Ainda não está em nenhuma receita.</p>{% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Últimas compras</h2><a href="{{ url_for('compras.index', ingrediente=ing.id) }}">+ compra</a></div>
+    {% if history %}<ul class="list">{% for p in history %}<li><span>{{ p.date|date_br }} · {{ p.quantity|qty(p.unit) }}</span><span>{{ p.total_price|brl }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">Nenhuma compra registrada.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>window.UNITS_FOR = {{ units_for|tojson }};</script>
+{% endblock %}

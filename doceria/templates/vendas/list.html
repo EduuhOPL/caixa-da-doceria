@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import money_class, period_filter %}
+{% block title %}Vendas{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Vendas e encomendas</h1>
+    <p class="muted">Valor cobrado × custo do material = lucro de cada venda.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('vendas.create') }}">+ Registrar venda</a></div>
+</div>
+
+{% set extra %}<label class="check"><input type="checkbox" name="prejuizo" value="1" {{ 'checked' if only_loss }}> só prejuízo</label>{% endset %}
+{{ period_filter('vendas.index', start, end, extra) }}
+
+<section class="stats">
+  <div class="stat"><span class="label">Vendas</span><strong>{{ s.sales_count }}</strong></div>
+  <div class="stat"><span class="label">Faturamento</span><strong>{{ s.revenue|brl }}</strong></div>
+  <div class="stat"><span class="label">Custos</span><strong>{{ (s.material_cost + s.other_costs)|brl }}</strong></div>
+  <div class="stat highlight {{ money_class(s.profit) }}"><span class="label">Lucro</span><strong>{{ s.profit|brl }}</strong><small>margem {{ s.margin|pct }}</small></div>
+</section>
+
+<div class="card table-wrap">
+  {% if rows %}
+  <table class="table">
+    <thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th class="r">Receitas</th><th class="r">Cobrado</th><th class="r">Custo</th><th class="r">Lucro</th><th class="r">Margem</th></tr></thead>
+    <tbody>
+    {% for v in rows %}{% set p = profit_of(v) %}
+      <tr class="{{ 'row-loss' if p < 0 }}">
+        <td>{{ v.date|date_br }}</td>
+        <td><a href="{{ url_for('vendas.detail', id=v.id) }}">{{ v.recipe_name }}</a></td>
+        <td>{{ v.customer or '—' }}</td>
+        <td class="r">{{ v.batches|num }}</td>
+        <td class="r">{{ v.price_charged|brl }}</td>
+        <td class="r">{{ (v.material_cost + v.other_costs)|brl }}</td>
+        <td class="r {{ money_class(p) }}"><b>{{ p|brl }}</b></td>
+        <td class="r">{{ ((p / v.price_charged * 100) if v.price_charged else none)|pct }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="right"><a href="{{ url_for('relatorios.sales_csv', inicio=start, fim=end) }}">⬇ Baixar planilha (CSV)</a></p>
+  {% else %}<p class="muted">Nenhuma venda neste período.</p>{% endif %}
+</div>
+{% endblock %}

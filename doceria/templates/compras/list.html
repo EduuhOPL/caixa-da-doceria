@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, delete_button, period_filter %}
+{% block title %}Compras{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Compras de material</h1>
+    <p class="muted">Cada compra sai do caixa, entra no estoque e atualiza o custo médio do ingrediente.</p>
+  </div>
+</div>
+
+<div class="grid-side">
+<section class="card">
+  <h2>Registrar compra</h2>
+  {% if ingredients %}
+  <form method="post" class="form" data-unit-form>
+    {{ csrf() }}
+    {% set sel = (form.get('ingredient_id')|int) if form.get('ingredient_id') else selected %}
+    <label>Ingrediente
+      <select name="ingredient_id" data-ingredient-select required>
+        <option value="">Escolha…</option>
+        {% for i in ingredients %}<option value="{{ i.id }}" data-unit="{{ i.unit }}" {{ 'selected' if i.id == sel }}>{{ i.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="row-inline">
+      <label>Embalagens <input name="packs" inputmode="decimal" value="{{ form.get('packs', '1') }}" size="3"></label>
+      <label>× quantidade <input name="quantity" inputmode="decimal" value="{{ form.get('quantity', '') }}" placeholder="1" required></label>
+      <label>&nbsp;<select name="unit" data-unit-choices></select></label>
+    </div>
+    <p class="hint">Ex.: 2 embalagens × 5 kg de farinha.</p>
+    <label>Valor total pago (R$) <input name="total_price" inputmode="decimal" value="{{ form.get('total_price', '') }}" placeholder="0,00" required></label>
+    <div class="grid-2">
+      <label>Data <input type="date" name="date" value="{{ form.get('date') or '' }}" data-today></label>
+      <label>Onde comprou <input name="supplier" value="{{ form.get('supplier', '') }}" placeholder="opcional"></label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary">Registrar compra</button>
+      <button class="btn" name="again" value="1">Registrar e lançar outra</button>
+    </div>
+  </form>
+  {% else %}
+  <p>Cadastre seus ingredientes primeiro.</p>
+  <a class="btn btn-primary" href="{{ url_for('ingredientes.create') }}">+ Novo ingrediente</a>
+  {% endif %}
+</section>
+
+<section>
+  {{ period_filter('compras.index', start, end) }}
+  <div class="card table-wrap">
+    <div class="card-head"><h2>Compras do período</h2><b>{{ total|brl }}</b></div>
+    {% if rows %}
+    <table class="table">
+      <thead><tr><th>Data</th><th>Item</th><th class="r">Qtd.</th><th class="r">Pago</th><th class="r">Preço</th><th></th></tr></thead>
+      <tbody>
+      {% for p in rows %}
+        <tr>
+          <td>{{ p.date|date_br }}</td>
+          <td>{{ p.ingredient_name }}{% if p.supplier %}<br><small class="muted">{{ p.supplier }}</small>{% endif %}</td>
+          <td class="r">{{ p.quantity|qty(p.unit) }}</td>
+          <td class="r">{{ p.total_price|brl }}</td>
+          <td class="r muted">{{ (p.total_price / p.quantity)|unit_price(p.unit) }}</td>
+          <td class="r">{{ delete_button(url_for('compras.delete', id=p.id), '×', 'Excluir esta compra? A quantidade sai do estoque.') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Nenhuma compra neste período.</p>{% endif %}
+  </div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.UNITS_FOR = {{ units_for|tojson }};</script>
+{% endblock %}

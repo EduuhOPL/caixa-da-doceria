@@ -1,0 +1,42 @@
+"""Doceria — controle de caixa, receitas e materiais para quem faz bolos e doces."""
+import os
+
+from flask import Flask, g, session
+
+from . import db
+from .utils import check_csrf, csrf_token, register_filters
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "troque-esta-chave-em-producao"),
+        DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "doceria.sqlite")),
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    db.init_app(app)
+    register_filters(app)
+
+    from . import auth, caixa, compras, ingredientes, main, receitas, relatorios, vendas
+
+    for bp in (auth, main, ingredientes, compras, receitas, vendas, caixa, relatorios):
+        app.register_blueprint(bp.bp)
+
+    @app.before_request
+    def load_user():
+        check_csrf()
+        user_id = session.get("user_id")
+        g.user = None
+        if user_id is not None:
+            g.user = db.get_db().execute(
+                "SELECT id, name, email, business_name FROM users WHERE id = ?", (user_id,)
+            ).fetchone()
+
+    app.jinja_env.globals["csrf_token"] = csrf_token
+
+    from .seed import seed_demo_command
+
+    app.cli.add_command(seed_demo_command)
+    return app

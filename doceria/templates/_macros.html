@@ -1,0 +1,28 @@
+{% macro csrf() -%}
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro period_filter(endpoint, start, end, extra=None) -%}
+<form method="get" action="{{ url_for(endpoint) }}" class="period">
+  <label>De <input type="date" name="inicio" value="{{ start }}"></label>
+  <label>até <input type="date" name="fim" value="{{ end }}"></label>
+  {% if extra %}{{ extra }}{% endif %}
+  <button class="btn btn-small">Filtrar</button>
+  <span class="quick" data-period-shortcuts></span>
+</form>
+{%- endmacro %}
+
+{% macro delete_button(action, label='Excluir', confirm='Tem certeza que deseja excluir?') -%}
+<form method="post" action="{{ action }}" class="inline" onsubmit="return confirm('{{ confirm }}')">
+  {{ csrf() }}
+  <button class="btn btn-small btn-danger-ghost">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+{% macro money_class(v) -%}{{ 'pos' if v > 0.004 else ('neg' if v < -0.004 else '') }}{%- endmacro %}
+
+{% macro unit_select(name, base, selected=None, units_for=None) -%}
+<select name="{{ name }}">
+  {% for u in units_for[base] %}<option value="{{ u }}" {{ 'selected' if u == selected }}>{{ u }}</option>{% endfor %}
+</select>
+{%- endmacro %}

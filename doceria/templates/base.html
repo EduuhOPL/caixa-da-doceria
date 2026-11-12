@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Doceria{% endblock %} · Controle de Caixa</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧁</text></svg>">
+</head>
+<body>
+{% if g.user %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('main.dashboard') }}">🧁 <span>{{ g.user.business_name or 'Minha Doceria' }}</span></a>
+  <input type="checkbox" id="menu-toggle" hidden>
+  <label for="menu-toggle" class="menu-btn" aria-label="Abrir menu">☰</label>
+  <nav class="nav">
+    {% set ep = request.endpoint or '' %}
+    <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep.startswith('main.') }}">Painel</a>
+    <a href="{{ url_for('vendas.index') }}" class="{{ 'active' if ep.startswith('vendas.') }}">Vendas</a>
+    <a href="{{ url_for('receitas.index') }}" class="{{ 'active' if ep.startswith('receitas.') }}">Receitas</a>
+    <a href="{{ url_for('ingredientes.index') }}" class="{{ 'active' if ep.startswith('ingredientes.') }}">Ingredientes</a>
+    <a href="{{ url_for('compras.index') }}" class="{{ 'active' if ep.startswith('compras.') }}">Compras</a>
+    <a href="{{ url_for('caixa.index') }}" class="{{ 'active' if ep.startswith('caixa.') }}">Caixa</a>
+    <a href="{{ url_for('relatorios.index') }}" class="{{ 'active' if ep in ('relatorios.index',) }}">Relatórios</a>
+    <a href="{{ url_for('relatorios.plan') }}" class="{{ 'active' if ep == 'relatorios.plan' }}">Planejar</a>
+    <span class="nav-sep"></span>
+    <a href="{{ url_for('auth.profile') }}" class="{{ 'active' if ep == 'auth.profile' }}">{{ g.user.name.split(' ')[0] }}</a>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="linklike">Sair</button>
+    </form>
+  </nav>
+</header>
+{% endif %}
+
+<main class="container {% block main_class %}{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

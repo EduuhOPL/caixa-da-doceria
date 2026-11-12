@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button, money_class %}
+{% set r = c.recipe %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('receitas.index') }}">← Receitas</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ r.name }} {% if r.category %}<span class="tag">{{ r.category }}</span>{% endif %}</h1>
+    <p class="muted">Rende {{ r.yield_qty|num }} {{ r.yield_unit }} por receita</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('vendas.create', receita=r.id) }}">+ Vender esta receita</a>
+    <a class="btn" href="{{ url_for('receitas.edit', id=r.id) }}">Editar</a>
+    {{ delete_button(url_for('receitas.delete', id=r.id), 'Excluir', 'Excluir esta receita? As vendas antigas continuam no histórico.') }}
+  </div>
+</div>
+
+<form method="get" class="period">
+  <label>Calcular para <input name="receitas" inputmode="decimal" value="{{ c.batches|inum }}" size="4"> receita(s)</label>
+  <button class="btn btn-small">Calcular</button>
+  <span class="muted">= {{ c.yield_total|num }} {{ r.yield_unit }}</span>
+</form>
+
+{% if c.missing_price %}<div class="flash flash-info">⚠️ Estes ingredientes estão sem preço e entram com custo zero: {{ c.missing_price|join(', ') }}. Registre uma compra ou um preço de referência.</div>{% endif %}
+
+<section class="stats">
+  <div class="stat"><span class="label">Ingredientes</span><strong>{{ c.material_cost|brl }}</strong></div>
+  <div class="stat"><span class="label">Outros custos</span><strong>{{ c.other_costs|brl }}</strong></div>
+  <div class="stat"><span class="label">Custo total</span><strong>{{ c.total_cost|brl }}</strong><small>{{ c.cost_per_unit|brl }} por {{ 'unidade' if r.yield_qty > 1 else r.yield_unit }}</small></div>
+  <div class="stat highlight pos"><span class="label">Preço sugerido (+{{ r.target_margin|num }}%)</span><strong>{{ c.suggested_price|brl }}</strong><small>{{ c.suggested_per_unit|brl }} por {{ 'unidade' if r.yield_qty > 1 else r.yield_unit }}</small></div>
+</section>
+
+<div class="card table-wrap">
+  <h2>Material usado</h2>
+  <table class="table">
+    <thead><tr><th>Ingrediente</th><th class="r">Quantidade</th><th class="r">Preço médio</th><th class="r">Custo</th><th>Peso no custo</th><th class="r">Estoque</th></tr></thead>
+    <tbody>
+    {% for it in c['items'] %}
+      <tr>
+        <td>{{ it.name }}</td>
+        <td class="r">{{ it.quantity|qty(it.unit) }}</td>
+        <td class="r muted">{{ it.unit_cost|unit_price(it.unit) }}</td>
+        <td class="r">{{ it.cost|brl }}</td>
+        <td><span class="bar small"><span style="width: {{ it.share|round(1) }}%"></span></span> <small class="muted">{{ it.share|pct }}</small></td>
+        <td class="r {{ 'neg' if it.stock < it.quantity }}">{{ it.stock|qty(it.unit) }}{% if it.stock < it.quantity %} ⚠️{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if r.notes %}<div class="card"><h2>Modo de preparo / observações</h2><p class="pre">{{ r.notes }}</p></div>{% endif %}
+
+<div class="card table-wrap">
+  <h2>Últimas vendas desta receita</h2>
+  {% if sales %}
+  <table class="table">
+    <thead><tr><th>Data</th><th>Cliente</th><th class="r">Receitas</th><th class="r">Cobrado</th><th class="r">Custo</th><th class="r">Lucro</th></tr></thead>
+    <tbody>
+    {% for v in sales %}{% set p = profit_of(v) %}
+      <tr>
+        <td><a href="{{ url_for('vendas.detail', id=v.id) }}">{{ v.date|date_br }}</a></td>
+        <td>{{ v.customer or '—' }}</td>
+        <td class="r">{{ v.batches|num }}</td>
+        <td class="r">{{ v.price_charged|brl }}</td>
+        <td class="r">{{ (v.material_cost + v.other_costs)|brl }}</td>
+        <td class="r {{ money_class(p) }}">{{ p|brl }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">Ainda não foi vendida.</p>{% endif %}
+</div>
+{% endblock %}
