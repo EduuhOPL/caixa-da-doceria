@@ -63,7 +63,7 @@ Sem `DATABASE_URL`, o sistema usa SQLite em `instance/doceria.sqlite`.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-flask --app doceria seed-demo      # opcional: conta demo@doceria.local / senha doce123
+flask --app doceria seed-demo      # opcional: cria demo@doceria.local com uma senha aleatória (mostrada na tela)
 python run.py                      # http://localhost:5000
 ```
 

@@ -1,4 +1,5 @@
 """Comando `flask --app doceria seed-demo`: cria uma conta de demonstração com dados."""
+import secrets
 from datetime import date, timedelta
 
 import click
@@ -9,7 +10,6 @@ from . import services
 from .db import get_db
 
 DEMO_EMAIL = "demo@doceria.local"
-DEMO_PASSWORD = "doce123"
 
 INGREDIENTS = [
     # nome, unidade, preço pago, quantidade da embalagem (unid. base), estoque mínimo
@@ -52,16 +52,18 @@ RECIPES = [
 
 
 @click.command("seed-demo")
+@click.option("--password", default=None, help="Senha da conta de exemplo (padrão: gerada aleatoriamente).")
 @with_appcontext
-def seed_demo_command():
-    """Cria a conta demo@doceria.local (senha doce123) com dados de exemplo."""
+def seed_demo_command(password):
+    """Cria a conta demo@doceria.local com dados de exemplo e uma senha aleatória (mostrada uma vez)."""
     db = get_db()
+    password = password or secrets.token_urlsafe(9)
     if db.execute("SELECT 1 FROM users WHERE email = ?", (DEMO_EMAIL,)).fetchone():
         click.echo("A conta de demonstração já existe.")
         return
     uid = db.execute(
         "INSERT INTO users (name, email, business_name, password_hash) VALUES (?, ?, ?, ?)",
-        ("Maria Doceira", DEMO_EMAIL, "Doces da Maria", generate_password_hash(DEMO_PASSWORD)),
+        ("Maria Doceira", DEMO_EMAIL, "Doces da Maria", generate_password_hash(password)),
     ).lastrowid
     today = date.today()
     ids = {}
@@ -101,4 +103,4 @@ def seed_demo_command():
         (uid, (today - timedelta(days=4)).isoformat(), "saida", "Gás", "Botijão de gás", 120.00),
     )
     db.commit()
-    click.echo(f"Conta de demonstração criada: {DEMO_EMAIL} / senha {DEMO_PASSWORD}")
+    click.echo(f"Conta de demonstração criada: {DEMO_EMAIL} / senha {password}")

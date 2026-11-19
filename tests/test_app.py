@@ -2,6 +2,7 @@
 TEST_DATABASE_URL estiver definido (ex.: um Postgres local ou um projeto Supabase de teste).
 ATENÇÃO: o banco de TEST_DATABASE_URL é apagado a cada teste."""
 import os
+import secrets
 import tempfile
 
 import pytest
@@ -11,6 +12,8 @@ from doceria.db import get_db
 from doceria.utils import Period, parse_number, qty, to_base
 
 PG_URL = os.environ.get("TEST_DATABASE_URL")
+PASSWORD = secrets.token_urlsafe(12)  # senhas só de teste, geradas a cada execução
+WRONG_PASSWORD = secrets.token_urlsafe(12)
 BACKENDS = ["sqlite"] + (["postgres", "postgres-sem-pool"] if PG_URL else [])  # sem pool = modo Vercel
 
 
@@ -58,7 +61,7 @@ def post(client, url, data=None, **kw):
 
 def register(client, email="maria@ex.com"):
     return post(client, "/cadastro", {"name": "Maria", "email": email, "business_name": "Doces da Maria",
-                                      "password": "segredo1", "confirm": "segredo1"})
+                                      "password": PASSWORD, "confirm": PASSWORD})
 
 
 def user_id(app, email="maria@ex.com"):
@@ -107,9 +110,9 @@ def test_register_login_logout(client):
     assert client.get("/painel").status_code == 200
     post(client, "/sair")
     assert client.get("/painel").status_code == 302
-    r = post(client, "/entrar", {"email": "maria@ex.com", "password": "errada"})
+    r = post(client, "/entrar", {"email": "maria@ex.com", "password": WRONG_PASSWORD})
     assert "incorretos" in r.get_data(as_text=True)
-    assert post(client, "/entrar", {"email": "maria@ex.com", "password": "segredo1"}).status_code == 302
+    assert post(client, "/entrar", {"email": "maria@ex.com", "password": PASSWORD}).status_code == 302
 
 
 def test_full_flow_cost_sale_profit_and_reports(app, client):
