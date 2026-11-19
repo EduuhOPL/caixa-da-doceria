@@ -1,65 +1,62 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf %}
-{% block title %}{{ 'Editar' if recipe else 'Nova' }} receita{% endblock %}
+{% from "_macros.html" import csrf, back %}
+{% block title %}{{ 'Editar receita' if recipe else 'Nova receita' }}{% endblock %}
+{% block page_class %}narrow{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('receitas.detail', id=recipe.id) if recipe else url_for('receitas.index') }}">← Voltar</a></p>
-<h1>{{ 'Editar ' ~ recipe.name if recipe else 'Nova receita' }}</h1>
-
-{% if not ingredients %}
-<div class="card empty">
-  <p>Para montar uma receita, cadastre antes os ingredientes.</p>
-  <a class="btn btn-primary" href="{{ url_for('ingredientes.create') }}">+ Novo ingrediente</a>
-</div>
-{% else %}
+{{ back(url_for('receitas.detail', id=recipe.id) if recipe else url_for('receitas.index'), recipe.name if recipe else 'Receitas') }}
+<div class="page-head"><h1>{{ 'Editar receita' if recipe else 'Nova receita' }}</h1></div>
 {% macro v(field, default='') -%}{{ form.get(field) if form.get(field) is not none else (recipe[field] if recipe and recipe[field] is not none else default) }}{%- endmacro %}
 {% macro n(field, default) -%}{{ form.get(field) if form.get(field) is not none else ((recipe[field]|inum) if recipe else default) }}{%- endmacro %}
-<form method="post" class="form" id="recipe-form">
+{% set mg = (form.get('target_margin')|float) if form.get('target_margin') else (recipe.target_margin if recipe else 100) %}
+<form method="post" class="panel form-panel" id="recipe-form">
   {{ csrf() }}
-  <div class="card">
-    <div class="grid-2">
-      <label>Nome da receita <input name="name" value="{{ v('name') }}" required placeholder="Ex.: Bolo de cenoura"></label>
-      <label>Categoria <input name="category" value="{{ v('category') }}" list="cats" placeholder="Bolos, Docinhos, Tortas…"></label>
-      <datalist id="cats"><option>Bolos</option><option>Docinhos</option><option>Tortas</option><option>Salgados</option><option>Sobremesas</option></datalist>
-    </div>
-    <div class="grid-4">
-      <label>Rende <input name="yield_qty" inputmode="decimal" value="{{ n('yield_qty', '1') }}" required></label>
-      <label>Unidade do rendimento <input name="yield_unit" value="{{ v('yield_unit', 'unidades') }}" placeholder="unidades, fatias, bolo…"></label>
-      <label>Outros custos por receita (R$) <input name="other_costs" inputmode="decimal" value="{{ n('other_costs', '0') }}" title="Gás, energia, embalagem que não está nos ingredientes…"></label>
-      <label>Margem de lucro desejada (%) <input name="target_margin" inputmode="decimal" value="{{ n('target_margin', '100') }}"></label>
-    </div>
-    <p class="hint">“Outros custos” serve para gás, energia, mão de obra ou embalagem que você prefere não cadastrar como ingrediente.</p>
-  </div>
+  <div class="form-body">
+    <div class="f"><label for="r-nome">Nome</label><input id="r-nome" name="name" value="{{ v('name') }}" required placeholder="Ex.: Brigadeiro"></div>
+    <div class="f"><label for="r-rend">Rendimento</label>
+      <div class="qty"><input id="r-rend" name="yield_qty" inputmode="decimal" required value="{{ n('yield_qty', '') }}" placeholder="25">
+        <input name="yield_unit" value="{{ v('yield_unit', 'unidades') }}" aria-label="Unidade do rendimento"></div>
+      <span class="help">Exemplo: 25 unidades, 20 fatias, 1 bolo.</span></div>
 
-  <div class="card table-wrap">
-    <div class="card-head"><h2>Ingredientes (para 1 receita)</h2><span class="muted" id="recipe-total"></span></div>
-    <table class="table items-table">
-      <thead><tr><th>Ingrediente</th><th>Quantidade</th><th>Un.</th><th class="r">Custo</th><th></th></tr></thead>
-      <tbody id="items">
-        {% for row in (rows or [{}, {}, {}]) %}
-        <tr class="item-row">
-          <td><select name="ingredient_id" data-ingredient-select>
-            <option value="">—</option>
+    <div class="f"><span class="lbl">Ingredientes de uma receita</span>
+      <div class="lines" id="r-lines">
+        {% for row in rows %}
+        <div class="line">
+          <select name="ingredient_id" class="p-name" aria-label="Ingrediente">
+            <option value="">Selecione</option>
             {% for i in ingredients %}<option value="{{ i.id }}" data-unit="{{ i.unit }}" data-cost="{{ i.avg_cost }}" {{ 'selected' if row.ingredient_id == i.id|string }}>{{ i.name }}</option>{% endfor %}
-          </select></td>
-          <td><input name="item_qty" inputmode="decimal" value="{{ row.qty or '' }}" placeholder="0"></td>
-          <td><select name="item_unit" data-unit-choices data-selected="{{ row.unit or '' }}"></select></td>
-          <td class="r item-cost muted">—</td>
-          <td><button type="button" class="btn btn-small btn-danger-ghost" data-remove-row>×</button></td>
-        </tr>
+          </select>
+          <input name="item_qty" class="p-q" inputmode="decimal" placeholder="Qtd." value="{{ row.qty or '' }}" aria-label="Quantidade">
+          <select name="item_unit" class="p-u" aria-label="Unidade" data-selected="{{ row.unit or '' }}"></select>
+          <button type="button" class="btn ghost icon-only p-x" aria-label="Remover ingrediente">{{ icon('x', 'sm') }}</button>
+          <span class="cost"></span>
+        </div>
         {% endfor %}
-      </tbody>
-    </table>
-    <button type="button" class="btn btn-small" id="add-row">+ Adicionar ingrediente</button>
-    <p class="hint">Não achou o ingrediente? <a href="{{ url_for('ingredientes.create') }}" target="_blank">Cadastre em outra aba</a> e recarregue esta página.</p>
-  </div>
+      </div>
+      <div><button type="button" class="btn" id="r-add">{{ icon('plus', 'sm') }}Adicionar ingrediente</button></div>
+      <span class="help">Faltou um item? <a href="{{ url_for('ingredientes.create') }}" target="_blank" rel="noopener">Cadastre no estoque</a> e recarregue esta página.</span>
+    </div>
 
-  <div class="card">
-    <label>Modo de preparo / observações <textarea name="notes" rows="4">{{ v('notes') }}</textarea></label>
+    <div id="r-sum"></div>
+
+    <details class="more"{% if (recipe and (recipe.other_costs or recipe.notes)) or form.get('other_costs') %} open{% endif %}>
+      <summary>{{ icon('caret-right', 'sm') }}Custos extras, margem e modo de preparo</summary>
+      <div>
+        <div class="row2">
+          <div class="f"><label for="r-o">Custos extras por receita (R$)</label><input id="r-o" name="other_costs" inputmode="decimal" value="{{ n('other_costs', '') }}" placeholder="0,00"><span class="help">Gás, energia, embalagem.</span></div>
+          <div class="f"><label for="r-m">Margem de lucro</label>
+            <select id="r-m" name="target_margin">
+              {% for m in (margins + ([mg|int] if (mg|int) not in margins else [])) %}<option value="{{ m }}" {{ 'selected' if m == mg|int }}>{{ m }}%{{ ' (dobro do custo)' if m == 100 else (' (triplo do custo)' if m == 200 else '') }}</option>{% endfor %}
+            </select></div>
+        </div>
+        <div class="f"><label for="r-n">Modo de preparo</label><textarea id="r-n" name="notes" rows="4">{{ v('notes') }}</textarea></div>
+        <input type="hidden" name="category" value="{{ v('category') }}">
+      </div>
+    </details>
   </div>
-  <div class="actions"><button class="btn btn-primary">Salvar receita</button></div>
+  <div class="form-foot">
+    <a class="btn" href="{{ url_for('receitas.detail', id=recipe.id) if recipe else url_for('receitas.index') }}">Cancelar</a>
+    <button class="btn primary">Salvar receita</button>
+  </div>
 </form>
-{% endif %}
 {% endblock %}
-{% block scripts %}
-<script>window.UNITS_FOR = {{ units_for|tojson }};</script>
-{% endblock %}
+{% block scripts %}<script>window.UNITS_FOR = {{ units_for|tojson }}; window.UNIT_LABEL = {{ UNIT_LABEL|tojson }};</script>{% endblock %}

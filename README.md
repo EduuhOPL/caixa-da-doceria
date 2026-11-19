@@ -1,83 +1,117 @@
-# 🧁 Doceria — Controle de Caixa
+# Caixa da Doceria
 
-Sistema web para quem faz **bolos e doces** controlar receitas, materiais, compras, vendas e lucro.
+Sistema para quem faz **bolos e doces** controlar receitas, estoque, compras, vendas e lucro.
+Feito em Python (Flask). Os dados ficam no **Supabase** (PostgreSQL) ou, para testar no computador, num arquivo SQLite.
 
-## O que o sistema faz
+## Telas
 
-| Área | Para que serve |
+| Tela | Para que serve |
 |---|---|
-| **Cadastro / login** | Cada doceira tem sua conta; os dados de uma pessoa não aparecem para outra. |
-| **Ingredientes** | Farinha, leite condensado, ovos, caixinhas, forminhas… com estoque, estoque mínimo e **custo médio**. Aceita g/kg, ml/L, unidade/dúzia. |
-| **Compras** | Registra o que foi comprado e quanto custou: soma no estoque, recalcula o custo médio e lança a saída no caixa. |
-| **Receitas** | Monte a receita com os ingredientes e o sistema calcula **custo total, custo por unidade e preço sugerido** (pela margem desejada). |
-| **Vendas** | Escolha a receita, quantas receitas fez e **o valor que cobrou** → o sistema mostra na hora se deu **lucro ou prejuízo**, dá baixa no estoque e guarda quanto material foi usado. |
-| **Caixa** | Extrato com tudo que entrou (vendas) e saiu (compras + despesas como gás, luz, aluguel). Saldo do período. |
-| **Relatórios** | Para qualquer período: faturamento, custo, lucro, margem, **quantidade de cada material usada em todas as receitas**, comparada com o que foi comprado; resultado por receita; exportação CSV (abre no Excel). |
-| **Planejar** | Escolha várias receitas (ex.: encomendas da semana) e veja quanto material precisa, o que falta no estoque e quanto vai gastar — a **lista de compras**. |
+| **Resumo** | Vendas, custo, lucro e saldo do mês; últimas vendas; itens para repor. |
+| **Vendas** | Nova venda informando a quantidade como a doceira pensa (ex.: 100 brigadeiros) e o valor cobrado. O lucro aparece enquanto ela digita. |
+| **Receitas** | Custo de cada receita, custo por unidade e preço sugerido. **Calcular preço** de uma encomenda. |
+| **Estoque** | Itens com quantidade, preço médio pago e situação (Normal, Baixo, Sem estoque); compras do mês; **lista de compras** para a produção planejada. |
+| **Financeiro** | Entradas, saídas e saldo; resultado do período (vendas, custos, lucro bruto, despesas); material usado; lucro por receita; movimentações; planilhas para Excel. |
+
+O visual é o mesmo da versão web (`web/caixa-da-doceria.html`): menu lateral no computador, menu fixo embaixo no celular,
+tabelas que viram lista em telas pequenas. Ícones: [Phosphor Icons](https://phosphoricons.com) (licença MIT).
 
 ### Como o lucro é calculado
 
 ```
-Lucro da venda = valor cobrado − custo dos ingredientes usados − outros custos (embalagem, gás, entrega…)
+Lucro da venda = valor cobrado − ingredientes usados − custos extras (embalagem, gás, entrega)
 ```
 
-O custo dos ingredientes usa o **custo médio ponderado** das compras. O material consumido em cada venda é
-gravado no momento da venda, então mudar uma receita depois não altera o histórico.
+O custo dos ingredientes usa o **custo médio ponderado** das compras, e o material de cada venda é gravado no momento
+da venda (mudar a receita depois não altera o histórico).
 
-**Lucro × Caixa:** o lucro olha o material que foi *usado*; o caixa olha o dinheiro que *entrou e saiu*
-(comprar 5 kg de farinha sai do caixa agora, mas só vira custo quando for usada numa receita).
+## Ligar no Supabase
 
-## Versão web (sem instalar nada)
+1. Crie um projeto em [supabase.com](https://supabase.com). Para o Brasil, escolha a região **South America (São Paulo)**.
+   Guarde a **senha do banco** que você definir.
+2. No painel do projeto, clique em **Connect** (no topo) e copie a connection string do **Session pooler**
+   (porta 5432). Ela é parecida com:
+   ```
+   postgresql://postgres.abcdefghijkl:[YOUR-PASSWORD]@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
+   ```
+   Troque `[YOUR-PASSWORD]` pela senha do banco. Se a senha tiver caracteres como `@`, `#` ou `/`, use a versão codificada
+   (ex.: `@` vira `%40`).
+3. Crie o arquivo `.env` (copie de `.env.example`) e coloque:
+   ```
+   SECRET_KEY=uma-frase-longa-e-aleatoria
+   DATABASE_URL=postgresql://postgres.abcdefghijkl:SUA_SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require
+   ```
+4. Instale e rode:
+   ```bash
+   pip install -r requirements.txt
+   python run.py
+   ```
+   As tabelas são criadas sozinhas na primeira execução (ou com `flask --app doceria init-db`).
+   Se preferir, cole o conteúdo de `doceria/schema_postgres.sql` no **SQL Editor** do Supabase.
 
-O arquivo `web/caixa-da-doceria.html` é o mesmo sistema como página única, publicada no claude.ai
-com banco de dados online. Funciona no celular e no computador; os dados ficam salvos na própria página.
+**Transaction pooler (porta 6543)** também funciona: o sistema já desliga os *prepared statements*, que esse modo não aceita.
 
-## Como rodar (versão Flask)
+**Segurança:** todas as tabelas são criadas com **RLS ligado e sem políticas**. Assim, a API pública do Supabase
+(chave `anon`) não lê nem grava nada; só o sistema, que conecta direto no Postgres com a senha do banco.
+Nunca coloque o `.env` no GitHub (ele já está no `.gitignore`).
 
-Precisa de Python 3.10+.
+## Rodar no computador sem Supabase
+
+Sem `DATABASE_URL`, o sistema usa SQLite em `instance/doceria.sqlite`.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-python run.py                      # abre em http://localhost:5000
+flask --app doceria seed-demo      # opcional: conta demo@doceria.local / senha doce123
+python run.py                      # http://localhost:5000
 ```
 
-O banco de dados (SQLite) é criado sozinho em `instance/doceria.sqlite`. Para fazer backup basta copiar esse arquivo.
+`flask --app doceria seed-demo` também funciona com o Supabase (cria a conta de exemplo lá).
 
-Para ver o sistema com dados de exemplo:
+## Publicar na internet
+
+Qualquer serviço que rode Python (Render, Railway, Fly.io, uma VPS) serve. Configure as variáveis `SECRET_KEY`,
+`DATABASE_URL` e `SESSION_COOKIE_SECURE=1`, e use como comando de início:
 
 ```bash
-flask --app doceria seed-demo      # cria demo@doceria.local / senha doce123
+gunicorn "doceria:create_app()" --bind 0.0.0.0:$PORT
 ```
 
-### Configuração (variáveis de ambiente)
+## Variáveis de ambiente
 
 | Variável | Padrão | Uso |
 |---|---|---|
+| `DATABASE_URL` | vazio (usa SQLite) | Connection string do Supabase/PostgreSQL. |
 | `SECRET_KEY` | chave de desenvolvimento | **Troque em produção** (protege o login). |
-| `DATABASE_PATH` | `instance/doceria.sqlite` | Onde fica o banco de dados. |
-| `HOST` / `PORT` | `127.0.0.1` / `5000` | Endereço do servidor. Use `HOST=0.0.0.0` para acessar pelo celular na mesma rede. |
+| `SESSION_COOKIE_SECURE` | `0` | `1` em produção com HTTPS. |
+| `DB_POOL_SIZE` | `5` | Máximo de conexões abertas com o banco. |
+| `DATABASE_PATH` | `instance/doceria.sqlite` | Arquivo SQLite (só sem `DATABASE_URL`). |
+| `HOST` / `PORT` | `127.0.0.1` / `5000` | Endereço do `python run.py`. |
 
 ## Testes
 
 ```bash
 pip install -r requirements-dev.txt
-pytest
+pytest                                             # SQLite
+TEST_DATABASE_URL=postgresql://... pytest          # também no PostgreSQL (o banco é APAGADO a cada teste)
 ```
+
+Use em `TEST_DATABASE_URL` um banco só para testes, nunca o do Supabase com dados reais.
 
 ## Estrutura
 
 ```
 doceria/
-  __init__.py      cria o app Flask
-  schema.sql       tabelas do banco
-  services.py      regras de negócio (custos, estoque, lucro, relatórios)
-  auth.py          cadastro, login, perfil
-  ingredientes.py  compras.py  receitas.py  vendas.py  caixa.py  relatorios.py
-  templates/       telas (HTML)
-  static/          estilo e JavaScript
-tests/             testes automáticos
-run.py             inicia o servidor
+  __init__.py          cria o app Flask (lê o .env)
+  db.py                conexão SQLite ou PostgreSQL (pool de conexões)
+  schema.sql           tabelas para SQLite
+  schema_postgres.sql  tabelas para PostgreSQL/Supabase (com RLS)
+  services.py          regras de negócio (custos, estoque, lucro, relatórios)
+  auth.py  main.py  vendas.py  receitas.py  ingredientes.py  compras.py  caixa.py  relatorios.py
+  templates/           telas
+  static/              estilo, JavaScript e ícones
+web/caixa-da-doceria.html   versão web (página única publicada no claude.ai)
+tests/                      testes automáticos
+run.py                      inicia o servidor
 ```

@@ -1,22 +1,21 @@
-"""Funções auxiliares: números em formato brasileiro, unidades, login e CSRF."""
+"""Funções auxiliares: números em formato brasileiro, unidades, período, ícones, login e CSRF."""
 import calendar
-import re
 import functools
+import json
+import os
+import re
 import secrets
 from datetime import date
 
 from flask import abort, flash, g, redirect, request, session, url_for
+from markupsafe import Markup, escape
 
 # --------------------------------------------------------------------------- #
 # Unidades
 # Cada ingrediente tem uma unidade base (g, ml ou un). Nos formulários a pessoa
 # pode digitar em kg, L ou dúzia e o sistema converte.
 # --------------------------------------------------------------------------- #
-BASE_UNITS = {
-    "g": "gramas (g)",
-    "ml": "mililitros (ml)",
-    "un": "unidades (un)",
-}
+BASE_UNITS = {"g": "Peso", "ml": "Líquido", "un": "Unidade"}
 
 INPUT_UNITS = {
     "g": ("g", 1),
@@ -26,15 +25,15 @@ INPUT_UNITS = {
     "un": ("un", 1),
     "dz": ("un", 12),
 }
-
-UNITS_FOR_BASE = {
-    "g": ["g", "kg"],
-    "ml": ["ml", "L"],
-    "un": ["un", "dz"],
-}
-
-# unidade "grande" usada para exibir preço (R$/kg, R$/L, R$/un)
-PRICE_UNIT = {"g": ("kg", 1000), "ml": ("L", 1000), "un": ("un", 1)}
+UNIT_LABEL = {"g": "g", "kg": "kg", "ml": "ml", "L": "litros", "un": "unid.", "dz": "dúzias"}
+BUY_UNITS = {"g": ["kg", "g"], "ml": ["L", "ml"], "un": ["un", "dz"]}   # compras: unidade grande primeiro
+USE_UNITS = {"g": ["g", "kg"], "ml": ["ml", "L"], "un": ["un", "dz"]}   # receitas: unidade pequena primeiro
+UNITS_FOR_BASE = USE_UNITS
+BIG_UNIT = {"g": "kg", "ml": "L", "un": "un"}
+PRICE_UNIT = {"g": ("kg", 1000), "ml": ("L", 1000), "un": ("unid.", 1)}
+MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+          "setembro", "outubro", "novembro", "dezembro"]
+MON = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]
 
 
 def to_base(quantity, input_unit, base_unit):
@@ -43,14 +42,12 @@ def to_base(quantity, input_unit, base_unit):
         raise ValueError("Unidade inválida.")
     target, factor = INPUT_UNITS[input_unit]
     if target != base_unit:
-        raise ValueError(
-            f"Unidade '{input_unit}' não combina com ingrediente medido em '{base_unit}'."
-        )
+        raise ValueError(f"Unidade '{input_unit}' não combina com item medido em '{base_unit}'.")
     return quantity * factor
 
 
 def parse_number(value, default=None, allow_negative=False):
-    """Aceita '1.234,56', '1234,56', '1234.56', 'R$ 10' e devolve float."""
+    """Aceita '1.234,56', '1234,56', '1234.56', '1.500', 'R$ 10' e devolve float."""
     if value is None:
         return default
     text = str(value).strip().replace("R$", "").replace(" ", "")
@@ -90,8 +87,8 @@ def _br_number(value, decimals):
 
 def brl(value):
     value = value or 0
-    sign = "-" if value < 0 else ""
-    return f"{sign}R$ {_br_number(abs(value), 2)}"
+    sign = "-" if value < -0.004 else ""
+    return f"{sign}R$ {_br_number(abs(value), 2)}"
 
 
 def num(value, decimals=2):
@@ -111,12 +108,15 @@ def inum(value):
 
 
 def qty(value, unit):
-    """Mostra quantidade de forma amigável: 1500 g -> 1,5 kg."""
+    """Quantidade amigável: 1500 g -> 1,5 kg; 12 un -> 12 unid."""
     value = value or 0
-    if unit in ("g", "ml") and abs(value) >= 1000:
-        big = "kg" if unit == "g" else "L"
-        return f"{num(value / 1000, 3)} {big}"
-    return f"{num(value, 2)} {unit}"
+    if unit == "g" and abs(value) >= 1000:
+        return f"{num(value / 1000, 2)} kg"
+    if unit == "ml" and abs(value) >= 1000:
+        return f"{num(value / 1000, 2)} L"
+    if unit == "un":
+        return f"{num(value, 1)} unid."
+    return f"{num(value, 1)} {unit}"
 
 
 def unit_price(avg_cost, unit):
@@ -124,51 +124,155 @@ def unit_price(avg_cost, unit):
     return f"{brl((avg_cost or 0) * factor)}/{big}"
 
 
-def date_br(value):
+def _as_date(value):
     if not value:
-        return ""
-    try:
-        return date.fromisoformat(str(value)[:10]).strftime("%d/%m/%Y")
-    except ValueError:
+        return None
+    if isinstance(value, date):
         return value
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
+
+
+def date_br(value):
+    d = _as_date(value)
+    return d.strftime("%d/%m/%Y") if d else (value or "")
+
+
+def dshort(value):
+    d = _as_date(value)
+    return f"{d.day} {MON[d.month - 1]}" if d else ""
 
 
 def pct(value):
     if value is None:
-        return "—"
+        return "-"
     return f"{num(value, 1)}%"
 
 
+def money(value):
+    """Valor com classe vermelha quando negativo (para tabelas)."""
+    cls = ' class="neg"' if (value or 0) < -0.004 else ""
+    return Markup(f"<span{cls}>{escape(brl(value))}</span>")
+
+
+def plural(n, one, many):
+    return one if abs(n or 0) == 1 else many
+
+
 def register_filters(app):
-    app.jinja_env.filters["brl"] = brl
-    app.jinja_env.filters["num"] = num
-    app.jinja_env.filters["qty"] = qty
-    app.jinja_env.filters["inum"] = inum
-    app.jinja_env.filters["unit_price"] = unit_price
-    app.jinja_env.filters["date_br"] = date_br
-    app.jinja_env.filters["pct"] = pct
+    for f in (brl, num, inum, qty, unit_price, date_br, dshort, pct, money):
+        app.jinja_env.filters[f.__name__] = f
+    app.jinja_env.globals.update(plural=plural, icon=icon, UNIT_LABEL=UNIT_LABEL, MONTHS=MONTHS)
 
 
 # --------------------------------------------------------------------------- #
-# Períodos
+# Ícones (Phosphor Icons, MIT) embutidos como SVG
 # --------------------------------------------------------------------------- #
-def month_range(today=None):
-    today = today or date.today()
-    last = calendar.monthrange(today.year, today.month)[1]
-    return date(today.year, today.month, 1).isoformat(), date(today.year, today.month, last).isoformat()
+_ICONS = {}
+
+
+def load_icons(app):
+    path = os.path.join(app.static_folder, "icons", "phosphor.json")
+    with open(path, encoding="utf8") as f:
+        _ICONS.update(json.load(f))
+
+
+def icon(name, cls=""):
+    return Markup(
+        f'<svg class="ic{" " + cls if cls else ""}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">'
+        f"{_ICONS.get(name, '')}</svg>"
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Período (mês ou ano)
+# --------------------------------------------------------------------------- #
+class Period:
+    def __init__(self, year, month=None, start=None, end=None):
+        self.year, self.month = year, month
+        if start and end:
+            self.start, self.end, self.custom = start, end, True
+        elif month:
+            last = calendar.monthrange(year, month)[1]
+            self.start, self.end, self.custom = date(year, month, 1).isoformat(), date(year, month, last).isoformat(), False
+        else:
+            self.start, self.end, self.custom = f"{year}-01-01", f"{year}-12-31", False
+
+    @property
+    def is_year(self):
+        return self.month is None and not self.custom
+
+    @property
+    def label(self):
+        if self.custom:
+            return f"{date_br(self.start)} a {date_br(self.end)}"
+        return f"{MONTHS[self.month - 1]} {self.year}" if self.month else str(self.year)
+
+    @property
+    def name(self):
+        if self.custom:
+            return f"{date_br(self.start)} a {date_br(self.end)}"
+        return f"{MONTHS[self.month - 1]} de {self.year}" if self.month else str(self.year)
+
+    @property
+    def tag(self):
+        return f"{self.year}-{self.month:02d}" if self.month else str(self.year)
+
+    def args(self):
+        if self.custom:
+            return {"inicio": self.start, "fim": self.end}
+        return {"mes": self.tag} if self.month else {"ano": str(self.year)}
+
+    def prev_args(self):
+        if self.month:
+            y, m = (self.year - 1, 12) if self.month == 1 else (self.year, self.month - 1)
+            return {"mes": f"{y}-{m:02d}"}
+        return {"ano": str(self.year - 1)}
+
+    def next_args(self):
+        if self.month:
+            y, m = (self.year + 1, 1) if self.month == 12 else (self.year, self.month + 1)
+            return {"mes": f"{y}-{m:02d}"}
+        return {"ano": str(self.year + 1)}
+
+    def month_args(self):
+        today = date.today()
+        m = self.month or (today.month if self.year == today.year else 1)
+        return {"mes": f"{self.year}-{m:02d}"}
+
+    def year_args(self):
+        return {"ano": str(self.year)}
+
+
+def current_month():
+    t = date.today()
+    return Period(t.year, t.month)
 
 
 def period_from_request():
-    """Lê ?inicio=&fim= da URL; padrão = mês atual."""
-    start_default, end_default = month_range()
+    """Lê ?mes=AAAA-MM, ?ano=AAAA ou ?inicio=&fim=; padrão = mês atual."""
+    args = request.args
     try:
-        start = parse_date(request.args.get("inicio"), start_default)
-        end = parse_date(request.args.get("fim"), end_default)
-    except ValueError:
-        start, end = start_default, end_default
-    if start > end:
-        start, end = end, start
-    return start, end
+        if args.get("mes"):
+            y, m = args["mes"].split("-")
+            return Period(int(y), int(m)) if 1 <= int(m) <= 12 else current_month()
+        if args.get("ano"):
+            return Period(int(args["ano"]))
+        if args.get("inicio") and args.get("fim"):
+            a, b = parse_date(args["inicio"]), parse_date(args["fim"])
+            a, b = min(a, b), max(a, b)
+            return Period(int(a[:4]), None, a, b)
+    except (ValueError, KeyError):
+        pass
+    return current_month()
+
+
+def month_range(today=None):
+    today = today or date.today()
+    p = Period(today.year, today.month)
+    return p.start, p.end
 
 
 # --------------------------------------------------------------------------- #
@@ -196,3 +300,8 @@ def check_csrf():
         token = request.form.get("_csrf") or request.headers.get("X-CSRF-Token")
         if not token or token != session.get("_csrf"):
             abort(400, "Formulário expirado. Recarregue a página e tente de novo.")
+
+
+def safe_next(default):
+    nxt = request.args.get("next") or request.form.get("next") or ""
+    return nxt if nxt.startswith("/") and not nxt.startswith("//") else default

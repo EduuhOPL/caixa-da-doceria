@@ -1,44 +1,31 @@
 {% extends "base.html" %}
-{% from "_macros.html" import money_class %}
+{% from "_macros.html" import head, empty %}
 {% block title %}Receitas{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>Receitas</h1>
-    <p class="muted">Custo calculado com o preço médio atual de cada ingrediente.</p>
-  </div>
-  <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('receitas.create') }}">+ Nova receita</a>
-    <a class="btn" href="{{ url_for('relatorios.plan') }}">Planejar produção</a>
-  </div>
-</div>
-
+{% call head('Receitas', 'Custo calculado com o preço médio pago em cada ingrediente.') %}
+  {% if rows %}<a class="btn" href="{{ url_for('receitas.price') }}">{{ icon('calculator') }}Calcular preço</a>{% endif %}
+  <a class="btn primary" href="{{ url_for('receitas.create') }}">{{ icon('plus') }}Nova receita</a>
+{% endcall %}
 {% if rows %}
-<div class="cards">
+<div class="panel"><table class="tbl stack">
+  <thead><tr><th>Receita</th><th class="r">Rendimento</th><th class="r">Custo</th><th class="r">Custo por unid.</th><th class="r">Preço sugerido</th><th class="r">Vendas no mês</th></tr></thead>
+  <tbody>
   {% for item in rows %}{% set r = item.r %}{% set c = item.calc %}
-  <a class="card recipe-card" href="{{ url_for('receitas.detail', id=r.id) }}">
-    <div class="card-head">
-      <h2>{{ r.name }}</h2>
-      {% if r.category %}<span class="tag">{{ r.category }}</span>{% endif %}
-    </div>
-    <p class="muted small">Rende {{ r.yield_qty|num }} {{ r.yield_unit }} · {{ c['items']|length }} ingrediente(s)</p>
-    <dl class="kv">
-      <dt>Custo da receita</dt><dd>{{ c.total_cost|brl }}</dd>
-      <dt>Custo por {{ 'unidade' if r.yield_qty > 1 else r.yield_unit }}</dt><dd>{{ c.cost_per_unit|brl }}</dd>
-      <dt>Preço sugerido (+{{ r.target_margin|num }}%)</dt><dd class="pos">{{ c.suggested_price|brl }}</dd>
-      {% if item.stats.n %}
-      <dt>Preço médio cobrado</dt><dd>{{ item.stats.avg_price|brl }}</dd>
-      <dt>Lucro total ({{ item.stats.n }} venda{{ 's' if item.stats.n > 1 }})</dt><dd class="{{ money_class(item.stats.profit) }}">{{ item.stats.profit|brl }}</dd>
-      {% endif %}
-    </dl>
-    {% if c.missing_price %}<p class="warn small">⚠️ Sem preço: {{ c.missing_price|join(', ') }}</p>{% endif %}
-  </a>
+    <tr class="go" tabindex="0" data-href="{{ url_for('receitas.detail', id=r.id) }}">
+      <td class="main"><a class="row-link" href="{{ url_for('receitas.detail', id=r.id) }}">{{ r.name }}</a>
+        {% if c.missing_price %}<span class="t-sub warn">{{ c.missing_price|length }} {{ plural(c.missing_price|length, 'item', 'itens') }} sem preço</span>{% endif %}</td>
+      <td class="r" data-l="Rende">{{ r.yield_qty|num }} {{ r.yield_unit }}</td>
+      <td class="r" data-l="Custo">{{ c.total_cost|brl }}</td>
+      <td class="r hide-m">{{ c.cost_per_unit|brl }}</td>
+      <td class="r" data-l="Preço sugerido">{{ c.suggested_price|brl }}</td>
+      <td class="r hide-m">{{ item.sold }}</td>
+    </tr>
   {% endfor %}
-</div>
+  </tbody>
+</table></div>
 {% else %}
-<div class="card empty">
-  <p>Nenhuma receita cadastrada ainda.</p>
-  <a class="btn btn-primary" href="{{ url_for('receitas.create') }}">Cadastrar a primeira receita</a>
-</div>
+{% call empty('Nenhuma receita cadastrada.' if has_ingredients else 'Cadastre primeiro os itens do estoque. As receitas usam esses itens.') %}
+  {% if has_ingredients %}<a class="btn primary" href="{{ url_for('receitas.create') }}">Nova receita</a>{% else %}<a class="btn primary" href="{{ url_for('ingredientes.create') }}">Cadastrar item</a>{% endif %}
+{% endcall %}
 {% endif %}
 {% endblock %}

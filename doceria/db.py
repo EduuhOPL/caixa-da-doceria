@@ -1,16 +1,145 @@
+"""Acesso ao banco de dados.
+
+- Sem configuração: SQLite em instance/doceria.sqlite (bom para testar no computador).
+- Com DATABASE_URL (ex.: Supabase): PostgreSQL via psycopg 3, com pool de conexões.
+
+O resto do sistema escreve SQL com "?" como marcador; aqui ele é convertido para o
+formato do Postgres. As linhas aceitam row["coluna"] e row[0] nos dois bancos.
+"""
+import atexit
 import os
 import sqlite3
 
 import click
-from flask.cli import with_appcontext
 from flask import current_app, g
+from flask.cli import with_appcontext
+
+try:
+    import psycopg
+    from psycopg_pool import ConnectionPool
+except ImportError:  # SQLite continua funcionando sem o psycopg instalado
+    psycopg = None
+    ConnectionPool = None
+
+IntegrityError = (sqlite3.IntegrityError,) + ((psycopg.IntegrityError,) if psycopg else ())
+
+
+class Row(dict):
+    """Linha de resultado: row["name"], row.name (no Jinja) e row[0]."""
+
+    __slots__ = ("_values",)
+
+    def __init__(self, columns, values):
+        super().__init__(zip(columns, values))
+        self._values = tuple(values)
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return super().__getitem__(key)
+
+
+def _sqlite_row(cursor, values):
+    return Row([c[0] for c in cursor.description], values)
+
+
+def _pg_row_factory(cursor):
+    columns = [c.name for c in cursor.description] if cursor.description else []
+
+    def make(values):
+        return Row(columns, values)
+
+    return make
+
+
+class _Result:
+    """Resultado de um INSERT no Postgres (RETURNING id) com a mesma cara do sqlite3."""
+
+    def __init__(self, cursor, lastrowid):
+        self._cursor = cursor
+        self.lastrowid = lastrowid
+
+    def fetchone(self):
+        return None
+
+    def fetchall(self):
+        return []
+
+    def __iter__(self):
+        return iter(())
+
+
+class Database:
+    def __init__(self, conn, kind, pool=None):
+        self.conn = conn
+        self.kind = kind
+        self.pool = pool
+
+    def execute(self, sql, params=()):
+        if self.kind == "sqlite":
+            return self.conn.execute(sql, params)
+        pg_sql = sql.replace("%", "%%").replace("?", "%s")
+        wants_id = pg_sql.lstrip().upper().startswith("INSERT") and "RETURNING" not in pg_sql.upper()
+        if wants_id:
+            pg_sql += " RETURNING id"
+            cur = self.conn.execute(pg_sql, params)
+            return _Result(cur, cur.fetchone()[0])
+        return self.conn.execute(pg_sql, params)
+
+    def executescript(self, script):
+        if self.kind == "sqlite":
+            self.conn.executescript(script)
+        else:
+            self.conn.execute(script)
+
+    def commit(self):
+        self.conn.commit()
+
+    def rollback(self):
+        self.conn.rollback()
+
+    def close(self):
+        if self.kind == "sqlite":
+            self.conn.close()
+            return
+        try:
+            self.conn.rollback()
+        finally:
+            self.pool.putconn(self.conn)
+
+
+def _pool(app):
+    pool = app.extensions.get("doceria_pool")
+    if pool is None:
+        if psycopg is None:
+            raise RuntimeError("Para usar DATABASE_URL instale: pip install 'psycopg[binary]' psycopg-pool")
+        pool = ConnectionPool(
+            app.config["DATABASE_URL"],
+            min_size=1,
+            max_size=int(os.environ.get("DB_POOL_SIZE", 5)),
+            # prepare_threshold=None: o pooler do Supabase (porta 6543) não aceita prepared statements
+            kwargs={"row_factory": _pg_row_factory, "prepare_threshold": None, "autocommit": False},
+            check=ConnectionPool.check_connection,
+            open=True,
+        )
+        app.extensions["doceria_pool"] = pool
+        atexit.register(pool.close)
+    return pool
+
+
+def connect(app):
+    if app.config.get("DATABASE_URL"):
+        pool = _pool(app)
+        return Database(pool.getconn(), "postgres", pool)
+    conn = sqlite3.connect(app.config["DATABASE"])
+    conn.row_factory = _sqlite_row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return Database(conn, "sqlite")
 
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
+        g.db = connect(current_app)
     return g.db
 
 
@@ -20,9 +149,13 @@ def close_db(e=None):
         db.close()
 
 
+def schema_file(kind):
+    return "schema_postgres.sql" if kind == "postgres" else "schema.sql"
+
+
 def init_db():
     db = get_db()
-    with current_app.open_resource("schema.sql") as f:
+    with current_app.open_resource(schema_file(db.kind)) as f:
         db.executescript(f.read().decode("utf8"))
     db.commit()
 
@@ -32,12 +165,14 @@ def init_db():
 def init_db_command():
     """Cria as tabelas do banco (não apaga dados existentes)."""
     init_db()
-    click.echo("Banco de dados pronto em " + current_app.config["DATABASE"])
+    alvo = "PostgreSQL (DATABASE_URL)" if current_app.config.get("DATABASE_URL") else current_app.config["DATABASE"]
+    click.echo("Banco de dados pronto: " + alvo)
 
 
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
-    os.makedirs(os.path.dirname(app.config["DATABASE"]) or ".", exist_ok=True)
+    if not app.config.get("DATABASE_URL"):
+        os.makedirs(os.path.dirname(app.config["DATABASE"]) or ".", exist_ok=True)
     with app.app_context():
         init_db()

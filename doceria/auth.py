@@ -2,7 +2,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, sessi
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
-from .utils import login_required
+from .utils import login_required, safe_next
 
 bp = Blueprint("auth", __name__)
 
@@ -17,7 +17,6 @@ def register():
         email = form.get("email", "").strip().lower()
         business = form.get("business_name", "").strip()
         password = form.get("password", "")
-        confirm = form.get("confirm", "")
         error = None
         if not name:
             error = "Informe seu nome."
@@ -25,7 +24,7 @@ def register():
             error = "Informe um e-mail válido."
         elif len(password) < 6:
             error = "A senha precisa ter pelo menos 6 caracteres."
-        elif password != confirm:
+        elif password != form.get("confirm", ""):
             error = "As senhas não conferem."
         if error is None:
             db = get_db()
@@ -39,7 +38,7 @@ def register():
                 db.commit()
                 session.clear()
                 session["user_id"] = cur.lastrowid
-                flash(f"Bem-vinda(o), {name}! Comece cadastrando seus ingredientes.", "success")
+                flash("Conta criada. Comece cadastrando os itens do seu estoque.", "success")
                 return redirect(url_for("ingredientes.index"))
         flash(error, "error")
     return render_template("auth/register.html", form=form)
@@ -58,10 +57,7 @@ def login():
         else:
             session.clear()
             session["user_id"] = user["id"]
-            next_url = request.args.get("next", "")
-            if not next_url.startswith("/") or next_url.startswith("//"):
-                next_url = url_for("main.dashboard")
-            return redirect(next_url)
+            return redirect(safe_next(url_for("main.dashboard")))
     return render_template("auth/login.html")
 
 
@@ -81,19 +77,14 @@ def profile():
         new_password = request.form.get("new_password", "")
         if not name:
             flash("Informe seu nome.", "error")
+        elif new_password and len(new_password) < 6:
+            flash("A nova senha precisa ter pelo menos 6 caracteres.", "error")
         else:
-            db.execute(
-                "UPDATE users SET name = ?, business_name = ? WHERE id = ?",
-                (name, business or None, g.user["id"]),
-            )
+            db.execute("UPDATE users SET name = ?, business_name = ? WHERE id = ?",
+                       (name, business or None, g.user["id"]))
             if new_password:
-                if len(new_password) < 6:
-                    flash("A nova senha precisa ter pelo menos 6 caracteres.", "error")
-                    return redirect(url_for("auth.profile"))
-                db.execute(
-                    "UPDATE users SET password_hash = ? WHERE id = ?",
-                    (generate_password_hash(new_password), g.user["id"]),
-                )
+                db.execute("UPDATE users SET password_hash = ? WHERE id = ?",
+                           (generate_password_hash(new_password), g.user["id"]))
             db.commit()
             flash("Dados atualizados.", "success")
             return redirect(url_for("auth.profile"))

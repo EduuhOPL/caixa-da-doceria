@@ -10,98 +10,89 @@ bp = Blueprint("vendas", __name__, url_prefix="/vendas")
 @bp.route("/")
 @login_required
 def index():
-    db = get_db()
-    uid = g.user["id"]
-    start, end = period_from_request()
+    db, uid, p = get_db(), g.user["id"], period_from_request()
     only_loss = request.args.get("prejuizo") == "1"
-    sql = "SELECT * FROM sales WHERE user_id = ? AND date BETWEEN ? AND ?"
-    if only_loss:
-        sql += " AND price_charged < material_cost + other_costs"
-    rows = db.execute(sql + " ORDER BY date DESC, id DESC", (uid, start, end)).fetchall()
-    summary = services.period_summary(db, uid, start, end)
     return render_template(
-        "vendas/list.html", rows=rows, start=start, end=end, s=summary,
-        only_loss=only_loss, profit_of=services.sale_profit,
+        "vendas/list.html", period=p, only_loss=only_loss,
+        rows=services.list_sales(db, uid, p.start, p.end, only_loss=only_loss),
+        s=services.period_summary(db, uid, p.start, p.end),
+        profit_of=services.sale_profit, qty_label=services.sale_qty_label,
     )
 
 
 @bp.route("/nova", methods=("GET", "POST"))
 @login_required
 def create():
-    db = get_db()
-    uid = g.user["id"]
+    db, uid = get_db(), g.user["id"]
     form = request.form
+    recipes = services.list_recipes(db, uid)
+    if not recipes:
+        flash("Cadastre uma receita antes de registrar vendas.", "info")
+        return redirect(url_for("receitas.index"))
     if request.method == "POST":
         try:
-            recipe_id = int(form.get("recipe_id") or 0)
-            if services.get_recipe(db, uid, recipe_id) is None:
-                raise ValueError("Escolha o que foi vendido (a receita).")
+            recipe = services.get_recipe(db, uid, int(form.get("recipe_id") or 0))
+            if recipe is None:
+                raise ValueError("Selecione o produto vendido.")
+            if form.get("batches"):
+                batches = parse_number(form.get("batches"))
+            else:
+                amount = parse_number(form.get("quantity"))
+                if not amount:
+                    raise ValueError("Informe a quantidade vendida.")
+                batches = services.batches_from_amount(recipe, amount, form.get("mode", "u"))
             price = parse_number(form.get("price_charged"))
             if price is None:
-                raise ValueError("Informe o valor que você cobrou.")
-            other = parse_number(form.get("other_costs"), None)
+                raise ValueError("Informe o valor cobrado.")
             sale_id = services.register_sale(
-                db, uid, recipe_id,
-                batches=parse_number(form.get("batches"), 1) or 1,
-                price_charged=price,
+                db, uid, recipe["id"], batches=batches or 0, price_charged=price,
                 date=parse_date(form.get("date")),
                 customer=form.get("customer", "").strip() or None,
-                other_costs=other,
+                other_costs=parse_number(form.get("other_costs"), None),
                 deduct_stock=bool(form.get("deduct_stock")),
                 notes=form.get("notes", "").strip() or None,
             )
             db.commit()
-            sale = db.execute("SELECT * FROM sales WHERE id = ?", (sale_id,)).fetchone()
+            sale = services.get_sale(db, uid, sale_id)
             profit = services.sale_profit(sale)
             if profit >= 0:
-                flash(f"Venda registrada! Lucro de {brl(profit)}.", "success")
+                flash(f"Venda registrada. Lucro de {brl(profit)}.", "success")
             else:
-                flash(f"Venda registrada, mas deu PREJUÍZO de {brl(-profit)}. "
-                      "Reveja o preço dessa receita.", "error")
+                flash(f"Venda registrada com prejuízo de {brl(-profit)}.", "error")
             return redirect(url_for("vendas.detail", id=sale_id))
         except (ValueError, services.BusinessError) as e:
             db.rollback()
             flash(str(e), "error")
-    recipes = db.execute(
-        "SELECT * FROM recipes WHERE user_id = ? ORDER BY name COLLATE NOCASE", (uid,)
-    ).fetchall()
-    return render_template(
-        "vendas/form.html", recipes=recipes, form=form,
-        selected=request.args.get("receita", type=int),
-    )
+    return render_template("vendas/form.html", recipes=recipes, form=form,
+                           selected=request.args.get("receita", type=int))
 
 
 @bp.route("/<int:id>")
 @login_required
 def detail(id):
     db = get_db()
-    sale = db.execute(
-        "SELECT * FROM sales WHERE id = ? AND user_id = ?", (id, g.user["id"])
-    ).fetchone()
+    sale = services.get_sale(db, g.user["id"], id)
     if sale is None:
         abort(404)
     items = db.execute("SELECT * FROM sale_items WHERE sale_id = ? ORDER BY cost DESC", (id,)).fetchall()
-    return render_template("vendas/detail.html", sale=sale, items=items, profit=services.sale_profit(sale))
+    return render_template("vendas/detail.html", sale=sale, items=items,
+                           profit=services.sale_profit(sale), qty_label=services.sale_qty_label)
 
 
 @bp.route("/<int:id>/preco", methods=("POST",))
 @login_required
 def update_price(id):
-    """Corrige o valor cobrado / outros custos depois da venda."""
+    """Corrige o valor cobrado / custos extras depois da venda."""
     db = get_db()
-    sale = db.execute(
-        "SELECT * FROM sales WHERE id = ? AND user_id = ?", (id, g.user["id"])
-    ).fetchone()
+    sale = services.get_sale(db, g.user["id"], id)
     if sale is None:
         abort(404)
     try:
         price = parse_number(request.form.get("price_charged"), sale["price_charged"])
         other = parse_number(request.form.get("other_costs"), sale["other_costs"])
-        db.execute(
-            "UPDATE sales SET price_charged = ?, other_costs = ? WHERE id = ?", (price, other, id)
-        )
+        db.execute("UPDATE sales SET price_charged = ?, other_costs = ? WHERE id = ?", (price, other, id))
         db.commit()
-        flash("Valores da venda atualizados.", "success")
+        flash("Venda corrigida.", "success")
     except ValueError as e:
         flash(str(e), "error")
     return redirect(url_for("vendas.detail", id=id))
@@ -114,7 +105,8 @@ def delete(id):
     try:
         services.delete_sale(db, g.user["id"], id)
         db.commit()
-        flash("Venda excluída. O material voltou para o estoque.", "success")
+        flash("Venda excluída. Os ingredientes voltaram ao estoque.", "success")
     except services.BusinessError as e:
+        db.rollback()
         flash(str(e), "error")
     return redirect(url_for("vendas.index"))

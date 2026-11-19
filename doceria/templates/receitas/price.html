@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import back, calc %}
+{% block title %}Calcular preço{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('receitas.index'), 'Receitas') }}
+<div class="page-head"><div><h1>Calcular preço</h1><p class="sub">Quanto cobrar por uma encomenda.</p></div></div>
+<form method="get" class="panel form-panel auto-submit" id="price-form">
+  <div class="form-body">
+    <div class="f"><label for="c-r">Receita</label>
+      <select id="c-r" name="receita" data-reset="qtd">
+        <option value="">Selecione</option>
+        {% for x in recipes %}<option value="{{ x.id }}" {{ 'selected' if recipe and x.id == recipe.id }}>{{ x.name }}</option>{% endfor %}
+      </select></div>
+    {% if recipe %}
+    <div class="f"><label for="c-q">Quantidade da encomenda</label>
+      <div class="qty"><input id="c-q" name="qtd" inputmode="decimal" value="{{ result.amount|inum if result else '' }}" placeholder="{{ recipe.yield_qty|num }}">
+        <select name="modo" aria-label="Unidade">
+          <option value="u" {{ 'selected' if not result or result.mode == 'u' }}>{{ recipe.yield_unit }}</option>
+          {% if recipe.yield_qty != 1 %}<option value="r" {{ 'selected' if result and result.mode == 'r' }}>receitas inteiras</option>{% endif %}
+        </select></div></div>
+    {% set mg = result.margin|int if result else recipe.target_margin|int %}
+    <div class="f"><label for="c-m">Margem de lucro</label>
+      <select id="c-m" name="margem">
+        {% for m in (margins + ([mg] if mg not in margins else [])) %}<option value="{{ m }}" {{ 'selected' if m == mg }}>{{ m }}%{{ ' (dobro do custo)' if m == 100 else (' (triplo do custo)' if m == 200 else '') }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    <noscript><button class="btn">Calcular</button></noscript>
+    {% if error %}<p class="neg">{{ error }}</p>{% endif %}
+    {% if result %}{% set c = result.calc %}
+      {% set rows = [('Custo de ' ~ c.yield_total|num ~ ' ' ~ recipe.yield_unit, c.total_cost|brl), ('Lucro', (c.suggested_price - c.total_cost)|brl)] %}
+      {% if c.yield_total > 1 %}{% set rows = rows + [('Preço por unidade', c.suggested_per_unit|brl)] %}{% endif %}
+      {{ calc(rows, ('Preço da encomenda', c.suggested_price|brl), ('Sem preço informado: ' ~ c.missing_price|join(', ') ~ '.') if c.missing_price else '') }}
+    {% endif %}
+  </div>
+  {% if recipe %}<div class="form-foot"><a class="btn primary" href="{{ url_for('vendas.create', receita=recipe.id) }}">{{ icon('plus') }}Registrar venda desta receita</a></div>{% endif %}
+</form>
+{% endblock %}

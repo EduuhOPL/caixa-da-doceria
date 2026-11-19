@@ -1,10 +1,17 @@
-"""Doceria — controle de caixa, receitas e materiais para quem faz bolos e doces."""
+"""Doceria: controle de caixa, receitas e materiais para quem faz bolos e doces."""
 import os
 
 from flask import Flask, g, session
 
 from . import db
-from .utils import check_csrf, csrf_token, register_filters
+from .utils import check_csrf, csrf_token, load_icons, register_filters
+
+try:  # lê o arquivo .env, se existir (DATABASE_URL do Supabase, SECRET_KEY...)
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass
 
 
 def create_app(test_config=None):
@@ -12,10 +19,15 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", "troque-esta-chave-em-producao"),
         DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "doceria.sqlite")),
+        DATABASE_URL=os.environ.get("DATABASE_URL") or None,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
     )
     if test_config:
         app.config.update(test_config)
 
+    load_icons(app)
     db.init_app(app)
     register_filters(app)
 

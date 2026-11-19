@@ -1,79 +1,79 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, delete_button, money_class, period_filter %}
-{% block title %}Caixa{% endblock %}
+{% from "_macros.html" import head, kpi, empty, period_nav, delete_button %}
+{% block title %}Financeiro{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>Caixa</h1>
-    <p class="muted">Dinheiro que realmente entrou (vendas) e saiu (compras de material e despesas).</p>
-  </div>
+{% call head('Financeiro', 'Resultado e movimentação do caixa.') %}
+  <a class="btn primary" href="{{ url_for('caixa.create') }}">{{ icon('plus') }}Lançar despesa</a>
+{% endcall %}
+{{ period_nav('caixa.index', period) }}
+
+<div class="kpis three">
+  {{ kpi('Entradas', s.cash_in|brl, 'vendas e outras entradas') }}
+  {{ kpi('Saídas', s.cash_out|brl, 'compras e despesas') }}
+  {{ kpi('Saldo', s.cash_balance|money, (stock_value|brl ~ ' em material no estoque') if s.cash_balance < 0 and stock_value > 0 else ' ') }}
 </div>
 
-{{ period_filter('caixa.index', start, end) }}
+<div class="grid2">
+  <section class="section">
+    <h2>Resultado de {{ period.name }}</h2>
+    <div class="panel"><table class="tbl dre"><tbody>
+      <tr><td>Vendas</td><td class="r">{{ s.revenue|brl }}</td></tr>
+      <tr><td>(−) Ingredientes usados</td><td class="r">{{ (-s.material_cost)|brl }}</td></tr>
+      <tr><td>(−) Custos extras das vendas</td><td class="r">{{ (-s.other_costs)|brl }}</td></tr>
+      <tr class="total"><td>Lucro bruto</td><td class="r">{{ s.profit|money }}</td></tr>
+      <tr><td>(−) Despesas</td><td class="r">{{ (-s.manual_out)|brl }}</td></tr>
+      {% if s.manual_in %}<tr><td>(+) Outras entradas</td><td class="r">{{ s.manual_in|brl }}</td></tr>{% endif %}
+      <tr class="total"><td>Resultado do período</td><td class="r">{{ s.net_result|money }}</td></tr>
+    </tbody></table></div>
+    <p class="faint small">O resultado considera o custo do material usado nas vendas. Compras de material entram no saldo do caixa.</p>
+  </section>
+  <section class="section">
+    <h2>Lucro por receita</h2>
+    {% if by_recipe %}
+    <div class="panel"><table class="tbl">
+      <thead><tr><th>Receita</th><th class="r">Vendas</th><th class="r">Lucro</th></tr></thead>
+      <tbody>{% for r in by_recipe %}<tr><td>{{ r.recipe_name }}<span class="t-sub">{{ r.revenue|brl }} faturados</span></td><td class="r">{{ r.sales }}</td><td class="r">{{ r.profit|money }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{{ empty('Sem vendas no período.') }}{% endif %}
+  </section>
+</div>
 
-<section class="stats">
-  <div class="stat"><span class="label">Entradas</span><strong class="pos">{{ s.cash_in|brl }}</strong><small>vendas {{ s.revenue|brl }} · avulsas {{ s.manual_in|brl }}</small></div>
-  <div class="stat"><span class="label">Saídas</span><strong class="neg">{{ s.cash_out|brl }}</strong><small>compras {{ s.purchases|brl }} · despesas {{ s.manual_out|brl }}</small></div>
-  <div class="stat highlight {{ money_class(s.cash_balance) }}"><span class="label">Saldo do período</span><strong>{{ s.cash_balance|brl }}</strong></div>
-  <div class="stat"><span class="label">Resultado (lucro das vendas − despesas)</span><strong class="{{ money_class(s.net_result) }}">{{ s.net_result|brl }}</strong><small>não conta material que ainda está no estoque</small></div>
-</section>
-
-<div class="grid-side">
-  <section class="card">
-    <h2>Novo lançamento</h2>
-    <form method="post" class="form">
-      {{ csrf() }}
-      <div class="segmented">
-        <label><input type="radio" name="kind" value="saida" {{ 'checked' if form.get('kind', 'saida') == 'saida' }} data-kind> Saída (despesa)</label>
-        <label><input type="radio" name="kind" value="entrada" {{ 'checked' if form.get('kind') == 'entrada' }} data-kind> Entrada</label>
-      </div>
-      <label>Descrição <input name="description" value="{{ form.get('description', '') }}" required placeholder="Ex.: Botijão de gás"></label>
-      <div class="grid-2">
-        <label>Valor (R$) <input name="amount" inputmode="decimal" value="{{ form.get('amount', '') }}" required></label>
-        <label>Data <input type="date" name="date" value="{{ form.get('date') or '' }}" data-today></label>
-      </div>
-      <label>Categoria
-        <select name="category" data-cat-out>{% for c in categories_out %}<option>{{ c }}</option>{% endfor %}</select>
-        <select name="category" data-cat-in disabled hidden>{% for c in categories_in %}<option>{{ c }}</option>{% endfor %}</select>
-      </label>
-      <button class="btn btn-primary btn-block">Lançar</button>
-    </form>
-    <p class="hint">Compras de ingredientes são lançadas em <a href="{{ url_for('compras.index') }}">Compras</a> e vendas em <a href="{{ url_for('vendas.create') }}">Vendas</a> — elas entram aqui automaticamente.</p>
-
-    {% if by_category %}
-    <h2>Saídas por categoria</h2>
-    {% set maxc = by_category[0][1] or 1 %}
-    {% for cat, total in by_category %}
-    <div class="bar-row">
-      <span class="bar-label">{{ cat }}</span>
-      <span class="bar warm"><span style="width: {{ (total / maxc * 100)|round(1) }}%"></span></span>
-      <span class="bar-value">{{ total|brl }}</span>
-    </div>
+{% if materials %}
+<section class="section">
+  <div class="section-head"><h2>Material usado</h2><a href="{{ url_for('relatorios.consumption_csv', **period.args()) }}">Exportar planilha</a></div>
+  <div class="panel"><table class="tbl stack">
+    <thead><tr><th>Item</th><th class="r">Usado</th><th class="r">Custo do usado</th><th class="r">Comprado</th><th class="r">Valor comprado</th></tr></thead>
+    <tbody>
+    {% for m in materials %}
+      <tr><td class="main">{{ m.name }}</td><td class="r" data-l="Usado">{{ m.quantity|qty(m.unit) }}</td><td class="r" data-l="Custo">{{ m.cost|brl }}</td>
+        <td class="r hide-m">{{ m.bought_qty|qty(m.unit) if m.bought_qty else '-' }}</td><td class="r hide-m">{{ m.bought_spent|brl if m.bought_spent else '-' }}</td></tr>
     {% endfor %}
-    {% endif %}
-  </section>
+    </tbody>
+    <tfoot><tr><td class="main">Total</td><td class="hide-m"></td><td class="r" data-l="Custo">{{ material_total|brl }}</td><td class="hide-m"></td><td class="r hide-m">{{ material_bought|brl }}</td></tr></tfoot>
+  </table></div>
+</section>
+{% endif %}
 
-  <section class="card table-wrap">
-    <h2>Extrato</h2>
-    {% if movements %}
-    <table class="table">
-      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead>
-      <tbody>
-      {% for m in movements %}
-        <tr>
-          <td>{{ m.date|date_br }}</td>
-          <td>
-            {% if m.origin == 'venda' %}<a href="{{ url_for('vendas.detail', id=m.id) }}">{{ m.description }}</a>
-            {% else %}{{ m.description }}{% endif %}
-          </td>
-          <td><span class="tag {{ 'tag-in' if m.kind == 'entrada' else 'tag-out' }}">{{ m.category }}</span></td>
-          <td class="r {{ 'pos' if m.kind == 'entrada' else 'neg' }}">{{ '+' if m.kind == 'entrada' else '−' }} {{ m.amount|brl }}</td>
-          <td class="r">{% if m.origin == 'avulso' %}{{ delete_button(url_for('caixa.delete', id=m.id), '×', 'Excluir este lançamento?') }}{% endif %}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-    {% else %}<p class="muted">Nenhuma movimentação neste período.</p>{% endif %}
-  </section>
-</div>
+<section class="section">
+  <div class="section-head"><h2>Movimentações</h2>{% if movements %}<a href="{{ url_for('relatorios.cash_csv', **period.args()) }}">Exportar planilha</a>{% endif %}</div>
+  {% if movements %}
+  <div class="panel"><table class="tbl stack">
+    <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead>
+    <tbody>
+    {% for m in movements %}
+      <tr{% if m.origin == 'venda' %} class="go" tabindex="0" data-href="{{ url_for('vendas.detail', id=m.id) }}"{% endif %}>
+        <td class="num hide-m">{{ m.date|dshort }}</td>
+        <td class="main">{% if m.origin == 'venda' %}<a class="row-link" href="{{ url_for('vendas.detail', id=m.id) }}">{{ m.description }}</a>{% else %}{{ m.description }}{% endif %}
+          <span class="t-sub m-only">{{ m.date|dshort }} · {{ m.category }}</span></td>
+        <td class="hide-m">{{ m.category }}</td>
+        <td class="r">{% if m.kind == 'entrada' %}<span class="pos">+{{ m.amount|brl }}</span>{% else %}<span class="neg">−{{ m.amount|brl }}</span>{% endif %}</td>
+        <td class="w-act end">{% if m.origin == 'avulso' %}{{ delete_button(url_for('caixa.delete', id=m.id), 'Excluir lançamento', 'Excluir este lançamento?', icon_only=true) }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if hidden %}<div class="more-row"><a href="{{ url_for('caixa.index', tudo=1, **period.args()) }}">Mostrar mais {{ hidden }}</a></div>{% endif %}
+  </div>
+  {% else %}{{ empty('Nenhuma movimentação em ' ~ period.name ~ '.') }}{% endif %}
+</section>
 {% endblock %}

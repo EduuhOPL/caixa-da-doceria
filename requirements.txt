@@ -1,1 +1,6 @@
 Flask>=3.0,<4
+python-dotenv>=1.0
+# PostgreSQL / Supabase (necessário só quando DATABASE_URL está definido)
+psycopg[binary]>=3.2,<4
+psycopg-pool>=3.2,<4
+gunicorn>=22; platform_system != 'Windows'

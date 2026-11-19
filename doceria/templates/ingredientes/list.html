@@ -1,54 +1,36 @@
 {% extends "base.html" %}
-{% from "_macros.html" import delete_button %}
-{% block title %}Ingredientes{% endblock %}
+{% from "_macros.html" import empty %}
+{% block title %}Estoque{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>Ingredientes e materiais</h1>
-    <p class="muted">Tudo que entra nas receitas: ingredientes, embalagens, forminhas, velas…</p>
-  </div>
-  <div class="actions">
-    <a class="btn btn-primary" href="{{ url_for('ingredientes.create') }}">+ Novo ingrediente</a>
-    <a class="btn" href="{{ url_for('compras.index') }}">+ Registrar compra</a>
-  </div>
+{% include "_stock_head.html" %}
+<div class="toolbar">
+  <div class="seg"><a href="{{ url_for('ingredientes.index') }}" class="on">Itens</a><a href="{{ url_for('compras.index') }}">Compras</a></div>
+  {% if has_any %}
+  <form method="get" class="search auto-submit" role="search">
+    {{ icon('magnifying-glass', 'sm') }}<input type="search" name="q" value="{{ q }}" placeholder="Buscar item" aria-label="Buscar item" data-debounce>
+  </form>
+  {% endif %}
 </div>
-
-<form class="search" method="get">
-  <input name="q" value="{{ q }}" placeholder="Buscar ingrediente…">
-  <button class="btn btn-small">Buscar</button>
-</form>
-
 {% if rows %}
-<div class="card table-wrap">
-<table class="table">
-  <thead>
-    <tr><th>Ingrediente</th><th class="r">Em estoque</th><th class="r">Mínimo</th><th class="r">Custo médio</th><th class="r">Valor em estoque</th><th class="r">Receitas</th><th></th></tr>
-  </thead>
+<div class="panel"><table class="tbl stack">
+  <thead><tr><th>Item</th><th class="r">Em estoque</th><th class="r">Mínimo</th><th class="r">Preço médio</th><th class="r">Valor em estoque</th><th>Situação</th></tr></thead>
   <tbody>
   {% for i in rows %}
-    {% set low = (i.min_stock > 0 and i.stock <= i.min_stock) or i.stock < 0 %}
-    <tr class="{{ 'row-warn' if low }}">
-      <td><a href="{{ url_for('ingredientes.edit', id=i.id) }}"><b>{{ i.name }}</b></a></td>
-      <td class="r {{ 'neg' if i.stock < 0 else ('warn' if low) }}">{{ i.stock|qty(i.unit) }}{% if low %} ⚠️{% endif %}</td>
-      <td class="r muted">{{ i.min_stock|qty(i.unit) }}</td>
-      <td class="r">{% if i.avg_cost > 0 %}{{ i.avg_cost|unit_price(i.unit) }}{% else %}<span class="warn">sem preço</span>{% endif %}</td>
-      <td class="r">{{ ([i.stock, 0]|max * i.avg_cost)|brl }}</td>
-      <td class="r">{{ i.used_in }}</td>
-      <td class="r nowrap">
-        <a class="btn btn-small" href="{{ url_for('compras.index', ingrediente=i.id) }}">Comprar</a>
-        <a class="btn btn-small" href="{{ url_for('ingredientes.edit', id=i.id) }}">Editar</a>
-        {{ delete_button(url_for('ingredientes.delete', id=i.id), 'Excluir', 'Excluir este ingrediente?') }}
-      </td>
+    <tr class="go" tabindex="0" data-href="{{ url_for('ingredientes.edit', id=i.id) }}">
+      <td class="main"><a class="row-link" href="{{ url_for('ingredientes.edit', id=i.id) }}">{{ i.name }}</a></td>
+      <td class="r" data-l="Estoque">{{ i.stock|qty(i.unit) }}</td>
+      <td class="r hide-m">{{ i.min_stock|qty(i.unit) if i.min_stock else '-' }}</td>
+      <td class="r" data-l="Preço">{% if i.avg_cost > 0 %}{{ i.avg_cost|unit_price(i.unit) }}{% else %}<span class="warn">não informado</span>{% endif %}</td>
+      <td class="r hide-m">{{ ([i.stock, 0]|max * i.avg_cost)|brl }}</td>
+      <td class="end">{% if i.stock <= 0 %}<span class="status neg">Sem estoque</span>{% elif i.min_stock > 0 and i.stock <= i.min_stock %}<span class="status warn">Baixo</span>{% else %}<span class="status pos">Normal</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
-  <tfoot><tr><td colspan="4">Total parado em estoque</td><td class="r"><b>{{ total|brl }}</b></td><td colspan="2"></td></tr></tfoot>
-</table>
-</div>
+  <tfoot><tr><td class="main">{{ rows|length }} {{ plural(rows|length, 'item', 'itens') }}</td><td class="hide-m"></td><td class="hide-m"></td><td class="hide-m"></td><td class="r" data-l="Valor em estoque">{{ total|brl }}</td><td class="hide-m"></td></tr></tfoot>
+</table></div>
+{% elif q %}
+{{ empty('Nenhum item encontrado.') }}
 {% else %}
-<div class="card empty">
-  <p>Nenhum ingrediente {% if q %}encontrado{% else %}cadastrado ainda{% endif %}.</p>
-  <a class="btn btn-primary" href="{{ url_for('ingredientes.create') }}">Cadastrar o primeiro</a>
-</div>
+{% call empty('Nenhum item cadastrado. Comece pelo que você mais usa: farinha, açúcar, leite condensado, caixas.') %}<a class="btn primary" href="{{ url_for('ingredientes.create') }}">Novo item</a>{% endcall %}
 {% endif %}
 {% endblock %}

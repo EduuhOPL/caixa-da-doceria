@@ -1,74 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Planejar produção{% endblock %}
+{% from "_macros.html" import back %}
+{% block title %}Lista de compras{% endblock %}
+{% block page_class %}narrow{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>Planejar produção e lista de compras</h1>
-    <p class="muted">Escolha as receitas que vai fazer (ex.: encomendas da semana) e veja quanto de material precisa, o que falta no estoque e quanto vai gastar.</p>
-  </div>
-</div>
-
-{% if not recipes %}
-<div class="card empty"><p>Cadastre receitas para planejar.</p><a class="btn btn-primary" href="{{ url_for('receitas.create') }}">+ Nova receita</a></div>
-{% else %}
-<form method="get" class="card form" id="plan-form">
-  <table class="table items-table">
-    <thead><tr><th>Receita</th><th>Quantas receitas</th><th></th></tr></thead>
-    <tbody id="items">
-      {% for row in (rows or [{}, {}]) %}
-      <tr class="item-row">
-        <td><select name="receita">
-          <option value="">—</option>
-          {% for r in recipes %}<option value="{{ r.id }}" {{ 'selected' if row.recipe_id == r.id|string }}>{{ r.name }} (rende {{ r.yield_qty|num }} {{ r.yield_unit }})</option>{% endfor %}
-        </select></td>
-        <td><input name="qtd" inputmode="decimal" value="{{ row.qtd or '1' }}" size="5"></td>
-        <td><button type="button" class="btn btn-small btn-danger-ghost" data-remove-row>×</button></td>
-      </tr>
+{{ back(url_for('ingredientes.index'), 'Estoque') }}
+<div class="page-head"><div><h1>Lista de compras</h1><p class="sub">Informe a produção planejada. A lista mostra o que falta no estoque.</p></div></div>
+<form method="get" class="panel form-panel" id="plan-form">
+  <div class="form-body">
+    <div class="lines" id="p-lines">
+      {% for row in rows %}
+      <div class="line plan">
+        <select name="receita" class="p-name p-r" aria-label="Receita">
+          <option value="">Selecione</option>
+          {% for r in recipes %}<option value="{{ r.id }}" data-yield="{{ r.yield_qty }}" data-yield-unit="{{ r.yield_unit }}" {{ 'selected' if row.recipe_id == r.id|string }}>{{ r.name }}</option>{% endfor %}
+        </select>
+        <input name="qtd" class="p-q" inputmode="decimal" placeholder="Qtd." value="{{ row.qtd or '' }}" aria-label="Quantidade">
+        <select name="modo" class="p-u" aria-label="Unidade" data-selected="{{ row.modo or 'u' }}"></select>
+        <button type="button" class="btn ghost icon-only p-x" aria-label="Remover">{{ icon('x', 'sm') }}</button>
+      </div>
       {% endfor %}
-    </tbody>
-  </table>
-  <div class="actions">
-    <button type="button" class="btn btn-small" id="add-row">+ Adicionar receita</button>
-    <button class="btn btn-primary">Calcular material</button>
+    </div>
+    <div class="actions"><button type="button" class="btn" id="r-add">{{ icon('plus', 'sm') }}Adicionar receita</button></div>
   </div>
+  <div class="form-foot"><button class="btn primary">Gerar lista</button></div>
 </form>
-{% endif %}
 
 {% if result %}
-<section class="stats">
-  <div class="stat"><span class="label">Custo total da produção</span><strong>{{ result.total_cost|brl }}</strong></div>
-  <div class="stat"><span class="label">Itens faltando</span><strong class="{{ 'neg' if result.missing_count else 'pos' }}">{{ result.missing_count }}</strong></div>
-  <div class="stat highlight"><span class="label">Estimativa da lista de compras</span><strong>{{ result.shopping_total|brl }}</strong><small>pelo preço médio que você pagou</small></div>
-</section>
-
-<section class="card table-wrap">
-  <div class="card-head"><h2>Material necessário</h2><button class="btn btn-small" onclick="window.print()">🖨 Imprimir lista</button></div>
-  <table class="table">
-    <thead><tr><th>Material</th><th class="r">Precisa</th><th class="r">Tem no estoque</th><th class="r">Falta comprar</th><th class="r">Custo estimado da falta</th></tr></thead>
+<section class="section">
+  <div class="section-head"><h2>Resultado</h2><span class="muted small">custo da produção: {{ result.total_cost|brl }}</span></div>
+  <div class="panel"><table class="tbl stack">
+    <thead><tr><th>Item</th><th class="r">Precisa</th><th class="r">Tem</th><th class="r">Comprar</th></tr></thead>
     <tbody>
     {% for m in result.materials %}
-      <tr class="{{ 'row-warn' if m.missing > 0 }}">
-        <td>{{ m.name }}</td>
-        <td class="r"><b>{{ m.needed|qty(m.unit) }}</b></td>
-        <td class="r">{{ m.stock|qty(m.unit) }}</td>
-        <td class="r {{ 'neg' if m.missing > 0 else 'pos' }}">{{ m.missing|qty(m.unit) if m.missing > 0 else 'ok ✓' }}</td>
-        <td class="r">{{ m.missing_cost|brl if m.missing > 0 else '—' }}</td>
-      </tr>
+      <tr><td class="main">{{ m.name }}</td><td class="r" data-l="Precisa">{{ m.needed|qty(m.unit) }}</td>
+        <td class="r" data-l="Tem">{{ ([m.stock, 0]|max)|qty(m.unit) }}</td>
+        <td class="r end" data-l="Comprar">{% if m.missing > 0 %}<b>{{ m.missing|qty(m.unit) }}</b>{% else %}<span class="faint">nada</span>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
-  </table>
+    <tfoot><tr><td class="main" colspan="3">Gasto estimado</td><td class="r end">{{ result.shopping_total|brl }}</td></tr></tfoot>
+  </table></div>
 </section>
-
-<section class="card table-wrap">
-  <h2>Custo por receita do plano</h2>
-  <table class="table">
-    <thead><tr><th>Receita</th><th class="r">Receitas</th><th class="r">Rendimento</th><th class="r">Custo</th><th class="r">Preço sugerido</th></tr></thead>
-    <tbody>
-    {% for c in result.recipes %}
-      <tr><td>{{ c.recipe.name }}</td><td class="r">{{ c.batches|num }}</td><td class="r">{{ c.yield_total|num }} {{ c.recipe.yield_unit }}</td><td class="r">{{ c.total_cost|brl }}</td><td class="r pos">{{ c.suggested_price|brl }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</section>
+{% elif submitted %}
+<p class="warn">Selecione ao menos uma receita com quantidade.</p>
 {% endif %}
 {% endblock %}

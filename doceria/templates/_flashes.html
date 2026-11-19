@@ -1,0 +1,7 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="notice {{ 'ok' if cat == 'success' else ('err' if cat == 'error' else '') }}" role="{{ 'alert' if cat == 'error' else 'status' }}">
+    {{ icon('check-circle' if cat == 'success' else ('warning-circle' if cat == 'error' else 'info')) }}<p>{{ msg }}</p>
+  </div>
+  {% endfor %}
+{% endwith %}

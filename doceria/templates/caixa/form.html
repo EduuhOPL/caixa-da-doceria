@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, back %}
+{% block title %}Lançar no caixa{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('caixa.index'), 'Financeiro') }}
+<div class="page-head"><h1>Lançar no caixa</h1></div>
+{% set kind = form.get('kind', 'saida') %}
+<form method="post" class="panel form-panel" id="cash-form">
+  {{ csrf() }}
+  <div class="form-body">
+    <div class="f"><span class="lbl">Tipo</span>
+      <div class="radio two" role="radiogroup">
+        <label><input type="radio" name="kind" value="saida" {{ 'checked' if kind == 'saida' }} data-kind>Despesa</label>
+        <label><input type="radio" name="kind" value="entrada" {{ 'checked' if kind == 'entrada' }} data-kind>Entrada</label>
+      </div></div>
+    <div class="f"><label for="k-t">Descrição</label><input id="k-t" name="description" required value="{{ form.get('description', '') }}" placeholder="Ex.: Botijão de gás"></div>
+    <div class="f big"><label for="k-v">Valor (R$)</label><input id="k-v" name="amount" inputmode="decimal" required value="{{ form.get('amount', '') }}" placeholder="0,00"></div>
+    <div class="row2">
+      <div class="f"><label for="k-c">Categoria</label>
+        <select id="k-c" name="category" data-cat-out {{ 'disabled hidden' if kind == 'entrada' }}>{% for c in categories_out %}<option {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}</select>
+        <select name="category" data-cat-in aria-label="Categoria" {{ 'disabled hidden' if kind != 'entrada' }}>{% for c in categories_in %}<option {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}</select></div>
+      <div class="f"><label for="k-d">Data</label><input type="date" id="k-d" name="date" value="{{ form.get('date') or '' }}" data-today></div>
+    </div>
+    <p class="faint small">Vendas e compras de material entram no caixa automaticamente.</p>
+  </div>
+  <div class="form-foot">
+    <a class="btn" href="{{ url_for('caixa.index') }}">Cancelar</a>
+    <button class="btn primary">Salvar</button>
+  </div>
+</form>
+{% endblock %}
