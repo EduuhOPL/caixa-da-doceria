@@ -99,8 +99,8 @@ class Database:
         self.conn.rollback()
 
     def close(self):
-        if self.kind == "sqlite":
-            self.conn.close()
+        if self.kind == "sqlite" or self.pool is None:
+            self.conn.close()  # sem pool (SQLite ou Vercel): fecha a conexão
             return
         try:
             self.conn.rollback()
@@ -118,7 +118,7 @@ def _pool(app):
             min_size=1,
             max_size=int(os.environ.get("DB_POOL_SIZE", 5)),
             # prepare_threshold=None: o pooler do Supabase (porta 6543) não aceita prepared statements
-            kwargs={"row_factory": _pg_row_factory, "prepare_threshold": None, "autocommit": False},
+            kwargs=PG_OPTIONS,
             check=ConnectionPool.check_connection,
             open=True,
         )
@@ -127,8 +127,16 @@ def _pool(app):
     return pool
 
 
+PG_OPTIONS = {"row_factory": _pg_row_factory, "prepare_threshold": None, "autocommit": False}
+
+
 def connect(app):
     if app.config.get("DATABASE_URL"):
+        if not app.config.get("DB_POOL", True):
+            # Funções serverless (Vercel): uma conexão curta por acesso, via pooler do Supabase (porta 6543)
+            if psycopg is None:
+                raise RuntimeError("Instale: pip install 'psycopg[binary]'")
+            return Database(psycopg.connect(app.config["DATABASE_URL"], connect_timeout=10, **PG_OPTIONS), "postgres")
         pool = _pool(app)
         return Database(pool.getconn(), "postgres", pool)
     conn = sqlite3.connect(app.config["DATABASE"])
@@ -153,8 +161,12 @@ def schema_file(kind):
     return "schema_postgres.sql" if kind == "postgres" else "schema.sql"
 
 
-def init_db():
+def init_db(only_if_missing=False):
     db = get_db()
+    if only_if_missing and db.kind == "postgres":
+        # Evita rodar o script de criação a cada vez que a função da Vercel liga
+        if db.execute("SELECT to_regclass('public.cash_entries')").fetchone()[0] is not None:
+            return
     with current_app.open_resource(schema_file(db.kind)) as f:
         db.executescript(f.read().decode("utf8"))
     db.commit()
@@ -175,4 +187,4 @@ def init_app(app):
     if not app.config.get("DATABASE_URL"):
         os.makedirs(os.path.dirname(app.config["DATABASE"]) or ".", exist_ok=True)
     with app.app_context():
-        init_db()
+        init_db(only_if_missing=True)

@@ -69,14 +69,23 @@ python run.py                      # http://localhost:5000
 
 `flask --app doceria seed-demo` também funciona com o Supabase (cria a conta de exemplo lá).
 
-## Publicar na internet
+## Publicar na Vercel
 
-Qualquer serviço que rode Python (Render, Railway, Fly.io, uma VPS) serve. Configure as variáveis `SECRET_KEY`,
-`DATABASE_URL` e `SESSION_COOKIE_SECURE=1`, e use como comando de início:
+O projeto já vem pronto para a Vercel: `app.py` é o ponto de entrada, `vercel.json` fixa a função em
+**São Paulo (gru1)**, a mesma região do Supabase, e na Vercel o sistema abre uma conexão curta por acesso.
 
-```bash
-gunicorn "doceria:create_app()" --bind 0.0.0.0:$PORT
-```
+1. Em [vercel.com](https://vercel.com), entre com o GitHub e clique em **Add New → Project**.
+2. Escolha o repositório `ml-afiliados` e clique em **Import**. Não precisa mudar Framework, Build ou Output.
+3. Antes de clicar em **Deploy**, abra **Environment Variables** e adicione:
+   - `DATABASE_URL`: a connection string do **Transaction pooler** do Supabase (porta **6543**), sem aspas:
+     `postgresql://postgres.SEU_PROJETO:SUA_SENHA@aws-1-sa-east-1.pooler.supabase.com:6543/postgres?sslmode=require`
+   - `SECRET_KEY`: uma frase longa e aleatória (gere com `python -c "import secrets; print(secrets.token_hex(32))"`).
+4. Clique em **Deploy**. No primeiro acesso as tabelas são criadas no Supabase; depois é só criar a conta na tela de cadastro.
+
+A Vercel publica a branch principal (`main`). Toda alteração enviada para ela é publicada sozinha.
+Se faltar alguma variável, a página de erro da Vercel mostra qual configurar.
+
+Outros serviços (Render, Railway, Fly.io, VPS) também funcionam, com `gunicorn "doceria:create_app()" --bind 0.0.0.0:$PORT`.
 
 ## Variáveis de ambiente
 
@@ -84,8 +93,9 @@ gunicorn "doceria:create_app()" --bind 0.0.0.0:$PORT
 |---|---|---|
 | `DATABASE_URL` | vazio (usa SQLite) | Connection string do Supabase/PostgreSQL. |
 | `SECRET_KEY` | chave de desenvolvimento | **Troque em produção** (protege o login). |
-| `SESSION_COOKIE_SECURE` | `0` | `1` em produção com HTTPS. |
-| `DB_POOL_SIZE` | `5` | Máximo de conexões abertas com o banco. |
+| `SESSION_COOKIE_SECURE` | `0` (`1` na Vercel) | `1` em produção com HTTPS. |
+| `DB_POOL` | `1` (`0` na Vercel) | `0` desliga o pool e abre uma conexão por acesso (serverless). |
+| `DB_POOL_SIZE` | `5` | Máximo de conexões abertas com o banco (com pool). |
 | `DATABASE_PATH` | `instance/doceria.sqlite` | Arquivo SQLite (só sem `DATABASE_URL`). |
 | `HOST` / `PORT` | `127.0.0.1` / `5000` | Endereço do `python run.py`. |
 
@@ -113,5 +123,6 @@ doceria/
   static/              estilo, JavaScript e ícones
 web/caixa-da-doceria.html   versão web (página única publicada no claude.ai)
 tests/                      testes automáticos
-run.py                      inicia o servidor
+run.py                      inicia o servidor no computador
+app.py, vercel.json         publicação na Vercel
 ```

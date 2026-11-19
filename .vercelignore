@@ -1,0 +1,8 @@
+tests/
+web/
+instance/
+*.sqlite
+.env
+.venv/
+venv/
+requirements-dev.txt

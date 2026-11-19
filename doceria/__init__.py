@@ -14,18 +14,29 @@ except ImportError:
     pass
 
 
+DEV_SECRET = "troque-esta-chave-em-producao"
+
+
 def create_app(test_config=None):
+    on_vercel = bool(os.environ.get("VERCEL"))
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "troque-esta-chave-em-producao"),
+        SECRET_KEY=os.environ.get("SECRET_KEY", DEV_SECRET),
         DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "doceria.sqlite")),
         DATABASE_URL=os.environ.get("DATABASE_URL") or None,
+        # Na Vercel cada acesso é uma função curta: sem pool de conexões
+        DB_POOL=os.environ.get("DB_POOL", "0" if on_vercel else "1") == "1",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "1" if on_vercel else "0") == "1",
     )
     if test_config:
         app.config.update(test_config)
+    if on_vercel and not app.config.get("TESTING"):
+        if not app.config["DATABASE_URL"]:
+            raise RuntimeError("Configure DATABASE_URL nas variáveis de ambiente da Vercel (Settings → Environment Variables).")
+        if app.config["SECRET_KEY"] == DEV_SECRET:
+            raise RuntimeError("Configure SECRET_KEY nas variáveis de ambiente da Vercel (Settings → Environment Variables).")
 
     load_icons(app)
     db.init_app(app)

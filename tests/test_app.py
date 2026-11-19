@@ -11,7 +11,7 @@ from doceria.db import get_db
 from doceria.utils import Period, parse_number, qty, to_base
 
 PG_URL = os.environ.get("TEST_DATABASE_URL")
-BACKENDS = ["sqlite"] + (["postgres"] if PG_URL else [])
+BACKENDS = ["sqlite"] + (["postgres", "postgres-sem-pool"] if PG_URL else [])  # sem pool = modo Vercel
 
 
 def _reset_postgres():
@@ -24,11 +24,13 @@ def _reset_postgres():
 
 @pytest.fixture(params=BACKENDS)
 def app(request):
-    if request.param == "postgres":
+    if request.param.startswith("postgres"):
         _reset_postgres()
-        app = create_app({"TESTING": True, "DATABASE_URL": PG_URL, "SECRET_KEY": "test"})
+        app = create_app({"TESTING": True, "DATABASE_URL": PG_URL, "SECRET_KEY": "test",
+                          "DB_POOL": request.param == "postgres"})
         yield app
-        app.extensions["doceria_pool"].close()
+        if "doceria_pool" in app.extensions:
+            app.extensions["doceria_pool"].close()
     else:
         fd, path = tempfile.mkstemp(suffix=".sqlite")
         os.close(fd)
