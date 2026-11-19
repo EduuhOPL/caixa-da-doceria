@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, back, calc, delete_button %}
+{% block title %}Venda{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('vendas.index'), 'Vendas') }}
+<div class="page-head">
+  <div><h1>{{ sale.recipe_name }}</h1><p class="sub">{{ sale.date|date_br }} · {{ qty_label(sale) }}{% if sale.customer %} · {{ sale.customer }}{% endif %}</p></div>
+</div>
+
+{% set rows = [('Valor cobrado', sale.price_charged|brl), ('(−) Ingredientes', sale.material_cost|brl)] %}
+{% if sale.other_costs %}{% set rows = rows + [('(−) Custos extras', sale.other_costs|brl)] %}{% endif %}
+{% set label = 'Lucro' if profit >= 0 else 'Prejuízo' %}
+{% set pct_txt = (' (' ~ (profit / sale.price_charged * 100)|pct ~ ')') if sale.price_charged else '' %}
+{{ calc(rows, (label, ('<span class="' ~ ('pos' if profit >= 0 else 'neg') ~ '">' ~ (profit|abs)|brl ~ pct_txt ~ '</span>')|safe)) }}
+
+<section class="section">
+  <h2>Ingredientes usados</h2>
+  {% if not sale.stock_deducted %}<p class="faint">Esta venda não deu baixa no estoque.</p>{% endif %}
+  <div class="panel"><table class="tbl">
+    <thead><tr><th>Item</th><th class="r">Quantidade</th><th class="r">Custo</th></tr></thead>
+    <tbody>{% for it in items %}<tr><td>{{ it.ingredient_name }}</td><td class="r">{{ it.quantity|qty(it.unit) }}</td><td class="r">{{ it.cost|brl }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+{% if sale.notes %}<section class="section"><h2>Observação</h2><p>{{ sale.notes }}</p></section>{% endif %}
+
+<details class="more">
+  <summary>{{ icon('caret-right', 'sm') }}Corrigir valores</summary>
+  <div>
+    <form method="post" action="{{ url_for('vendas.update_price', id=sale.id) }}" class="form">
+      {{ csrf() }}
+      <div class="row2">
+        <div class="f"><label for="x-v">Valor cobrado (R$)</label><input id="x-v" name="price_charged" inputmode="decimal" value="{{ sale.price_charged|inum }}"></div>
+        <div class="f"><label for="x-o">Custos extras (R$)</label><input id="x-o" name="other_costs" inputmode="decimal" value="{{ sale.other_costs|inum }}"></div>
+      </div>
+      <div><button class="btn">Salvar correção</button></div>
+    </form>
+  </div>
+</details>
+
+<div class="actions">{{ delete_button(url_for('vendas.delete', id=sale.id), 'Excluir venda', 'Excluir esta venda?' ~ (' Os ingredientes voltam ao estoque.' if sale.stock_deducted else '')) }}</div>
+{% endblock %}

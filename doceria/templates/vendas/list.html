@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import head, kpi, empty, sales_table, period_nav %}
+{% block title %}Vendas{% endblock %}
+{% block content %}
+{% call head('Vendas', 'Cada venda registra o custo dos ingredientes usados e o lucro.') %}
+  <a class="btn primary" href="{{ url_for('vendas.create') }}">{{ icon('plus') }}Nova venda</a>
+{% endcall %}
+{{ period_nav('vendas.index', period, {'prejuizo': 1} if only_loss else {}) }}
+{% if only_loss %}<div class="notice">{{ icon('info') }}<p>Mostrando só as vendas com prejuízo.</p><a class="btn" href="{{ url_for('vendas.index', **period.args()) }}">Mostrar todas</a></div>{% endif %}
+
+{% if rows %}
+<div class="kpis three">
+  {{ kpi('Faturamento', s.revenue|brl, s.sales_count ~ ' ' ~ plural(s.sales_count, 'venda', 'vendas')) }}
+  {{ kpi('Custo', (s.material_cost + s.other_costs)|brl, 'ingredientes e custos extras') }}
+  {{ kpi('Lucro bruto', s.profit|money, ('margem de ' ~ s.margin|pct) if s.margin is not none else ' ') }}
+</div>
+{{ sales_table(rows, profit_of, qty_label, foot=true) }}
+<div><a class="btn" href="{{ url_for('relatorios.sales_csv', **period.args()) }}">{{ icon('download-simple') }}Exportar planilha</a></div>
+{% else %}
+{% call empty('Nenhuma venda em ' ~ period.name ~ '.') %}<a class="btn primary" href="{{ url_for('vendas.create') }}">Nova venda</a>{% endcall %}
+{% endif %}
+{% endblock %}

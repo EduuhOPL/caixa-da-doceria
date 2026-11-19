@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import head, empty %}
+{% block title %}Receitas{% endblock %}
+{% block content %}
+{% call head('Receitas', 'Custo calculado com o preço médio pago em cada ingrediente.') %}
+  {% if rows %}<a class="btn" href="{{ url_for('receitas.price') }}">{{ icon('calculator') }}Calcular preço</a>{% endif %}
+  <a class="btn primary" href="{{ url_for('receitas.create') }}">{{ icon('plus') }}Nova receita</a>
+{% endcall %}
+{% if rows %}
+<div class="panel"><table class="tbl stack">
+  <thead><tr><th>Receita</th><th class="r">Rendimento</th><th class="r">Custo</th><th class="r">Custo por unid.</th><th class="r">Preço sugerido</th><th class="r">Vendas no mês</th></tr></thead>
+  <tbody>
+  {% for item in rows %}{% set r = item.r %}{% set c = item.calc %}
+    <tr class="go" tabindex="0" data-href="{{ url_for('receitas.detail', id=r.id) }}">
+      <td class="main"><a class="row-link" href="{{ url_for('receitas.detail', id=r.id) }}">{{ r.name }}</a>
+        {% if c.missing_price %}<span class="t-sub warn">{{ c.missing_price|length }} {{ plural(c.missing_price|length, 'item', 'itens') }} sem preço</span>{% endif %}</td>
+      <td class="r" data-l="Rende">{{ r.yield_qty|num }} {{ r.yield_unit }}</td>
+      <td class="r" data-l="Custo">{{ c.total_cost|brl }}</td>
+      <td class="r hide-m">{{ c.cost_per_unit|brl }}</td>
+      <td class="r" data-l="Preço sugerido">{{ c.suggested_price|brl }}</td>
+      <td class="r hide-m">{{ item.sold }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+{% call empty('Nenhuma receita cadastrada.' if has_ingredients else 'Cadastre primeiro os itens do estoque. As receitas usam esses itens.') %}
+  {% if has_ingredients %}<a class="btn primary" href="{{ url_for('receitas.create') }}">Nova receita</a>{% else %}<a class="btn primary" href="{{ url_for('ingredientes.create') }}">Cadastrar item</a>{% endif %}
+{% endcall %}
+{% endif %}
+{% endblock %}

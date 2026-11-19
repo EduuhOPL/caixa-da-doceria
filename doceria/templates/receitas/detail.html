@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import back, calc, delete_button %}
+{% set r = c.recipe %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('receitas.index'), 'Receitas') }}
+<div class="page-head">
+  <div><h1>{{ r.name }}</h1><p class="sub">Rende {{ r.yield_qty|num }} {{ r.yield_unit }} por receita</p></div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('vendas.create', receita=r.id) }}">{{ icon('plus') }}Registrar venda</a></div>
+</div>
+
+<form method="get" class="f auto-submit">
+  <label for="rv-b">Quantidade de receitas</label>
+  <div class="qty"><input id="rv-b" name="receitas" inputmode="decimal" value="{{ c.batches|inum }}"><span class="muted">rende {{ c.yield_total|num }} {{ r.yield_unit }}</span></div>
+</form>
+
+{% if c.missing_price %}<div class="notice">{{ icon('warning-circle') }}<p>Sem preço informado: {{ c.missing_price|join(', ') }}. Esses itens entram com custo zero.</p></div>{% endif %}
+
+{% set many = r.yield_qty > 1 %}
+{% set rows = [('Ingredientes', c.material_cost|brl)] %}
+{% if c.other_costs %}{% set rows = rows + [('Custos extras', c.other_costs|brl)] %}{% endif %}
+{% set rows = rows + [(('<b>Custo total</b>')|safe, ('<b>' ~ c.total_cost|brl ~ '</b>')|safe)] %}
+{% if many %}{% set rows = rows + [('Custo por unidade', c.cost_per_unit|brl), ('Preço sugerido por unidade', c.suggested_per_unit|brl)] %}{% endif %}
+{{ calc(rows, ('Preço sugerido (margem de ' ~ c.margin|num ~ '%)', c.suggested_price|brl), 'Abaixo de ' ~ c.total_cost|brl ~ ' a venda dá prejuízo.') }}
+
+<section class="section">
+  <h2>Ingredientes</h2>
+  <div class="panel"><table class="tbl">
+    <thead><tr><th>Item</th><th class="r">Quantidade</th><th class="r">Custo</th></tr></thead>
+    <tbody>
+    {% for it in c['items'] %}{% set short = it.quantity > ([it.stock, 0]|max) %}
+      <tr><td>{{ it.name }}{% if short %}<span class="t-sub warn">em estoque: {{ it.stock|qty(it.unit) }}</span>{% endif %}</td>
+        <td class="r">{{ it.quantity|qty(it.unit) }}</td><td class="r">{{ it.cost|brl }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+{% if r.notes %}<section class="section"><h2>Modo de preparo</h2><p class="pre">{{ r.notes }}</p></section>{% endif %}
+
+<div class="actions">
+  <a class="btn" href="{{ url_for('receitas.edit', id=r.id) }}">{{ icon('pencil-simple') }}Editar</a>
+  {{ delete_button(url_for('receitas.delete', id=r.id), 'Excluir', 'Excluir esta receita? As vendas já registradas são mantidas.') }}
+</div>
+{% endblock %}

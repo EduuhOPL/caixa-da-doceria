@@ -1,0 +1,83 @@
+{% macro csrf() -%}
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro head(title, sub='') -%}
+<div class="page-head">
+  <div><h1>{{ title }}</h1>{% if sub %}<p class="sub">{{ sub }}</p>{% endif %}</div>
+  <div class="actions">{{ caller() if caller is defined }}</div>
+</div>
+{%- endmacro %}
+
+{% macro back(href, label='Voltar') -%}
+<a class="back" href="{{ href }}">{{ icon('arrow-left', 'sm') }}{{ label }}</a>
+{%- endmacro %}
+
+{% macro period_nav(endpoint, period, extra={}) -%}
+<div class="toolbar">
+  {% if period.custom %}
+  <div class="period"><span>{{ period.label }}</span></div>
+  <a class="btn" href="{{ url_for(endpoint, **extra) }}">Mês atual</a>
+  {% else %}
+  <div class="period">
+    <a href="{{ url_for(endpoint, **dict(extra, **period.prev_args())) }}" aria-label="Período anterior">{{ icon('caret-left', 'sm') }}</a>
+    <span>{{ period.label }}</span>
+    <a href="{{ url_for(endpoint, **dict(extra, **period.next_args())) }}" aria-label="Próximo período">{{ icon('caret-right', 'sm') }}</a>
+  </div>
+  <div class="seg">
+    <a href="{{ url_for(endpoint, **dict(extra, **period.month_args())) }}" class="{{ '' if period.is_year else 'on' }}">Mês</a>
+    <a href="{{ url_for(endpoint, **dict(extra, **period.year_args())) }}" class="{{ 'on' if period.is_year else '' }}">Ano</a>
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro kpi(label, value, sub='') -%}
+<div class="kpi"><span class="l">{{ label }}</span><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</div>
+{%- endmacro %}
+
+{% macro empty(text) -%}
+<div class="panel"><div class="empty"><p>{{ text }}</p>{{ caller() if caller is defined }}</div></div>
+{%- endmacro %}
+
+{% macro delete_button(action, label='Excluir', confirm='Confirmar exclusão?', icon_only=false) -%}
+<form method="post" action="{{ action }}" class="inline" data-confirm="{{ confirm }}">
+  {{ csrf() }}
+  {% if icon_only %}
+  <button class="btn ghost icon-only" aria-label="{{ label }}" title="{{ label }}">{{ icon('trash', 'sm') }}</button>
+  {% else %}
+  <button class="btn danger">{{ icon('trash') }}{{ label }}</button>
+  {% endif %}
+</form>
+{%- endmacro %}
+
+{% macro calc(rows, total=None, note='') -%}
+<div class="calc"><table><tbody>
+  {% for label, value in rows %}<tr><td>{{ label }}</td><td>{{ value }}</td></tr>{% endfor %}
+  {% if total %}<tr class="total"><td>{{ total[0] }}</td><td>{{ total[1] }}</td></tr>{% endif %}
+</tbody></table>{% if note %}<div class="note">{{ note }}</div>{% endif %}</div>
+{%- endmacro %}
+
+{% macro sales_table(rows, profit_of, qty_label, compact=false, foot=false) -%}
+<div class="panel"><table class="tbl stack">
+  <thead><tr><th>Data</th><th>Produto</th>{% if not compact %}<th>Cliente</th>{% endif %}<th class="r">Valor</th>{% if not compact %}<th class="r">Custo</th>{% endif %}<th class="r">Lucro</th></tr></thead>
+  <tbody>
+  {% for v in rows %}{% set p = profit_of(v) %}
+    <tr class="go" tabindex="0" data-href="{{ url_for('vendas.detail', id=v.id) }}">
+      <td class="num hide-m">{{ v.date|dshort }}</td>
+      <td class="main"><a class="row-link" href="{{ url_for('vendas.detail', id=v.id) }}">{{ v.recipe_name }}</a>
+        <span class="t-sub"><span class="m-only">{{ v.date|dshort }} · </span>{{ qty_label(v) }}{% if v.customer %}<span class="m-only"> · {{ v.customer }}</span>{% endif %}</span></td>
+      {% if not compact %}<td class="hide-m">{{ v.customer or '-' }}</td>{% endif %}
+      <td class="r" data-l="Valor">{{ v.price_charged|brl }}</td>
+      {% if not compact %}<td class="r hide-m">{{ (v.material_cost + v.other_costs)|brl }}</td>{% endif %}
+      <td class="r" data-l="Lucro">{{ p|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  {% if foot %}
+  {% set rev = rows|sum(attribute='price_charged') %}{% set cost = (rows|sum(attribute='material_cost')) + (rows|sum(attribute='other_costs')) %}
+  <tfoot><tr><td class="main">Total</td><td class="hide-m">{{ rows|length }} {{ plural(rows|length, 'venda', 'vendas') }}</td>{% if not compact %}<td class="hide-m"></td>{% endif %}
+    <td class="r" data-l="Valor">{{ rev|brl }}</td>{% if not compact %}<td class="r hide-m">{{ cost|brl }}</td>{% endif %}<td class="r" data-l="Lucro">{{ (rev - cost)|money }}</td></tr></tfoot>
+  {% endif %}
+</table></div>
+{%- endmacro %}

@@ -1,0 +1,6 @@
+{% from "_macros.html" import head %}
+{% call head('Estoque', 'Itens, quantidades e preço médio pago.') %}
+  {% if has_recipes %}<a class="btn" href="{{ url_for('relatorios.plan') }}">{{ icon('list-checks') }}Lista de compras</a>{% endif %}
+  <a class="btn" href="{{ url_for('ingredientes.create') }}">{{ icon('plus') }}Novo item</a>
+  <a class="btn primary" href="{{ url_for('compras.create') }}">{{ icon('shopping-cart-simple') }}Registrar compra</a>
+{% endcall %}

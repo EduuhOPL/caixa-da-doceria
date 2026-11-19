@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Meus dados{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Meus dados</h1></div>
+<form method="post" class="panel form-panel">
+  {{ csrf() }}
+  <div class="form-body">
+    <div class="f"><label for="name">Nome</label><input id="name" name="name" value="{{ g.user.name }}" required></div>
+    <div class="f"><label for="business_name">Nome da doceria</label><input id="business_name" name="business_name" value="{{ g.user.business_name or '' }}"><span class="help">Aparece no topo do menu.</span></div>
+    <div class="f"><label for="email">E-mail</label><input id="email" value="{{ g.user.email }}" disabled></div>
+    <div class="f"><label for="new_password">Nova senha <span class="faint">(em branco mantém a atual)</span></label><input type="password" id="new_password" name="new_password" minlength="6" autocomplete="new-password"></div>
+  </div>
+  <div class="form-foot"><button class="btn primary">Salvar</button></div>
+</form>
+<form method="post" action="{{ url_for('auth.logout') }}" class="actions">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <button class="btn">{{ icon('sign-out') }}Sair da conta</button>
+</form>
+{% endblock %}

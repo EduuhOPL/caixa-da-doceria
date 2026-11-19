@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import back %}
+{% block title %}Lista de compras{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('ingredientes.index'), 'Estoque') }}
+<div class="page-head"><div><h1>Lista de compras</h1><p class="sub">Informe a produção planejada. A lista mostra o que falta no estoque.</p></div></div>
+<form method="get" class="panel form-panel" id="plan-form">
+  <div class="form-body">
+    <div class="lines" id="p-lines">
+      {% for row in rows %}
+      <div class="line plan">
+        <select name="receita" class="p-name p-r" aria-label="Receita">
+          <option value="">Selecione</option>
+          {% for r in recipes %}<option value="{{ r.id }}" data-yield="{{ r.yield_qty }}" data-yield-unit="{{ r.yield_unit }}" {{ 'selected' if row.recipe_id == r.id|string }}>{{ r.name }}</option>{% endfor %}
+        </select>
+        <input name="qtd" class="p-q" inputmode="decimal" placeholder="Qtd." value="{{ row.qtd or '' }}" aria-label="Quantidade">
+        <select name="modo" class="p-u" aria-label="Unidade" data-selected="{{ row.modo or 'u' }}"></select>
+        <button type="button" class="btn ghost icon-only p-x" aria-label="Remover">{{ icon('x', 'sm') }}</button>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="actions"><button type="button" class="btn" id="r-add">{{ icon('plus', 'sm') }}Adicionar receita</button></div>
+  </div>
+  <div class="form-foot"><button class="btn primary">Gerar lista</button></div>
+</form>
+
+{% if result %}
+<section class="section">
+  <div class="section-head"><h2>Resultado</h2><span class="muted small">custo da produção: {{ result.total_cost|brl }}</span></div>
+  <div class="panel"><table class="tbl stack">
+    <thead><tr><th>Item</th><th class="r">Precisa</th><th class="r">Tem</th><th class="r">Comprar</th></tr></thead>
+    <tbody>
+    {% for m in result.materials %}
+      <tr><td class="main">{{ m.name }}</td><td class="r" data-l="Precisa">{{ m.needed|qty(m.unit) }}</td>
+        <td class="r" data-l="Tem">{{ ([m.stock, 0]|max)|qty(m.unit) }}</td>
+        <td class="r end" data-l="Comprar">{% if m.missing > 0 %}<b>{{ m.missing|qty(m.unit) }}</b>{% else %}<span class="faint">nada</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td class="main" colspan="3">Gasto estimado</td><td class="r end">{{ result.shopping_total|brl }}</td></tr></tfoot>
+  </table></div>
+</section>
+{% elif submitted %}
+<p class="warn">Selecione ao menos uma receita com quantidade.</p>
+{% endif %}
+{% endblock %}

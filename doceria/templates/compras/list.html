@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty, period_nav, delete_button %}
+{% block title %}Compras{% endblock %}
+{% block content %}
+{% include "_stock_head.html" %}
+<div class="toolbar">
+  <div class="seg"><a href="{{ url_for('ingredientes.index') }}">Itens</a><a href="{{ url_for('compras.index') }}" class="on">Compras</a></div>
+  {{ period_nav('compras.index', period) }}
+</div>
+{% if rows %}
+<div class="panel"><table class="tbl stack">
+  <thead><tr><th>Data</th><th>Item</th><th class="r">Quantidade</th><th class="r">Preço</th><th class="r">Valor</th><th></th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr>
+      <td class="num hide-m">{{ c.date|dshort }}</td>
+      <td class="main">{{ c.ingredient_name }}<span class="t-sub"><span class="m-only">{{ c.date|dshort }}</span>{% if c.supplier %}<span class="m-only"> · </span>{{ c.supplier }}{% endif %}</span></td>
+      <td class="r" data-l="Qtd.">{{ c.quantity|qty(c.unit) }}</td>
+      <td class="r hide-m">{{ (c.total_price / c.quantity if c.quantity else 0)|unit_price(c.unit) }}</td>
+      <td class="r" data-l="Valor">{{ c.total_price|brl }}</td>
+      <td class="w-act end">{{ delete_button(url_for('compras.delete', id=c.id), 'Excluir compra', 'Excluir a compra de ' ~ c.ingredient_name ~ '? A quantidade sai do estoque.', icon_only=true) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td class="main">Total</td><td class="hide-m"></td><td class="hide-m"></td><td class="hide-m"></td><td class="r" data-l="Valor">{{ total|brl }}</td><td class="hide-m"></td></tr></tfoot>
+</table></div>
+{% else %}
+{% call empty('Nenhuma compra em ' ~ period.name ~ '.') %}<a class="btn primary" href="{{ url_for('compras.create') }}">Registrar compra</a>{% endcall %}
+{% endif %}
+{% endblock %}

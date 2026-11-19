@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, back %}
+{% block title %}Nova venda{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('vendas.index'), 'Vendas') }}
+<div class="page-head"><h1>Nova venda</h1></div>
+{% set sel = (form.get('recipe_id')|int) if form.get('recipe_id') else selected %}
+<form method="post" class="panel form-panel" id="sale-form" data-cost-url="{{ url_for('receitas.cost_json', id=0) }}">
+  {{ csrf() }}
+  <div class="form-body">
+    <div class="f"><label for="s-r">Produto</label>
+      <select id="s-r" name="recipe_id" required>
+        <option value="">Selecione</option>
+        {% for r in recipes %}<option value="{{ r.id }}" data-yield="{{ r.yield_qty }}" data-yield-unit="{{ r.yield_unit }}" data-margin="{{ r.target_margin }}" {{ 'selected' if r.id == sel }}>{{ r.name }}</option>{% endfor %}
+      </select></div>
+    <div class="f"><label for="s-q">Quantidade</label>
+      <div class="qty"><input id="s-q" name="quantity" inputmode="decimal" required placeholder="0" value="{{ form.get('quantity', '') }}">
+        <select id="s-u" name="mode" aria-label="Unidade" data-selected="{{ form.get('mode', 'u') }}"></select></div>
+      <span class="help" id="s-qh"></span></div>
+    <div class="f big"><label for="s-v">Valor cobrado (R$)</label>
+      <input id="s-v" name="price_charged" inputmode="decimal" required placeholder="0,00" value="{{ form.get('price_charged', '') }}"></div>
+    <div id="s-ans" aria-live="polite"></div>
+    <div class="row2">
+      <div class="f"><label for="s-c">Cliente <span class="faint">(opcional)</span></label><input id="s-c" name="customer" value="{{ form.get('customer', '') }}"></div>
+      <div class="f"><label for="s-d">Data</label><input type="date" id="s-d" name="date" value="{{ form.get('date') or '' }}" data-today></div>
+    </div>
+    <details class="more"{% if form.get('other_costs') or form.get('notes') %} open{% endif %}>
+      <summary>{{ icon('caret-right', 'sm') }}Mais opções</summary>
+      <div>
+        <div class="f"><label for="s-o">Custos extras desta venda (R$)</label><input id="s-o" name="other_costs" inputmode="decimal" value="{{ form.get('other_costs', '') }}">
+          <span class="help">Em branco, usa o valor cadastrado na receita.</span></div>
+        <label class="check"><input type="checkbox" id="s-b" name="deduct_stock" value="1" {{ 'checked' if not form or form.get('deduct_stock') }}> Baixar ingredientes do estoque</label>
+        <div class="f"><label for="s-n">Observação</label><textarea id="s-n" name="notes" rows="2">{{ form.get('notes', '') }}</textarea></div>
+      </div>
+    </details>
+  </div>
+  <div class="form-foot">
+    <a class="btn" href="{{ url_for('vendas.index') }}">Cancelar</a>
+    <button class="btn primary">Salvar venda</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5b3426">
+  <title>{% block title %}Resumo{% endblock %} · Caixa da Doceria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body class="{% if g.user %}app{% else %}guest{% endif %}">
+{% set ep = request.endpoint or '' %}
+{% set nav = [
+  ('main.dashboard', 'Resumo', 'house', ['main.']),
+  ('vendas.index', 'Vendas', 'receipt', ['vendas.']),
+  ('receitas.index', 'Receitas', 'cooking-pot', ['receitas.']),
+  ('ingredientes.index', 'Estoque', 'package', ['ingredientes.', 'compras.', 'relatorios.plan']),
+  ('caixa.index', 'Financeiro', 'wallet', ['caixa.', 'relatorios.index']),
+] %}
+{% macro nav_links() -%}
+  {% for endpoint, label, ic, prefixes in nav %}
+    {% set active = namespace(v=false) %}
+    {% for pfx in prefixes %}{% if ep.startswith(pfx) %}{% set active.v = true %}{% endif %}{% endfor %}
+    <a href="{{ url_for(endpoint) }}"{% if active.v %} class="on" aria-current="page"{% endif %}>{{ icon(ic) }}<span>{{ label }}</span></a>
+  {% endfor %}
+{%- endmacro %}
+
+{% if g.user %}
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="{{ url_for('main.dashboard') }}"><span class="mark">{{ icon('cake') }}</span><span>{{ g.user.business_name or 'Caixa da Doceria' }}<small>Gestão de vendas e custos</small></span></a>
+    <nav class="nav" aria-label="Menu principal">{{ nav_links() }}</nav>
+    <div class="side-foot">
+      <a href="{{ url_for('auth.profile') }}" class="{{ 'on' if ep == 'auth.profile' }}">{{ icon('user-circle') }}<span>{{ g.user.name.split(' ')[0] }}</span></a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn ghost icon-only" title="Sair" aria-label="Sair">{{ icon('sign-out') }}</button>
+      </form>
+    </div>
+  </aside>
+  <header class="mobile-top">
+    <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="mark">{{ icon('cake') }}</span>{{ g.user.business_name or 'Caixa da Doceria' }}</a>
+    <a class="btn ghost icon-only" href="{{ url_for('auth.profile') }}" aria-label="Meus dados">{{ icon('user-circle') }}</a>
+  </header>
+  <main class="main">
+    <div class="page {% block page_class %}{% endblock %}">
+      {% include "_flashes.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<nav class="bottom-nav" aria-label="Menu">{{ nav_links() }}</nav>
+{% else %}
+<main class="guest-main">
+  <div class="guest-box">
+    <div class="guest-logo"><span class="mark">{{ icon('cake') }}</span><span>Caixa da Doceria</span></div>
+    {% include "_flashes.html" %}
+    {% block guest %}{% endblock %}
+  </div>
+</main>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

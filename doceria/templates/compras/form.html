@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, back %}
+{% block title %}Registrar compra{% endblock %}
+{% block page_class %}narrow{% endblock %}
+{% block content %}
+{{ back(url_for('compras.index'), 'Compras') }}
+<div class="page-head"><h1>Registrar compra</h1></div>
+{% set sel = (form.get('ingredient_id')|int) if form.get('ingredient_id') else selected %}
+<form method="post" class="panel form-panel" id="buy-form" data-new-url="{{ url_for('ingredientes.create', next='compra') }}">
+  {{ csrf() }}
+  <div class="form-body">
+    <div class="f"><label for="b-i">Item</label>
+      <select id="b-i" name="ingredient_id" required>
+        <option value="">Selecione</option>
+        {% for i in ingredients %}<option value="{{ i.id }}" data-unit="{{ i.unit }}" data-cost="{{ i.avg_cost }}" {{ 'selected' if i.id == sel }}>{{ i.name }}</option>{% endfor %}
+        <option value="__new">Cadastrar novo item…</option>
+      </select></div>
+    <div class="f"><label for="b-q">Quantidade comprada</label>
+      <div class="qty"><input id="b-q" name="quantity" inputmode="decimal" required placeholder="0" value="{{ form.get('quantity', '') }}">
+        <select id="b-u" name="unit" aria-label="Unidade" data-selected="{{ form.get('unit', '') }}"></select></div>
+      <span class="help">Dois pacotes de 1 kg: informe 2 kg.</span></div>
+    <div class="f big"><label for="b-v">Valor pago (R$)</label>
+      <input id="b-v" name="total_price" inputmode="decimal" required placeholder="0,00" value="{{ form.get('total_price', '') }}">
+      <span class="help" id="b-prev"></span></div>
+    <div class="row2">
+      <div class="f"><label for="b-d">Data</label><input type="date" id="b-d" name="date" value="{{ form.get('date') or '' }}" data-today></div>
+      <div class="f"><label for="b-f">Fornecedor <span class="faint">(opcional)</span></label><input id="b-f" name="supplier" value="{{ form.get('supplier', '') }}"></div>
+    </div>
+  </div>
+  <div class="form-foot">
+    <button class="btn" name="again" value="1">Salvar e registrar outra</button>
+    <button class="btn primary">Salvar compra</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script>window.UNITS_FOR = {{ units_for|tojson }}; window.UNIT_LABEL = {{ UNIT_LABEL|tojson }};</script>{% endblock %}

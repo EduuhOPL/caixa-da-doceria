@@ -1,0 +1,268 @@
+"""Testes do sistema. Rodam no SQLite sempre e também no PostgreSQL quando
+TEST_DATABASE_URL estiver definido (ex.: um Postgres local ou um projeto Supabase de teste).
+ATENÇÃO: o banco de TEST_DATABASE_URL é apagado a cada teste."""
+import os
+import secrets
+import tempfile
+
+import pytest
+
+from doceria import create_app, services
+from doceria.db import get_db
+from doceria.utils import Period, parse_number, qty, to_base
+
+PG_URL = os.environ.get("TEST_DATABASE_URL")
+PASSWORD = secrets.token_urlsafe(12)  # senhas só de teste, geradas a cada execução
+WRONG_PASSWORD = secrets.token_urlsafe(12)
+BACKENDS = ["sqlite"] + (["postgres", "postgres-sem-pool"] if PG_URL else [])  # sem pool = modo Vercel
+
+
+def _reset_postgres():
+    import psycopg
+
+    with psycopg.connect(PG_URL, autocommit=True) as conn:
+        conn.execute("DROP SCHEMA public CASCADE")
+        conn.execute("CREATE SCHEMA public")
+
+
+@pytest.fixture(params=BACKENDS)
+def app(request):
+    if request.param.startswith("postgres"):
+        _reset_postgres()
+        app = create_app({"TESTING": True, "DATABASE_URL": PG_URL, "SECRET_KEY": "test",
+                          "DB_POOL": request.param == "postgres"})
+        yield app
+        if "doceria_pool" in app.extensions:
+            app.extensions["doceria_pool"].close()
+    else:
+        fd, path = tempfile.mkstemp(suffix=".sqlite")
+        os.close(fd)
+        app = create_app({"TESTING": True, "DATABASE": path, "DATABASE_URL": None, "SECRET_KEY": "test"})
+        yield app
+        os.unlink(path)
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def csrf(client):
+    with client.session_transaction() as s:
+        s.setdefault("_csrf", "tok")
+        return s["_csrf"]
+
+
+def post(client, url, data=None, **kw):
+    data = dict(data or {})
+    data["_csrf"] = csrf(client)
+    return client.post(url, data=data, **kw)
+
+
+def register(client, email="maria@ex.com"):
+    return post(client, "/cadastro", {"name": "Maria", "email": email, "business_name": "Doces da Maria",
+                                      "password": PASSWORD, "confirm": PASSWORD})
+
+
+def user_id(app, email="maria@ex.com"):
+    with app.app_context():
+        return get_db().execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()[0]
+
+
+def ids_by_name(app, table):
+    with app.app_context():
+        return {r["name"]: r["id"] for r in get_db().execute(f"SELECT id, name FROM {table}").fetchall()}
+
+
+# --------------------------------------------------------------------------- #
+def test_parse_number_brazilian_formats():
+    assert parse_number("1.234,56") == 1234.56
+    assert parse_number("7,5") == 7.5
+    assert parse_number("R$ 10") == 10
+    assert parse_number("1.500") == 1500
+    assert parse_number("2.5") == 2.5
+    assert parse_number("") is None
+    with pytest.raises(ValueError):
+        parse_number("-3")
+
+
+def test_units_and_period():
+    assert to_base(1.5, "kg", "g") == 1500
+    assert to_base(2, "dz", "un") == 24
+    with pytest.raises(ValueError):
+        to_base(1, "kg", "ml")
+    assert qty(1500, "g") == "1,5 kg"
+    assert qty(250, "ml") == "250 ml"
+    p = Period(2026, 12)
+    assert (p.start, p.end) == ("2026-12-01", "2026-12-31")
+    assert p.next_args() == {"mes": "2027-01"} and p.prev_args() == {"mes": "2026-11"}
+    assert Period(2026).start == "2026-01-01"
+
+
+def test_requires_login_and_csrf(client):
+    r = client.get("/painel")
+    assert r.status_code == 302 and "/entrar" in r.headers["Location"]
+    assert client.post("/cadastro", data={"name": "x"}).status_code == 400
+
+
+def test_register_login_logout(client):
+    assert register(client).status_code == 302
+    assert client.get("/painel").status_code == 200
+    post(client, "/sair")
+    assert client.get("/painel").status_code == 302
+    r = post(client, "/entrar", {"email": "maria@ex.com", "password": WRONG_PASSWORD})
+    assert "incorretos" in r.get_data(as_text=True)
+    assert post(client, "/entrar", {"email": "maria@ex.com", "password": PASSWORD}).status_code == 302
+
+
+def test_full_flow_cost_sale_profit_and_reports(app, client):
+    register(client)
+    post(client, "/estoque/novo", {"name": "Leite condensado", "unit": "g", "ref_price": "7,50", "ref_qty": "395",
+                                   "ref_unit": "g", "min_stock": "1", "min_unit": "kg"})
+    post(client, "/estoque/novo", {"name": "Chocolate em pó", "unit": "g"})
+    post(client, "/estoque/novo", {"name": "Forminha", "unit": "un"})
+    uid, ids = user_id(app), ids_by_name(app, "ingredients")
+    with app.app_context():
+        lc = services.get_ingredient(get_db(), uid, ids["Leite condensado"])
+        assert lc["avg_cost"] == pytest.approx(7.5 / 395)
+        assert lc["min_stock"] == 1000
+
+    # compras
+    post(client, "/compras/nova", {"ingredient_id": ids["Chocolate em pó"], "packs": "2", "quantity": "200",
+                                   "unit": "g", "total_price": "30", "date": "2026-11-02"})
+    post(client, "/compras/nova", {"ingredient_id": ids["Forminha"], "quantity": "100", "unit": "un",
+                                   "total_price": "6,00", "date": "2026-11-02"})
+    post(client, "/compras/nova", {"ingredient_id": ids["Leite condensado"], "quantity": "1,58", "unit": "kg",
+                                   "total_price": "32", "date": "2026-11-03"})
+    with app.app_context():
+        db = get_db()
+        choc = services.get_ingredient(db, uid, ids["Chocolate em pó"])
+        assert choc["stock"] == 400 and choc["avg_cost"] == pytest.approx(30 / 400)
+        lc = services.get_ingredient(db, uid, ids["Leite condensado"])
+        assert lc["stock"] == pytest.approx(1580)
+        assert lc["avg_cost"] == pytest.approx(32 / 1580)
+
+    # receita de brigadeiro (rende 25)
+    r = post(client, "/receitas/nova", {
+        "name": "Brigadeiro", "yield_qty": "25", "yield_unit": "unidades", "other_costs": "1,00", "target_margin": "100",
+        "ingredient_id": [ids["Leite condensado"], ids["Chocolate em pó"], ids["Forminha"]],
+        "item_qty": ["395", "40", "2,5"], "item_unit": ["g", "g", "dz"],
+    })
+    assert r.status_code == 302
+    rid = ids_by_name(app, "recipes")["Brigadeiro"]
+    expected_material = 395 * 32 / 1580 + 40 * 30 / 400 + 30 * 0.06
+    with app.app_context():
+        calc = services.recipe_cost(get_db(), uid, rid)
+        assert calc["material_cost"] == pytest.approx(expected_material)
+        assert calc["suggested_price"] == pytest.approx((expected_material + 1) * 2)
+
+    data = client.get(f"/receitas/{rid}/custo.json?receitas=2").get_json()
+    assert data["material_cost"] == pytest.approx(round(expected_material * 2, 2))
+
+    # venda em unidades: 50 brigadeiros = 2 receitas, por R$ 80
+    r = post(client, "/vendas/nova", {"recipe_id": rid, "quantity": "50", "mode": "u", "price_charged": "80",
+                                      "date": "2026-11-10", "customer": "Ana", "deduct_stock": "1"})
+    assert r.status_code == 302
+    # venda em receitas inteiras, com prejuízo
+    post(client, "/vendas/nova", {"recipe_id": rid, "quantity": "1", "mode": "r", "price_charged": "5",
+                                  "date": "2026-11-11", "deduct_stock": "1"})
+    with app.app_context():
+        db = get_db()
+        assert services.get_ingredient(db, uid, ids["Leite condensado"])["stock"] == pytest.approx(1580 - 3 * 395)
+        sales = db.execute("SELECT * FROM sales ORDER BY id").fetchall()
+        assert sales[0]["batches"] == pytest.approx(2)
+        assert services.sale_profit(sales[0]) == pytest.approx(80 - 2 * expected_material - 2)
+        assert services.sale_profit(sales[1]) < 0
+        assert services.sale_qty_label(services.get_sale(db, uid, sales[0]["id"])) == "50 unidades"
+
+        s = services.period_summary(db, uid, "2026-11-01", "2026-11-30")
+        assert s["sales_count"] == 2 and s["revenue"] == 85 and s["loss_count"] == 1
+        assert s["purchases"] == pytest.approx(68)
+        assert s["cash_balance"] == pytest.approx(85 - 68)
+
+        cons = {m["name"]: m for m in services.material_consumption(db, uid, "2026-11-01", "2026-11-30")}
+        assert cons["Leite condensado"]["quantity"] == pytest.approx(3 * 395)
+        assert cons["Forminha"]["quantity"] == pytest.approx(90)
+        assert cons["Chocolate em pó"]["bought_qty"] == 400
+        assert services.material_consumption(db, uid, "2026-10-01", "2026-10-31") == []
+
+    # mudar a receita depois não altera o histórico de consumo
+    post(client, f"/receitas/{rid}/editar", {"name": "Brigadeiro", "yield_qty": "25", "yield_unit": "unidades",
+                                            "other_costs": "1", "target_margin": "100",
+                                            "ingredient_id": [ids["Leite condensado"]], "item_qty": ["1"], "item_unit": ["kg"]})
+    with app.app_context():
+        db = get_db()
+        cons = {m["name"]: m for m in services.material_consumption(db, uid, "2026-11-01", "2026-11-30")}
+        assert cons["Leite condensado"]["quantity"] == pytest.approx(3 * 395)
+        plan = services.plan_production(db, uid, [(rid, 3)])
+        assert plan["materials"][0]["needed"] == 3000
+
+    # todas as páginas abrem
+    sale_id = 1
+    for url in ["/painel", "/estoque/", f"/estoque/{ids['Forminha']}/editar", "/estoque/novo", "/compras/?mes=2026-11",
+                "/compras/nova", "/receitas/", f"/receitas/{rid}", f"/receitas/{rid}/editar", "/receitas/nova",
+                f"/receitas/calcular?receita={rid}&qtd=100&modo=u&margem=150", "/receitas/calcular",
+                "/vendas/?mes=2026-11", "/vendas/?ano=2026", "/vendas/?prejuizo=1&mes=2026-11", "/vendas/nova",
+                f"/vendas/{sale_id}", "/financeiro/?mes=2026-11", "/financeiro/?mes=2026-11&tudo=1", "/financeiro/lancar",
+                f"/relatorios/planejar?receita={rid}&qtd=3", f"/relatorios/planejar?receita={rid}&qtd=75&modo=u",
+                "/relatorios/consumo.csv?mes=2026-11", "/relatorios/vendas.csv?ano=2026", "/relatorios/caixa.csv?mes=2026-11",
+                "/perfil"]:
+        resp = client.get(url)
+        assert resp.status_code == 200, url
+    assert client.get("/relatorios/?mes=2026-11").status_code == 302
+
+    page = client.get("/financeiro/?mes=2026-11").get_data(as_text=True)
+    assert "Resultado do período" in page and "Leite condensado" in page
+    price = client.get(f"/receitas/calcular?receita={rid}&qtd=50&modo=u&margem=100").get_data(as_text=True)
+    assert "Preço da encomenda" in price
+
+    # excluir venda devolve o estoque
+    post(client, "/vendas/1/excluir")
+    with app.app_context():
+        assert services.get_ingredient(get_db(), uid, ids["Leite condensado"])["stock"] == pytest.approx(1580 - 395)
+
+
+def test_cash_entries_and_duplicate_names(app, client):
+    register(client)
+    post(client, "/financeiro/lancar", {"kind": "saida", "description": "Gás", "amount": "120", "category": "Gás", "date": "2026-11-05"})
+    post(client, "/financeiro/lancar", {"kind": "entrada", "description": "Sinal", "amount": "50", "category": "Sinal de encomenda", "date": "2026-11-06"})
+    with app.app_context():
+        s = services.period_summary(get_db(), user_id(app), "2026-11-01", "2026-11-30")
+        assert s["cash_balance"] == -70 and s["net_result"] == -70
+    assert "Gás" in client.get("/financeiro/?mes=2026-11").get_data(as_text=True)
+
+    post(client, "/estoque/novo", {"name": "Farinha", "unit": "g"})
+    r = post(client, "/estoque/novo", {"name": "Farinha", "unit": "g"}, follow_redirects=True)
+    assert "Já existe um item" in r.get_data(as_text=True)
+    # depois do erro de nome repetido, o banco continua funcionando (rollback no Postgres)
+    assert client.get("/estoque/").status_code == 200
+
+
+def test_users_cannot_see_each_others_data(app, client):
+    register(client, "a@ex.com")
+    post(client, "/estoque/novo", {"name": "Farinha", "unit": "g"})
+    farinha = ids_by_name(app, "ingredients")["Farinha"]
+    post(client, "/sair")
+    register(client, "b@ex.com")
+    assert "Farinha" not in client.get("/estoque/").get_data(as_text=True)
+    assert client.get(f"/estoque/{farinha}/editar").status_code == 404
+    post(client, f"/estoque/{farinha}/excluir")
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM ingredients").fetchone()[0] == 1
+
+
+def test_cannot_delete_ingredient_used_in_recipe(app, client):
+    register(client)
+    post(client, "/estoque/novo", {"name": "Ovo", "unit": "un"})
+    ovo = ids_by_name(app, "ingredients")["Ovo"]
+    post(client, "/receitas/nova", {"name": "Omelete doce", "yield_qty": "1", "ingredient_id": [str(ovo)],
+                                    "item_qty": ["2"], "item_unit": ["un"]})
+    r = post(client, f"/estoque/{ovo}/excluir", follow_redirects=True)
+    assert "usado em 1 receita" in r.get_data(as_text=True)
+
+
+def test_seed_demo(app):
+    result = app.test_cli_runner().invoke(args=["seed-demo"])
+    assert "demo@doceria.local" in result.output, result.output
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM sales").fetchone()[0] == 5

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Criar conta{% endblock %}
+{% block guest %}
+<h1>Criar conta</h1>
+<p class="sub">A pessoa responsável pelo caixa da doceria.</p>
+<form method="post" class="form">
+  {{ csrf() }}
+  <div class="f"><label for="name">Seu nome</label><input id="name" name="name" value="{{ form.get('name', '') }}" required autocomplete="name"></div>
+  <div class="f"><label for="business_name">Nome da doceria <span class="faint">(opcional)</span></label><input id="business_name" name="business_name" value="{{ form.get('business_name', '') }}" placeholder="Ex.: Doces da Maria"></div>
+  <div class="f"><label for="email">E-mail</label><input type="email" id="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email"></div>
+  <div class="row2">
+    <div class="f"><label for="password">Senha</label><input type="password" id="password" name="password" required minlength="6" autocomplete="new-password"></div>
+    <div class="f"><label for="confirm">Confirmar senha</label><input type="password" id="confirm" name="confirm" required minlength="6" autocomplete="new-password"></div>
+  </div>
+  <button class="btn primary block">Criar conta</button>
+</form>
+<p class="guest-alt">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+{% endblock %}
