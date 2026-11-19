@@ -56,4 +56,4 @@
 </form>
 {% if ing %}<div class="actions">{{ delete_button(url_for('ingredientes.delete', id=ing.id), 'Excluir item', 'Excluir o item ' ~ ing.name ~ '?') }}</div>{% endif %}
 {% endblock %}
-{% block scripts %}<script>window.UNITS_FOR = {{ units_for|tojson }}; window.UNIT_LABEL = {{ UNIT_LABEL|tojson }}; window.BIG_UNIT = {{ big_unit|tojson }};</script>{% endblock %}
+{% block scripts %}<script nonce="{{ csp_nonce() }}">window.UNITS_FOR = {{ units_for|tojson }}; window.UNIT_LABEL = {{ UNIT_LABEL|tojson }}; window.BIG_UNIT = {{ big_unit|tojson }};</script>{% endblock %}

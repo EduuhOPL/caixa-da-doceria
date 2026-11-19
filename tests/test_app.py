@@ -284,3 +284,152 @@ def test_seed_demo(app):
     assert "demo@doceria.local" in result.output, result.output
     with app.app_context():
         assert get_db().execute("SELECT COUNT(*) FROM sales").fetchone()[0] == 5
+
+
+# --------------------------------------------------------------------------- #
+# Segurança
+# --------------------------------------------------------------------------- #
+def login(client, email="maria@ex.com", password=None):
+    return post(client, "/entrar", {"email": email, "password": password or PASSWORD})
+
+
+def test_security_headers_and_csp_nonce(app, client):
+    r = client.get("/entrar")
+    h = r.headers
+    assert h["X-Frame-Options"] == "DENY" and h["X-Content-Type-Options"] == "nosniff"
+    assert h["Referrer-Policy"] == "same-origin" and "noindex" in h["X-Robots-Tag"]
+    assert h["Cache-Control"] == "no-store"
+    assert "Strict-Transport-Security" not in h                      # só com HTTPS ligado
+    csp = h["Content-Security-Policy"]
+    assert "frame-ancestors 'none'" in csp and "form-action 'self'" in csp and "'unsafe-inline'" not in csp
+    nonce1 = csp.split("'nonce-")[1].split("'")[0]
+    assert csp != client.get("/entrar").headers["Content-Security-Policy"]  # o nonce muda a cada acesso
+    app.config["SESSION_COOKIE_SECURE"] = True
+    assert "max-age=" in client.get("/entrar").headers["Strict-Transport-Security"]
+    app.config["SESSION_COOKIE_SECURE"] = False
+    assert client.get("/robots.txt").get_data(as_text=True).startswith("User-agent: *\nDisallow: /")
+
+    # scripts embutidos nas telas levam o nonce do próprio acesso
+    register(client)
+    page = client.get("/compras/nova")
+    assert f'nonce="{page.headers["Content-Security-Policy"].split("nonce-")[1].split(chr(39))[0]}"' in page.get_data(as_text=True)
+    assert nonce1 not in page.get_data(as_text=True)
+
+
+def test_session_cookie_is_host_prefixed_and_secure():
+    fd, path = tempfile.mkstemp(suffix=".sqlite")
+    os.close(fd)
+    try:
+        a = create_app({"TESTING": True, "DATABASE": path, "DATABASE_URL": None, "SECRET_KEY": "test", "SESSION_COOKIE_SECURE": True})
+        cookie = a.test_client().get("/entrar").headers["Set-Cookie"]
+        assert cookie.startswith("__Host-session=") and "Secure" in cookie and "HttpOnly" in cookie
+        assert "SameSite=Lax" in cookie and "Path=/" in cookie and "Domain" not in cookie
+    finally:
+        os.unlink(path)
+
+
+def test_login_lockout_after_repeated_failures(app, client):
+    register(client)
+    post(client, "/sair")
+    for _ in range(5):
+        assert "incorretos" in login(client, password=WRONG_PASSWORD).get_data(as_text=True)
+    r = login(client)  # mesmo com a senha certa, fica bloqueado
+    assert r.status_code == 429 and "Muitas tentativas" in r.get_data(as_text=True)
+    assert client.get("/painel").status_code == 302
+    with app.app_context():                                  # passam os 15 minutos
+        db = get_db()
+        db.execute("UPDATE login_attempts SET at = at - 1000")
+        db.commit()
+    assert login(client).status_code == 302
+    with app.app_context():                                  # entrar com sucesso zera a contagem
+        assert get_db().execute("SELECT COUNT(*) FROM login_attempts").fetchone()[0] == 0
+
+
+def test_unknown_email_is_throttled_too(app, client):
+    register(client)
+    post(client, "/sair")
+    for _ in range(5):
+        login(client, email="nao-existe@ex.com", password=WRONG_PASSWORD)
+    assert login(client, email="nao-existe@ex.com").status_code == 429
+    assert login(client).status_code == 302                  # a conta verdadeira não é afetada
+
+
+def test_password_policy_on_register(app, client):
+    for weak in ["abc123", "12345678", "aaaaaaaaaa", "password1", "maria@ex.com"]:
+        r = post(client, "/cadastro", {"name": "Maria", "email": "maria@ex.com", "password": weak, "confirm": weak})
+        assert r.status_code == 200, weak
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+    assert register(client).status_code == 302
+
+
+def test_change_password_needs_current_and_logs_out_other_devices(app, client):
+    register(client)
+    other = app.test_client()
+    assert login(other).status_code == 302 and other.get("/painel").status_code == 200
+    new = secrets.token_urlsafe(12)
+
+    r = post(client, "/perfil", {"name": "Maria", "new_password": new, "current_password": WRONG_PASSWORD})
+    assert "senha atual está incorreta" in r.get_data(as_text=True)
+    r = post(client, "/perfil", {"name": "Maria", "new_password": "123", "current_password": PASSWORD})
+    assert "pelo menos 8" in r.get_data(as_text=True)
+    assert other.get("/painel").status_code == 200           # nada mudou até agora
+
+    assert post(client, "/perfil", {"name": "Maria", "new_password": new, "current_password": PASSWORD}).status_code == 302
+    assert client.get("/painel").status_code == 200          # este aparelho continua conectado
+    assert other.get("/painel").status_code == 302           # o outro foi desconectado
+    post(client, "/sair")
+    assert "incorretos" in login(client).get_data(as_text=True)   # a senha antiga não vale mais
+    assert login(client, password=new).status_code == 302
+
+
+def test_login_next_cannot_leave_the_site(client):
+    register(client)
+    post(client, "/sair")
+    for bad in ["//evil.com", "/\\evil.com", "https://evil.com", "javascript:alert(1)", "/\t/evil.com", "evil.com"]:
+        r = post(client, "/entrar?next=" + bad, {"email": "maria@ex.com", "password": PASSWORD})
+        assert r.status_code == 302 and r.headers["Location"].endswith("/painel"), bad
+        post(client, "/sair")
+    r = post(client, "/entrar?next=/vendas/", {"email": "maria@ex.com", "password": PASSWORD})
+    assert r.headers["Location"].endswith("/vendas/")
+
+
+def test_limits_on_numbers_and_request_size(client):
+    with pytest.raises(ValueError):
+        parse_number("99999999999999")
+    register(client)
+    r = client.post("/cadastro", data={"_csrf": csrf(client), "x": "a" * 2_000_000})
+    assert r.status_code == 413
+
+
+def test_secret_key_is_required_with_a_real_database():
+    from doceria import DEV_SECRET
+
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        create_app({"TESTING": False, "SECRET_KEY": DEV_SECRET, "DATABASE_URL": "postgresql://x@127.0.0.1/x"})
+
+
+@pytest.mark.skipif(not PG_URL, reason="precisa de PostgreSQL")
+def test_postgres_blocks_supabase_public_roles(app):
+    import psycopg
+
+    if not app.config.get("DATABASE_URL"):
+        pytest.skip("este teste é só para as variantes com PostgreSQL")
+
+    with psycopg.connect(PG_URL, autocommit=True) as conn:
+        try:
+            for role in ("anon", "authenticated"):
+                conn.execute(f"DO $$ BEGIN CREATE ROLE {role} NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$")
+        except psycopg.Error:
+            pytest.skip("sem permissão para criar os papéis do Supabase")
+        conn.execute("GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA public TO anon, authenticated")
+        with app.app_context():                               # roda o esquema de novo: deve tirar as permissões
+            from doceria.db import init_db
+
+            init_db()
+        for role in ("anon", "authenticated"):
+            assert conn.execute("SELECT has_table_privilege(%s, 'public.users', 'SELECT')", (role,)).fetchone()[0] is False
+            assert conn.execute("SELECT has_table_privilege(%s, 'public.sales', 'INSERT')", (role,)).fetchone()[0] is False
+        rls = conn.execute("SELECT bool_and(relrowsecurity) FROM pg_class WHERE relname IN "
+                           "('users','ingredients','purchases','recipes','recipe_items','sales','sale_items','cash_entries','login_attempts')").fetchone()[0]
+        assert rls is True

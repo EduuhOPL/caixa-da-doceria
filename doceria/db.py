@@ -161,15 +161,25 @@ def schema_file(kind):
     return "schema_postgres.sql" if kind == "postgres" else "schema.sql"
 
 
+def _schema_ready(db):
+    # tabela mais nova do esquema: se ela existe, o esquema inteiro já foi aplicado
+    return db.execute("SELECT to_regclass('public.login_attempts')").fetchone()[0] is not None
+
+
 def init_db(only_if_missing=False):
     db = get_db()
-    if only_if_missing and db.kind == "postgres":
-        # Evita rodar o script de criação a cada vez que a função da Vercel liga
-        if db.execute("SELECT to_regclass('public.cash_entries')").fetchone()[0] is not None:
+    if only_if_missing and db.kind == "postgres" and _schema_ready(db):
+        return  # evita rodar o script de criação a cada vez que a função da Vercel liga
+    try:
+        with current_app.open_resource(schema_file(db.kind)) as f:
+            db.executescript(f.read().decode("utf8"))
+        db.commit()
+    except Exception:
+        # duas instâncias iniciando juntas podem disputar a criação das tabelas: se o esquema ficou pronto, segue
+        db.rollback()
+        if db.kind == "postgres" and _schema_ready(db):
             return
-    with current_app.open_resource(schema_file(db.kind)) as f:
-        db.executescript(f.read().decode("utf8"))
-    db.commit()
+        raise
 
 
 @click.command("init-db")

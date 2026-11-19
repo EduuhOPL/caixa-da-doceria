@@ -100,6 +100,30 @@ Outros serviços (Render, Railway, Fly.io, VPS) também funcionam, com `gunicorn
 | `DATABASE_PATH` | `instance/doceria.sqlite` | Arquivo SQLite (só sem `DATABASE_URL`). |
 | `HOST` / `PORT` | `127.0.0.1` / `5000` | Endereço do `python run.py`. |
 
+## Segurança
+
+O que o sistema já faz sozinho:
+
+- **Tentativas de senha limitadas:** 5 erros no mesmo e-mail (ou 20 no mesmo aparelho) bloqueiam a entrada por 15 minutos.
+  O controle fica no banco, porque na Vercel cada acesso é uma função separada.
+- **Senhas:** mínimo de 8 caracteres, sem as senhas óbvias (`12345678`, `senha123`…), guardadas só com hash. Trocar a senha pede a senha atual e
+  desconecta os outros aparelhos. O tempo de resposta do login é o mesmo para e-mail que existe e que não existe.
+- **Sessão:** cookie `__Host-session` (só HTTPS, sem domínio), `HttpOnly`, `SameSite=Lax`; vale por 14 dias.
+- **Cabeçalhos do navegador:** política de conteúdo (CSP) que só aceita o próprio JavaScript do sistema, bloqueio de iframe, `nosniff`,
+  HSTS, `Referrer-Policy` e `Permissions-Policy`.
+- **Páginas privadas** não ficam guardadas no navegador (`no-store`) e o site não aparece em buscadores (`noindex`, `robots.txt`).
+- **Formulários:** proteção contra envio forjado (CSRF), limite de 1 MB por envio, valores numéricos limitados e endereço de retorno do login
+  restrito ao próprio site.
+- **Cadastro fechado** depois da primeira conta (`ALLOW_REGISTRATION=1` reabre).
+- **Banco:** consultas parametrizadas (sem injeção de SQL); no Supabase as tabelas têm RLS ligado e sem permissões para a API pública (`anon`/`authenticated`).
+
+O que fica por sua conta:
+
+- Use senhas longas e únicas e ative a **verificação em duas etapas** no GitHub, na Vercel e no Supabase.
+- Troque a senha do banco no Supabase se ela já passou por chat, e-mail ou qualquer lugar fora do painel da Vercel.
+- Nunca coloque no GitHub o `.env`, a `DATABASE_URL`, a `SECRET_KEY` nem a chave `service_role` do Supabase.
+- O Supabase gratuito não faz cópia de segurança automática com histórico: de vez em quando baixe as planilhas (CSV) das telas Vendas e Financeiro.
+
 ## Testes
 
 ```bash

@@ -1,4 +1,5 @@
-Flask>=3.0,<4
+Flask>=3.1.3,<4
+Werkzeug>=3.1.4,<4
 python-dotenv>=1.0
 # PostgreSQL / Supabase (necessário só quando DATABASE_URL está definido)
 psycopg[binary]>=3.2,<4

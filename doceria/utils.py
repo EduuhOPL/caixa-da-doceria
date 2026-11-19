@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 from datetime import date
+from urllib.parse import urlparse
 
 from flask import abort, flash, g, redirect, request, session, url_for
 from markupsafe import Markup, escape
@@ -46,6 +47,9 @@ def to_base(quantity, input_unit, base_unit):
     return quantity * factor
 
 
+MAX_NUMBER = 1_000_000_000
+
+
 def parse_number(value, default=None, allow_negative=False):
     """Aceita '1.234,56', '1234,56', '1234.56', '1.500', 'R$ 10' e devolve float."""
     if value is None:
@@ -65,6 +69,8 @@ def parse_number(value, default=None, allow_negative=False):
         raise ValueError(f"Número inválido: {value}")
     if number < 0 and not allow_negative:
         raise ValueError("O valor não pode ser negativo.")
+    if abs(number) > MAX_NUMBER:
+        raise ValueError("Valor grande demais.")
     return number
 
 
@@ -298,10 +304,41 @@ def csrf_token():
 def check_csrf():
     if request.method == "POST":
         token = request.form.get("_csrf") or request.headers.get("X-CSRF-Token")
-        if not token or token != session.get("_csrf"):
+        expected = session.get("_csrf")
+        if not token or not expected or not secrets.compare_digest(str(token), str(expected)):
             abort(400, "Formulário expirado. Recarregue a página e tente de novo.")
 
 
 def safe_next(default):
+    """Endereço de retorno após o login: só caminhos do próprio site (nada de //outro.site ou /\\outro.site)."""
     nxt = request.args.get("next") or request.form.get("next") or ""
-    return nxt if nxt.startswith("/") and not nxt.startswith("//") else default
+    if not nxt.startswith("/") or nxt.startswith("//") or "\\" in nxt or any(ord(c) < 32 for c in nxt):
+        return default
+    parts = urlparse(nxt)
+    if parts.scheme or parts.netloc:
+        return default
+    return nxt
+
+
+# --------------------------------------------------------------------------- #
+# Senhas
+# --------------------------------------------------------------------------- #
+MIN_PASSWORD = 8
+MAX_PASSWORD = 128
+COMMON_PASSWORDS = {
+    "12345678", "123456789", "1234567890", "11111111", "00000000", "87654321", "password", "password1",
+    "senha123", "senha1234", "senhasenha", "qwertyui", "qwerty123", "abc12345", "abcd1234", "admin123",
+    "mudar123", "brasil123", "iloveyou", "doceria1", "doceria123", "docinhos1", "bolo1234",
+}
+
+
+def validate_password(password, email=""):
+    """Devolve uma mensagem de erro (ou None se a senha for aceitável)."""
+    if len(password) < MIN_PASSWORD:
+        return f"A senha precisa ter pelo menos {MIN_PASSWORD} caracteres."
+    if len(password) > MAX_PASSWORD:
+        return f"A senha pode ter no máximo {MAX_PASSWORD} caracteres."
+    low = password.lower()
+    if low in COMMON_PASSWORDS or len(set(low)) < 3 or (email and low == email.lower()):
+        return "Essa senha é fácil de adivinhar. Escolha outra, com letras e números."
+    return None

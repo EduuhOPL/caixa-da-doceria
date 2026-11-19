@@ -101,6 +101,16 @@ CREATE TABLE IF NOT EXISTS cash_entries (
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Tentativas de entrada que falharam (limita quem tenta adivinhar a senha)
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    ip    TEXT NOT NULL,
+    at    REAL NOT NULL            -- horário em segundos (epoch)
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_email ON login_attempts (email, at);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts (ip, at);
+
 CREATE INDEX IF NOT EXISTS idx_purchases_user_date ON purchases (user_id, date);
 CREATE INDEX IF NOT EXISTS idx_sales_user_date ON sales (user_id, date);
 CREATE INDEX IF NOT EXISTS idx_cash_user_date ON cash_entries (user_id, date);
