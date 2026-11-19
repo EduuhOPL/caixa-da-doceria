@@ -1,10 +1,20 @@
+import hashlib
+import os
+import time
+
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
-from .utils import login_required, safe_next
+from .utils import MAX_PASSWORD, login_required, safe_next, validate_password
 
 bp = Blueprint("auth", __name__)
+
+# Limite de tentativas de entrada (guardado no banco: na Vercel cada acesso é uma função separada)
+MAX_FAILS_PER_EMAIL = 5
+MAX_FAILS_PER_IP = 20
+LOCK_SECONDS = 15 * 60
+_DUMMY_HASH = None
 
 
 def registration_open():
@@ -20,6 +30,47 @@ def inject_registration():
     return {"registration_open": registration_open}
 
 
+def password_fingerprint(password_hash):
+    """Impressão da senha atual: se a senha mudar, as sessões antigas deixam de valer."""
+    return hashlib.sha256((current_app.config["SECRET_KEY"] + password_hash).encode()).hexdigest()[:24]
+
+
+def start_session(user_id, password_hash):
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user_id
+    session["pwv"] = password_fingerprint(password_hash)
+
+
+def client_ip():
+    if os.environ.get("VERCEL"):  # na Vercel o endereço real vem neste cabeçalho (o cliente não consegue forjá-lo)
+        forwarded = request.headers.get("x-vercel-forwarded-for") or request.headers.get("x-forwarded-for") or ""
+        if forwarded:
+            return forwarded.split(",")[0].strip()[:64]
+    return (request.remote_addr or "?")[:64]
+
+
+def too_many_attempts(db, email, ip):
+    since = time.time() - LOCK_SECONDS
+    by_email = db.execute("SELECT COUNT(*) FROM login_attempts WHERE email = ? AND at > ?", (email, since)).fetchone()[0]
+    by_ip = db.execute("SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at > ?", (ip, since)).fetchone()[0]
+    return by_email >= MAX_FAILS_PER_EMAIL or by_ip >= MAX_FAILS_PER_IP
+
+
+def record_failure(db, email, ip):
+    now = time.time()
+    db.execute("INSERT INTO login_attempts (email, ip, at) VALUES (?, ?, ?)", (email, ip, now))
+    db.execute("DELETE FROM login_attempts WHERE at < ?", (now - 24 * 3600,))
+    db.commit()
+
+
+def dummy_hash():
+    global _DUMMY_HASH
+    if _DUMMY_HASH is None:
+        _DUMMY_HASH = generate_password_hash("senha-que-nao-existe")
+    return _DUMMY_HASH
+
+
 @bp.route("/cadastro", methods=("GET", "POST"))
 def register():
     if g.user:
@@ -29,17 +80,17 @@ def register():
         return redirect(url_for("auth.login"))
     form = request.form
     if request.method == "POST":
-        name = form.get("name", "").strip()
-        email = form.get("email", "").strip().lower()
-        business = form.get("business_name", "").strip()
+        name = form.get("name", "").strip()[:120]
+        email = form.get("email", "").strip().lower()[:254]
+        business = form.get("business_name", "").strip()[:120]
         password = form.get("password", "")
         error = None
         if not name:
             error = "Informe seu nome."
         elif "@" not in email:
             error = "Informe um e-mail válido."
-        elif len(password) < 6:
-            error = "A senha precisa ter pelo menos 6 caracteres."
+        elif validate_password(password, email):
+            error = validate_password(password, email)
         elif password != form.get("confirm", ""):
             error = "As senhas não conferem."
         if error is None:
@@ -47,13 +98,13 @@ def register():
             if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
                 error = "Já existe uma conta com esse e-mail."
             else:
+                pw_hash = generate_password_hash(password)
                 cur = db.execute(
                     "INSERT INTO users (name, email, business_name, password_hash) VALUES (?, ?, ?, ?)",
-                    (name, email, business or None, generate_password_hash(password)),
+                    (name, email, business or None, pw_hash),
                 )
                 db.commit()
-                session.clear()
-                session["user_id"] = cur.lastrowid
+                start_session(cur.lastrowid, pw_hash)
                 flash("Conta criada. Comece cadastrando os itens do seu estoque.", "success")
                 return redirect(url_for("ingredientes.index"))
         flash(error, "error")
@@ -65,14 +116,23 @@ def login():
     if g.user:
         return redirect(url_for("main.dashboard"))
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-        if user is None or not check_password_hash(user["password_hash"], password):
+        db = get_db()
+        email = request.form.get("email", "").strip().lower()[:254]
+        password = request.form.get("password", "")[:MAX_PASSWORD]
+        ip = client_ip()
+        if too_many_attempts(db, email, ip):
+            flash("Muitas tentativas de entrada. Aguarde 15 minutos e tente de novo.", "error")
+            return render_template("auth/login.html"), 429
+        user = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        # Compara a senha mesmo quando o e-mail não existe, para o tempo de resposta não revelar quem tem conta
+        ok = check_password_hash(user["password_hash"] if user else dummy_hash(), password)
+        if user is None or not ok:
+            record_failure(db, email, ip)
             flash("E-mail ou senha incorretos.", "error")
         else:
-            session.clear()
-            session["user_id"] = user["id"]
+            db.execute("DELETE FROM login_attempts WHERE email = ?", (email,))
+            db.commit()
+            start_session(user["id"], user["password_hash"])
             return redirect(safe_next(url_for("main.dashboard")))
     return render_template("auth/login.html")
 
@@ -88,20 +148,24 @@ def logout():
 def profile():
     db = get_db()
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        business = request.form.get("business_name", "").strip()
+        name = request.form.get("name", "").strip()[:120]
+        business = request.form.get("business_name", "").strip()[:120]
         new_password = request.form.get("new_password", "")
+        current = request.form.get("current_password", "")[:MAX_PASSWORD]
+        row = db.execute("SELECT password_hash FROM users WHERE id = ?", (g.user["id"],)).fetchone()
         if not name:
             flash("Informe seu nome.", "error")
-        elif new_password and len(new_password) < 6:
-            flash("A nova senha precisa ter pelo menos 6 caracteres.", "error")
+        elif new_password and not check_password_hash(row["password_hash"], current):
+            flash("A senha atual está incorreta.", "error")
+        elif new_password and validate_password(new_password, g.user["email"]):
+            flash(validate_password(new_password, g.user["email"]), "error")
         else:
-            db.execute("UPDATE users SET name = ?, business_name = ? WHERE id = ?",
-                       (name, business or None, g.user["id"]))
+            db.execute("UPDATE users SET name = ?, business_name = ? WHERE id = ?", (name, business or None, g.user["id"]))
             if new_password:
-                db.execute("UPDATE users SET password_hash = ? WHERE id = ?",
-                           (generate_password_hash(new_password), g.user["id"]))
+                new_hash = generate_password_hash(new_password)
+                db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_hash, g.user["id"]))
+                session["pwv"] = password_fingerprint(new_hash)  # esta sessão continua; as outras são desconectadas
             db.commit()
-            flash("Dados atualizados.", "success")
+            flash("Dados atualizados." + (" Os outros aparelhos conectados foram desconectados." if new_password else ""), "success")
             return redirect(url_for("auth.profile"))
     return render_template("auth/profile.html")

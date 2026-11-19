@@ -33,4 +33,4 @@
   </div>
 </form>
 {% endblock %}
-{% block scripts %}<script>window.UNITS_FOR = {{ units_for|tojson }}; window.UNIT_LABEL = {{ UNIT_LABEL|tojson }};</script>{% endblock %}
+{% block scripts %}<script nonce="{{ csp_nonce() }}">window.UNITS_FOR = {{ units_for|tojson }}; window.UNIT_LABEL = {{ UNIT_LABEL|tojson }};</script>{% endblock %}

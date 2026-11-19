@@ -10,7 +10,8 @@
     <div class="f"><label for="name">Nome</label><input id="name" name="name" value="{{ g.user.name }}" required></div>
     <div class="f"><label for="business_name">Nome da doceria</label><input id="business_name" name="business_name" value="{{ g.user.business_name or '' }}"><span class="help">Aparece no topo do menu.</span></div>
     <div class="f"><label for="email">E-mail</label><input id="email" value="{{ g.user.email }}" disabled></div>
-    <div class="f"><label for="new_password">Nova senha <span class="faint">(em branco mantém a atual)</span></label><input type="password" id="new_password" name="new_password" minlength="6" autocomplete="new-password"></div>
+    <div class="f"><label for="new_password">Nova senha <span class="faint">(em branco mantém a atual)</span></label><input type="password" id="new_password" name="new_password" minlength="8" maxlength="128" autocomplete="new-password"><span class="help">Mínimo de 8 caracteres. Ao trocar, os outros aparelhos conectados são desconectados.</span></div>
+    <div class="f"><label for="current_password">Senha atual <span class="faint">(só para trocar a senha)</span></label><input type="password" id="current_password" name="current_password" maxlength="128" autocomplete="current-password"></div>
   </div>
   <div class="form-foot"><button class="btn primary">Salvar</button></div>
 </form>
