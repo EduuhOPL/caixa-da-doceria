@@ -25,6 +25,7 @@ def create_app(test_config=None):
         DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "doceria.sqlite")),
         DATABASE_URL=os.environ.get("DATABASE_URL") or None,
         # Na Vercel cada acesso é uma função curta: sem pool de conexões
+        ALLOW_REGISTRATION=os.environ.get("ALLOW_REGISTRATION") == "1",
         DB_POOL=os.environ.get("DB_POOL", "0" if on_vercel else "1") == "1",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
