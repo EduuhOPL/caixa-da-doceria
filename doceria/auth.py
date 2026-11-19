@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
@@ -7,10 +7,26 @@ from .utils import login_required, safe_next
 bp = Blueprint("auth", __name__)
 
 
+def registration_open():
+    """Cadastro aberto só enquanto não existe nenhuma conta (a primeira pessoa a entrar cria a dela).
+    Depois fecha sozinho. Para reabrir: variável ALLOW_REGISTRATION=1."""
+    if current_app.config.get("ALLOW_REGISTRATION"):
+        return True
+    return get_db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+
+
+@bp.app_context_processor
+def inject_registration():
+    return {"registration_open": registration_open}
+
+
 @bp.route("/cadastro", methods=("GET", "POST"))
 def register():
     if g.user:
         return redirect(url_for("main.dashboard"))
+    if not registration_open():
+        flash("O cadastro está fechado. Entre com a sua conta.", "info")
+        return redirect(url_for("auth.login"))
     form = request.form
     if request.method == "POST":
         name = form.get("name", "").strip()

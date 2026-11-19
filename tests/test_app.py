@@ -30,14 +30,15 @@ def app(request):
     if request.param.startswith("postgres"):
         _reset_postgres()
         app = create_app({"TESTING": True, "DATABASE_URL": PG_URL, "SECRET_KEY": "test",
-                          "DB_POOL": request.param == "postgres"})
+                          "DB_POOL": request.param == "postgres", "ALLOW_REGISTRATION": True})
         yield app
         if "doceria_pool" in app.extensions:
             app.extensions["doceria_pool"].close()
     else:
         fd, path = tempfile.mkstemp(suffix=".sqlite")
         os.close(fd)
-        app = create_app({"TESTING": True, "DATABASE": path, "DATABASE_URL": None, "SECRET_KEY": "test"})
+        app = create_app({"TESTING": True, "DATABASE": path, "DATABASE_URL": None, "SECRET_KEY": "test",
+                          "ALLOW_REGISTRATION": True})
         yield app
         os.unlink(path)
 
@@ -103,6 +104,23 @@ def test_requires_login_and_csrf(client):
     r = client.get("/painel")
     assert r.status_code == 302 and "/entrar" in r.headers["Location"]
     assert client.post("/cadastro", data={"name": "x"}).status_code == 400
+
+
+def test_registration_closes_after_first_account(app, client):
+    app.config["ALLOW_REGISTRATION"] = False  # comportamento real: aberto só até existir uma conta
+    assert "Criar conta" in client.get("/entrar").get_data(as_text=True)
+    assert client.get("/cadastro").status_code == 200
+    assert register(client).status_code == 302          # a primeira conta é criada
+    post(client, "/sair")
+    assert "Criar conta" not in client.get("/entrar").get_data(as_text=True)
+    r = client.get("/cadastro")                          # agora fechado
+    assert r.status_code == 302 and "/entrar" in r.headers["Location"]
+    r = register(client, "intrusa@ex.com")               # e um POST direto também é recusado
+    assert r.status_code == 302 and "/entrar" in r.headers["Location"]
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
+    app.config["ALLOW_REGISTRATION"] = True              # a variável reabre o cadastro
+    assert "Criar conta" in client.get("/entrar").get_data(as_text=True)
 
 
 def test_register_login_logout(client):

@@ -10,5 +10,5 @@
   <div class="f"><label for="password">Senha</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
   <button class="btn primary block">Entrar</button>
 </form>
-<p class="guest-alt">Ainda não tem conta? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>
+{% if registration_open() %}<p class="guest-alt">Ainda não tem conta? <a href="{{ url_for('auth.register') }}">Criar conta</a></p>{% endif %}
 {% endblock %}

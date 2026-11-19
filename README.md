@@ -92,6 +92,7 @@ Outros serviços (Render, Railway, Fly.io, VPS) também funcionam, com `gunicorn
 | Variável | Padrão | Uso |
 |---|---|---|
 | `DATABASE_URL` | vazio (usa SQLite) | Connection string do Supabase/PostgreSQL. |
+| `ALLOW_REGISTRATION` | `0` | O cadastro só abre enquanto não existe nenhuma conta; `1` reabre para criar outra. |
 | `SECRET_KEY` | chave de desenvolvimento | **Troque em produção** (protege o login). |
 | `SESSION_COOKIE_SECURE` | `0` (`1` na Vercel) | `1` em produção com HTTPS. |
 | `DB_POOL` | `1` (`0` na Vercel) | `0` desliga o pool e abre uma conexão por acesso (serverless). |
